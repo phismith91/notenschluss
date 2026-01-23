@@ -1,0 +1,26 @@
+{
+  "name": "notenmanager",
+  "version": "1.0.0",
+  "description": "**Notenschluss** ist ein kostenloser, datenschutzfreundlicher Notenmanager für Lehrer. Alle Daten bleiben 100% lokal auf deinem Gerät – keine Cloud, kein Server, kein Tracking.",
+  "main": "notenschluss-extended.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/phismith91/notenschluss.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/phismith91/notenschluss/issues"
+  },
+  "homepage": "https://github.com/phismith91/notenschluss#readme",
+  "devDependencies": {
+    "esbuild": "^0.19.4"
+  }
+}
