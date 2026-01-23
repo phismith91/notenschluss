@@ -223,6 +223,7 @@ if (typeof React === 'undefined' || typeof ReactDOM === 'undefined') {
     // (Truncated rest — full app logic continues in original source)
   }
 
-  ReactDOM.render(React.createElement(NotenManager), document.getElementById('root'));
+  const root = ReactDOM.createRoot(document.getElementById('root'));
+  root.render(React.createElement(NotenManager));
 
 } // End of CDN check
