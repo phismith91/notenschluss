@@ -953,7 +953,7 @@
                             <div>
                                 <h1>📊 Notenschluss</h1>
                                 {(data.classInfo.name || data.classInfo.subject || data.classInfo.year) && (
-                                    <div style={{ fontSize: '16px', color: '#666', marginTop: '5px', marginBottom: '10px' }}>
+                                    <div style={{ fontSize: '16px', color: '#4a4a4a', marginTop: '5px', marginBottom: '10px' }}>
                                         <strong>{data.classInfo.name || 'Klasse'}</strong>
                                         {data.classInfo.subject && ` | ${data.classInfo.subject}`}
                                         {data.classInfo.year && ` | ${data.classInfo.year}`}
@@ -1246,7 +1246,7 @@
                                             {(() => {
                                                 const stats = getClassStatistics();
                                                 return stats && (
-                                                    <span style={{ marginLeft: '15px', color: '#666', fontSize: '13px' }}>
+                                                    <span style={{ marginLeft: '15px', color: '#4a4a4a', fontSize: '13px' }}>
                                                         | Klassendurchschnitt: <strong>{stats.classAverage.toFixed(2)}</strong>
                                                         | Beste: <strong>{stats.best.toFixed(2)}</strong>
                                                         | Schlechteste: <strong>{stats.worst.toFixed(2)}</strong>
@@ -1283,7 +1283,7 @@
                                                 <option value="excellent">⭐ Sehr gut (≤2.0)</option>
                                                 <option value="absences">📅 Viele Fehlstunden (≥3)</option>
                                             </select>
-                                            <label style={{ fontSize: '13px', color: '#666' }}>Sortieren:</label>
+                                            <label style={{ fontSize: '13px', color: '#4a4a4a' }}>Sortieren:</label>
                                             <select 
                                                 value={sortMode}
                                                 onChange={(e) => setSortMode(e.target.value)}
@@ -1514,7 +1514,7 @@
                                 <h2 style={{ marginBottom: '10px' }}>
                                     {data.classInfo.name || 'Klasse'} - {data.classInfo.subject || 'Fach'}
                                 </h2>
-                                <p style={{ color: '#666', fontSize: '14px' }}>
+                                <p style={{ color: '#4a4a4a', fontSize: '14px' }}>
                                     Schuljahr: {data.classInfo.year || 'Nicht angegeben'}
                                     {data.classInfo.teacher && ` | Lehrkraft: ${data.classInfo.teacher}`}
                                 </p>
@@ -1525,7 +1525,7 @@
                                     return (
                                         <div className="empty-state">
                                             <div>📊</div>
-                                            <h3>Noch keine Statistiken verfügbar</h3>
+                                            <h2>Noch keine Statistiken verfügbar</h2>
                                             <p>Trage Noten ein, um Statistiken zu sehen.</p>
                                         </div>
                                     );
@@ -1537,32 +1537,32 @@
                                         
                                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px', marginBottom: '30px' }}>
                                             <div className="settings-card" style={{ background: '#e3f2fd', textAlign: 'center' }}>
-                                                <h3 style={{ fontSize: '14px', color: '#666', marginBottom: '10px' }}>Klassendurchschnitt</h3>
+                                                <h3 style={{ fontSize: '14px', color: '#4a4a4a', marginBottom: '10px' }}>Klassendurchschnitt</h3>
                                                 <div style={{ fontSize: '36px', fontWeight: 'bold', color: '#1976d2' }}>
                                                     {stats.classAverage.toFixed(2)}
                                                 </div>
                                             </div>
                                             
                                             <div className="settings-card" style={{ background: '#e8f5e9', textAlign: 'center' }}>
-                                                <h3 style={{ fontSize: '14px', color: '#666', marginBottom: '10px' }}>Beste Note</h3>
+                                                <h3 style={{ fontSize: '14px', color: '#4a4a4a', marginBottom: '10px' }}>Beste Note</h3>
                                                 <div style={{ fontSize: '36px', fontWeight: 'bold', color: '#4caf50' }}>
                                                     {stats.best.toFixed(2)}
                                                 </div>
                                             </div>
                                             
                                             <div className="settings-card" style={{ background: '#ffebee', textAlign: 'center' }}>
-                                                <h3 style={{ fontSize: '14px', color: '#666', marginBottom: '10px' }}>Schlechteste Note</h3>
+                                                <h3 style={{ fontSize: '14px', color: '#4a4a4a', marginBottom: '10px' }}>Schlechteste Note</h3>
                                                 <div style={{ fontSize: '36px', fontWeight: 'bold', color: '#f44336' }}>
                                                     {stats.worst.toFixed(2)}
                                                 </div>
                                             </div>
                                             
                                             <div className="settings-card" style={{ background: '#fff3e0', textAlign: 'center' }}>
-                                                <h3 style={{ fontSize: '14px', color: '#666', marginBottom: '10px' }}>Schüler</h3>
+                                                <h3 style={{ fontSize: '14px', color: '#4a4a4a', marginBottom: '10px' }}>Schüler</h3>
                                                 <div style={{ fontSize: '36px', fontWeight: 'bold', color: '#ff9800' }}>
                                                     {stats.studentsWithGrades}/{stats.totalStudents}
                                                 </div>
-                                                <div style={{ fontSize: '12px', color: '#666', marginTop: '5px' }}>mit Noten</div>
+                                                <div style={{ fontSize: '12px', color: '#4a4a4a', marginTop: '5px' }}>mit Noten</div>
                                             </div>
                                         </div>
 
@@ -1636,8 +1636,8 @@
                     {activeTab === 'settings' && (
                         <div className="settings-grid">
                             <div className="settings-card">
-                                <h3>🏷️ Noten-Shortcuts</h3>
-                                <p style={{ fontSize: '14px', marginBottom: '15px', color: '#666' }}>
+                                <h2>🏷️ Noten-Shortcuts</h2>
+                                <p style={{ fontSize: '14px', marginBottom: '15px', color: '#4a4a4a' }}>
                                     Definiere Kürzel für besondere Einträge (z.B. "k" für krank). Diese werden nicht in den Durchschnitt eingerechnet.
                                 </p>
                                 <div style={{ marginBottom: '15px' }}>
@@ -1702,8 +1702,8 @@
                             </div>
 
                             <div className="settings-card">
-                                <h3>📋 Vorlagen (Templates)</h3>
-                                <p style={{ fontSize: '14px', marginBottom: '15px', color: '#666' }}>
+                                <h2>📋 Vorlagen (Templates)</h2>
+                                <p style={{ fontSize: '14px', marginBottom: '15px', color: '#4a4a4a' }}>
                                     Wähle eine Vorlage für dein Fach (ersetzt nur Kategorien, Schüler bleiben erhalten):
                                 </p>
                                 <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -1720,7 +1720,7 @@
                             </div>
 
                             <div className="settings-card">
-                                <h3>Notenkategorien & Gewichtung</h3>
+                                <h2>Notenkategorien & Gewichtung</h2>
                                 <div className="category-list">
                                     {data.categories.map(cat => (
                                         <div key={cat.id} style={{ marginBottom: '20px', padding: '15px', background: '#f8f9fa', borderRadius: '8px' }}>
@@ -1749,7 +1749,7 @@
                                             </div>
                                             
                                             <div style={{ marginLeft: '20px' }}>
-                                                <p style={{ fontSize: '12px', color: '#666', marginBottom: '8px' }}>
+                                                <p style={{ fontSize: '12px', color: '#4a4a4a', marginBottom: '8px' }}>
                                                     Tests/Arbeiten in dieser Kategorie:
                                                 </p>
                                                 {cat.assignments.map(assignment => (
@@ -1779,7 +1779,7 @@
                                                                 value={assignment.notes || ''}
                                                                 onChange={(e) => updateAssignmentNotes(cat.id, assignment.id, e.target.value)}
                                                                 placeholder="📝 Notizen (z.B. Thema: Bruchrechnung, Schwierigkeit: mittel)"
-                                                                style={{ width: '100%', fontSize: '12px', color: '#666', fontStyle: 'italic' }}
+                                                                style={{ width: '100%', fontSize: '12px', color: '#4a4a4a', fontStyle: 'italic' }}
                                                             />
                                                         </div>
                                                     </div>
@@ -1819,7 +1819,7 @@
                             </div>
 
                             <div className="settings-card">
-                                <h3>Rundungseinstellungen</h3>
+                                <h2>Rundungseinstellungen</h2>
                                 <div className="input-group">
                                     <label>Rundungsmodus</label>
                                     <select
@@ -1832,7 +1832,7 @@
                                         <option value="none">Keine Rundung (3 Dezimalstellen)</option>
                                     </select>
                                 </div>
-                                <p style={{ fontSize: '12px', color: '#666', marginTop: '10px' }}>
+                                <p style={{ fontSize: '12px', color: '#4a4a4a', marginTop: '10px' }}>
                                     Standard: 2.5 → 2.5, 2.51 → 2.51<br/>
                                     Aufrunden: 2.51 → 2.52<br/>
                                     Abrunden: 2.59 → 2.59<br/>
@@ -1841,7 +1841,7 @@
                             </div>
 
                             <div className="settings-card" style={{ clear: 'both' }}>
-                                <h3>Farbliche Markierung</h3>
+                                <h2>Farbliche Markierung</h2>
                                 <div className="input-group" style={{ marginBottom: '15px' }}>
                                     <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                         <input
@@ -1894,7 +1894,7 @@
                             </div>
 
                             <div className="settings-card">
-                                <h3>Datenverwaltung</h3>
+                                <h2>Datenverwaltung</h2>
                                 <p style={{ fontSize: '14px', marginBottom: '15px' }}>
                                     Alle Daten werden lokal in deinem Browser gespeichert und verlassen nie deinen Computer.
                                 </p>
@@ -1914,13 +1914,13 @@
                     {activeTab === 'help' && (
                         <div style={{ maxWidth: '800px', margin: '0 auto' }}>
                             <div className="settings-card" style={{ background: '#e8f5e9', borderLeft: '4px solid #4caf50' }}>
-                                <h3>🔒 Datenschutz & Privatsphäre</h3>
+                                <h2>🔒 Datenschutz & Privatsphäre</h2>
                                 <p style={{ fontSize: '15px', lineHeight: '1.8', marginBottom: '15px' }}>
                                     Dieser Notenmanager wurde speziell für maximalen Datenschutz entwickelt. 
                                     Als Lehrer arbeitest du mit sensiblen Schülerdaten - deshalb ist Privatsphäre oberste Priorität.
                                 </p>
                                 <div style={{ background: 'white', padding: '15px', borderRadius: '8px', marginTop: '15px' }}>
-                                    <h4 style={{ marginBottom: '10px', color: '#2e7d32' }}>✓ Was diese App NICHT tut:</h4>
+                                    <h3 style={{ marginBottom: '10px', color: '#2e7d32' }}>✓ Was diese App NICHT tut:</h3>
                                     <ul style={{ lineHeight: '1.8', paddingLeft: '20px', color: '#555' }}>
                                         <li>Keine Datenübertragung ins Internet</li>
                                         <li>Kein Server, keine Datenbank</li>
@@ -1928,7 +1928,7 @@
                                         <li>Keine Registrierung oder Login erforderlich</li>
                                         <li>Kein Zugriff von außen möglich</li>
                                     </ul>
-                                    <h4 style={{ marginTop: '15px', marginBottom: '10px', color: '#2e7d32' }}>✓ Wo deine Daten gespeichert werden:</h4>
+                                    <h3 style={{ marginTop: '15px', marginBottom: '10px', color: '#2e7d32' }}>✓ Wo deine Daten gespeichert werden:</h3>
                                     <ul style={{ lineHeight: '1.8', paddingLeft: '20px', color: '#555' }}>
                                         <li><strong>LocalStorage deines Browsers:</strong> Wie ein privater Tresor auf deinem Computer</li>
                                         <li>Nur du hast Zugriff - nicht mal der Entwickler kann deine Daten sehen</li>
@@ -1943,7 +1943,7 @@
                             </div>
 
                             <div className="settings-card">
-                                <h3>📚 Schnellstart</h3>
+                                <h2>📚 Schnellstart</h2>
                                 <ol style={{ lineHeight: '1.8', paddingLeft: '20px' }}>
                                     <li><strong>Klasseninformationen</strong> oben eingeben (Name, Fach, Schuljahr)</li>
                                     <li><strong>Kategorien anpassen</strong> im Tab "Einstellungen" → Tests/Arbeiten hinzufügen</li>
@@ -1955,7 +1955,7 @@
                             </div>
 
                             <div className="settings-card">
-                                <h3>✏️ Noten eintragen</h3>
+                                <h2>✏️ Noten eintragen</h2>
                                 <ul style={{ lineHeight: '1.8', paddingLeft: '20px' }}>
                                     <li><strong>Zahlen:</strong> Beliebige Noten (z.B. 1.0, 2.5, 3.75)</li>
                                     {customShortcuts.length > 0 && (
@@ -1984,7 +1984,7 @@
                             </div>
 
                             <div className="settings-card">
-                                <h3>🎨 Farbliche Markierung</h3>
+                                <h2>🎨 Farbliche Markierung</h2>
                                 <p style={{ marginBottom: '10px' }}>Der Gesamtdurchschnitt kann automatisch eingefärbt werden:</p>
                                 <ul style={{ lineHeight: '1.8', paddingLeft: '20px' }}>
                                     <li>In <strong>Einstellungen</strong> → "Farbliche Markierung" aktivieren</li>
@@ -1994,7 +1994,7 @@
                             </div>
 
                             <div className="settings-card">
-                                <h3>📊 Berechnung verstehen</h3>
+                                <h2>📊 Berechnung verstehen</h2>
                                 <p style={{ marginBottom: '10px', fontWeight: '500' }}>So wird der Durchschnitt berechnet:</p>
                                 <div style={{ background: '#f5f5f5', padding: '15px', borderRadius: '4px', fontFamily: 'monospace', fontSize: '13px' }}>
                                     1. <strong>Pro Kategorie:</strong><br/>
@@ -2040,22 +2040,22 @@
                                 <h3>❓ Häufige Fragen</h3>
                                 <div style={{ lineHeight: '1.8' }}>
                                     <p style={{ fontWeight: '500', marginTop: '15px' }}>Kann ich mehrere Klassen verwalten?</p>
-                                    <p style={{ marginLeft: '15px', color: '#666' }}>Ja! Exportiere die aktuelle Klasse als JSON-Backup, setze die Daten zurück, lege eine neue Klasse an. Zum Wechseln einfach das entsprechende Backup laden.</p>
+                                    <p style={{ marginLeft: '15px', color: '#4a4a4a' }}>Ja! Exportiere die aktuelle Klasse als JSON-Backup, setze die Daten zurück, lege eine neue Klasse an. Zum Wechseln einfach das entsprechende Backup laden.</p>
                                     
                                     <p style={{ fontWeight: '500', marginTop: '15px' }}>Was ist der Unterschied zwischen Excel und JSON Export?</p>
-                                    <p style={{ marginLeft: '15px', color: '#666' }}><strong>Excel:</strong> Schön formatiert für Ausdrucke und offizielle Dokumentation.<br/><strong>JSON:</strong> Vollständiges Backup mit allen Einstellungen - kann wieder importiert werden.</p>
+                                    <p style={{ marginLeft: '15px', color: '#4a4a4a' }}><strong>Excel:</strong> Schön formatiert für Ausdrucke und offizielle Dokumentation.<br/><strong>JSON:</strong> Vollständiges Backup mit allen Einstellungen - kann wieder importiert werden.</p>
                                     
                                     <p style={{ fontWeight: '500', marginTop: '15px' }}>Kann ich die Daten auf einem anderen Computer nutzen?</p>
-                                    <p style={{ marginLeft: '15px', color: '#666' }}>Ja! JSON-Backup exportieren, auf den anderen Computer übertragen (USB, E-Mail, Cloud), dort die Seite öffnen und Backup laden.</p>
+                                    <p style={{ marginLeft: '15px', color: '#4a4a4a' }}>Ja! JSON-Backup exportieren, auf den anderen Computer übertragen (USB, E-Mail, Cloud), dort die Seite öffnen und Backup laden.</p>
                                     
                                     <p style={{ fontWeight: '500', marginTop: '15px' }}>Was passiert, wenn ich eine Kategorie lösche?</p>
-                                    <p style={{ marginLeft: '15px', color: '#666' }}>Alle Noten in dieser Kategorie gehen verloren. Vorher Backup erstellen!</p>
+                                    <p style={{ marginLeft: '15px', color: '#4a4a4a' }}>Alle Noten in dieser Kategorie gehen verloren. Vorher Backup erstellen!</p>
                                     
                                     <p style={{ fontWeight: '500', marginTop: '15px' }}>Wie viele Tests kann ich pro Kategorie haben?</p>
-                                    <p style={{ marginLeft: '15px', color: '#666' }}>Unbegrenzt! Die Tabelle scrollt automatisch horizontal.</p>
+                                    <p style={{ marginLeft: '15px', color: '#4a4a4a' }}>Unbegrenzt! Die Tabelle scrollt automatisch horizontal.</p>
                                     
                                     <p style={{ fontWeight: '500', marginTop: '15px' }}>Wie viele Tests kann ich pro Kategorie haben?</p>
-                                    <p style={{ marginLeft: '15px', color: '#666' }}>Unbegrenzt! Die Tabelle scrollt automatisch horizontal.</p>
+                                    <p style={{ marginLeft: '15px', color: '#4a4a4a' }}>Unbegrenzt! Die Tabelle scrollt automatisch horizontal.</p>
                                 </div>
                             </div>
                         </div>
@@ -2069,17 +2069,17 @@
                         textAlign: 'center',
                         borderTop: '1px solid #eee',
                         fontSize: '13px',
-                        color: '#666'
+                        color: '#4a4a4a'
                     }}>
                         <div style={{ marginBottom: '10px' }}>
                             <strong style={{ color: '#2e7d32' }}>🔒 100% Privat & Sicher</strong> - Alle Daten bleiben lokal in deinem Browser
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'center', gap: '15px', flexWrap: 'wrap', marginBottom: '10px' }}>
-                            <a href="datenschutz.html" style={{ color: '#3498db', textDecoration: 'none' }}>Datenschutz</a>
+                            <a href="datenschutz.html" style={{ color: '#3498db', textDecoration: 'underline' }}>Datenschutz</a>
                             <span>|</span>
-                            <a href="impressum.html" style={{ color: '#3498db', textDecoration: 'none' }}>Impressum</a>
+                            <a href="impressum.html" style={{ color: '#3498db', textDecoration: 'underline' }}>Impressum</a>
                             <span>|</span>
-                            <a href="https://github.com/[IHR-USERNAME]/notenmanager" target="_blank" rel="noopener noreferrer" style={{ color: '#3498db', textDecoration: 'none' }}>GitHub</a>
+                            <a href="https://github.com/[IHR-USERNAME]/notenmanager" target="_blank" rel="noopener noreferrer" style={{ color: '#3498db', textDecoration: 'underline' }}>GitHub</a>
                         </div>
                         <div>
                             Made with ❤️ for teachers | 
@@ -2087,7 +2087,7 @@
                                 href="https://buymeacoffee.com/philsmith91" 
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                style={{ color: '#3498db', textDecoration: 'none', marginLeft: '5px' }}
+                                style={{ color: '#3498db', textDecoration: 'underline', marginLeft: '5px' }}
                             >
                                 Support this project ☕
                             </a>
