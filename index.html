@@ -970,7 +970,7 @@
             if (student.id !== studentId) return student;
                         
             const existingGradeIndex = student.grades.findIndex(
-              g => g.categoryId === categoryId && g.assignmentId === assignment.id
+              g => g.categoryId === categoryId && g.assignmentId === assignmentId
             );
             const newGrades = [...student.grades];
                         
