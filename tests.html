@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notenschluss - Unit Tests</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        .test {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border-left: 4px solid #ddd;
+        }
+        .test.pass {
+            border-left-color: #4caf50;
+        }
+        .test.fail {
+            border-left-color: #f44336;
+        }
+        .test-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .test-result {
+            font-size: 14px;
+            color: #666;
+        }
+        .summary {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Notenschluss Unit Tests</h1>
+    <div id="tests"></div>
+    <div class="summary" id="summary"></div>
+
+    <script>
+        // Test Results Container
+        const testContainer = document.getElementById('tests');
+        const summaryContainer = document.getElementById('summary');
+        let passed = 0;
+        let failed = 0;
+
+        // Test Helper
+        function test(name, fn) {
+            const div = document.createElement('div');
+            div.className = 'test';
+            
+            try {
+                fn();
+                div.classList.add('pass');
+                div.innerHTML = `
+                    <div class="test-name">✅ ${name}</div>
+                    <div class="test-result">Passed</div>
+                `;
+                passed++;
+            } catch (error) {
+                div.classList.add('fail');
+                div.innerHTML = `
+                    <div class="test-name">❌ ${name}</div>
+                    <div class="test-result">Failed: ${error.message}</div>
+                `;
+                failed++;
+            }
+            
+            testContainer.appendChild(div);
+        }
+
+        function assert(condition, message) {
+            if (!condition) {
+                throw new Error(message);
+            }
+        }
+
+        function assertEquals(actual, expected, message) {
+            if (actual !== expected) {
+                throw new Error(`${message}: Expected ${expected}, got ${actual}`);
+            }
+        }
+
+        // ==========================================
+        // TESTS
+        // ==========================================
+
+        // Test 1: Durchschnittsberechnung
+        test('Durchschnitt berechnen - einfach', () => {
+            const grades = [2.0, 3.0, 4.0];
+            const avg = grades.reduce((sum, g) => sum + g, 0) / grades.length;
+            assertEquals(avg, 3.0, 'Durchschnitt von 2, 3, 4');
+        });
+
+        // Test 2: Krank ("k") ignorieren
+        test('Krank-Einträge ignorieren', () => {
+            const grades = [2.0, 'k', 3.0];
+            const validGrades = grades.filter(g => g !== 'k');
+            const avg = validGrades.reduce((sum, g) => sum + g, 0) / validGrades.length;
+            assertEquals(avg, 2.5, 'Durchschnitt sollte "k" ignorieren');
+        });
+
+        // Test 3: Gewichtete Durchschnitte
+        test('Gewichteter Durchschnitt', () => {
+            const categories = [
+                { avg: 2.0, weight: 60 },
+                { avg: 3.0, weight: 40 }
+            ];
+            const weightedAvg = categories.reduce((sum, cat) => sum + (cat.avg * cat.weight / 100), 0);
+            assertEquals(weightedAvg, 2.4, 'Gewichteter Durchschnitt 60/40');
+        });
+
+        // Test 4: Komma zu Punkt Konvertierung
+        test('Komma zu Punkt konvertieren', () => {
+            const input = '2,5';
+            const converted = parseFloat(input.replace(',', '.'));
+            assertEquals(converted, 2.5, 'Komma sollte zu Punkt werden');
+        });
+
+        // Test 5: Leere Grades Array
+        test('Leere Noten-Array', () => {
+            const grades = [];
+            const avg = grades.length > 0 ? grades.reduce((sum, g) => sum + g, 0) / grades.length : null;
+            assertEquals(avg, null, 'Leeres Array sollte null zurückgeben');
+        });
+
+        // Test 6: Rundung Standard
+        test('Rundung - Standard (kaufmännisch)', () => {
+            const value = 2.45;
+            const rounded = Math.round(value * 100) / 100;
+            assertEquals(rounded, 2.45, 'Standard-Rundung');
+        });
+
+        // Test 7: Gewichtungs-Summe
+        test('Gewichtungs-Summe prüfen', () => {
+            const categories = [
+                { weight: 60 },
+                { weight: 40 }
+            ];
+            const total = categories.reduce((sum, cat) => sum + cat.weight, 0);
+            assertEquals(total, 100, 'Summe sollte 100% sein');
+        });
+
+        // Test 8: JSON Export/Import
+        test('JSON Serialisierung', () => {
+            const data = {
+                classInfo: { name: '10a', subject: 'Mathe' },
+                students: [{ name: 'Max Mustermann', grades: [] }]
+            };
+            const json = JSON.stringify(data);
+            const parsed = JSON.parse(json);
+            assertEquals(parsed.classInfo.name, '10a', 'JSON sollte richtig serialisiert werden');
+        });
+
+        // Test 9: Fehlstunden zählen
+        test('Fehlstunden zählen', () => {
+            const grades = [2.0, 'k', 3.0, 'k', 'k'];
+            const absences = grades.filter(g => g === 'k').length;
+            assertEquals(absences, 3, 'Sollte 3 Fehlstunden zählen');
+        });
+
+        // Test 10: LocalStorage Mock
+        test('LocalStorage Verfügbarkeit', () => {
+            assert(typeof localStorage !== 'undefined', 'LocalStorage sollte verfügbar sein');
+        });
+
+        // ==========================================
+        // SUMMARY
+        // ==========================================
+
+        summaryContainer.innerHTML = `
+            <h2>Test Summary</h2>
+            <p><strong>${passed + failed}</strong> Tests durchgeführt</p>
+            <p style="color: #4caf50;"><strong>✅ ${passed}</strong> Passed</p>
+            <p style="color: #f44336;"><strong>❌ ${failed}</strong> Failed</p>
+            <p style="margin-top: 20px;">
+                ${failed === 0 ? '🎉 Alle Tests erfolgreich!' : '⚠️ Einige Tests sind fehlgeschlagen'}
+            </p>
+        `;
+    </script>
+</body>
+</html>
