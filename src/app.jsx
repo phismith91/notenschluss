@@ -377,13 +377,31 @@
                                 }
                             } else {
                                 // Komma durch Punkt ersetzen für Zahlen
-                                const normalizedValue = value.replace(',', '.');
-                                const grade = parseFloat(normalizedValue);
-                                if (!isNaN(grade)) {
+                                const normalizedValue = value.replace(',', '.').trim();
+
+                                // Wenn der Nutzer gerade einen Dezimaltrenner eingibt (z.B. "2." oder "2,")
+                                // behalten wir den Roh‑String, damit das Eingabefeld den Punkt/Komma nicht sofort entfernt.
+                                if (normalizedValue === '.' || value.endsWith('.') || value.endsWith(',')) {
                                     if (existingGradeIndex >= 0) {
-                                        newGrades[existingGradeIndex] = { categoryId, assignmentId, grade };
+                                        newGrades[existingGradeIndex] = { categoryId, assignmentId, grade: value };
                                     } else {
-                                        newGrades.push({ categoryId, assignmentId, grade });
+                                        newGrades.push({ categoryId, assignmentId, grade: value });
+                                    }
+                                } else {
+                                    const grade = parseFloat(normalizedValue);
+                                    if (!isNaN(grade)) {
+                                        if (existingGradeIndex >= 0) {
+                                            newGrades[existingGradeIndex] = { categoryId, assignmentId, grade };
+                                        } else {
+                                            newGrades.push({ categoryId, assignmentId, grade });
+                                        }
+                                    } else {
+                                        // Ungültige Eingabe als Rohstring speichern, damit der Nutzer korrigieren kann
+                                        if (existingGradeIndex >= 0) {
+                                            newGrades[existingGradeIndex] = { categoryId, assignmentId, grade: value };
+                                        } else {
+                                            newGrades.push({ categoryId, assignmentId, grade: value });
+                                        }
                                     }
                                 }
                             }
@@ -416,7 +434,12 @@
                     // Alle Noten dieser Kategorie sammeln (über alle Assignments), Shortcuts ignorieren
                     const categoryGrades = student.grades
                         .filter(g => g.categoryId === category.id && !isShortcut(g.grade))
-                        .map(g => g.grade);
+                        .map(g => {
+                            if (typeof g.grade === 'number') return g.grade;
+                            const parsed = parseFloat(String(g.grade).replace(',', '.'));
+                            return isNaN(parsed) ? null : parsed;
+                        })
+                        .filter(g => g !== null);
                     
                     if (categoryGrades.length > 0) {
                         // Durchschnitt aller Noten in dieser Kategorie
