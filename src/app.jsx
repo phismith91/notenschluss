@@ -191,8 +191,8 @@
                 }));
             };
 
-            // Assignment hinzufügen
-            const addAssignment = (categoryId) => {
+            // Assignment hinzufügen (optional mit Name)
+            const addAssignment = (categoryId, assignmentName) => {
                 setData(prev => ({
                     ...prev,
                     categories: prev.categories.map(cat => {
@@ -202,7 +202,7 @@
                             ...cat,
                             assignments: [...cat.assignments, { 
                                 id: newAssignmentId, 
-                                name: `${cat.name} ${newAssignmentId}`,
+                                name: assignmentName ? assignmentName : `${cat.name} ${newAssignmentId}`,
                                 notes: ''
                             }]
                         };
@@ -1510,6 +1510,41 @@
                                                                     title="Zielnotenberechner"
                                                                 >
                                                                     🎯
+                                                                </button>
+
+                                                                {/* Schnell-Button: Test/Arbeit zu einer Kategorie hinzufügen */}
+                                                                <button
+                                                                    className="btn btn-primary"
+                                                                    onClick={() => {
+                                                                        if (data.categories.length === 0) {
+                                                                            alert('Keine Kategorien vorhanden! Bitte erst eine Kategorie anlegen.');
+                                                                            return;
+                                                                        }
+
+                                                                        // Liste Kategorien anzeigen
+                                                                        const list = data.categories.map((c, i) => `${i+1}. ${c.name} (${c.weight}%)`).join('\n');
+                                                                        const choice = prompt(`Wähle Kategorie (Nummer):\n${list}`);
+                                                                        if (!choice) return;
+                                                                        const idx = parseInt(choice, 10) - 1;
+                                                                        if (isNaN(idx) || idx < 0 || idx >= data.categories.length) {
+                                                                            alert('Ungültige Auswahl!');
+                                                                            return;
+                                                                        }
+                                                                        const name = prompt('Name des Tests/der Arbeit (z.B. Klausur 2)');
+                                                                        if (!name) return;
+                                                                        addAssignment(data.categories[idx].id, name);
+                                                                    }}
+                                                                    style={{ padding: '5px 8px', fontSize: '12px', marginRight: '5px' }}
+                                                                    title="Neuen Test/Arbeit zu einer Kategorie hinzufügen"
+                                                                >
+                                                                    ➕ Test
+                                                                </button>
+                                                                <button
+                                                                    className="btn btn-danger"
+                                                                    onClick={() => deleteStudent(student.id)}
+                                                                    style={{ padding: '5px 10px', fontSize: '12px' }}
+                                                                >
+                                                                    Löschen
                                                                 </button>
                                                                 <button
                                                                     className="btn btn-danger"
