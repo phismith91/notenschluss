@@ -93,60 +93,139 @@
     }
 
     body.dark-mode {
-      background: #1a1a1a;
-      color: #e0e0e0;
-    }
-
-    body.dark-mode .container {
-      background: #2d2d2d;
-      color: #e0e0e0;
-    }
-
-    body.dark-mode input,
-    body.dark-mode select {
-      background: #3d3d3d;
-      color: #e0e0e0;
-      border-color: #555;
-    }
-
-    body.dark-mode .tab {
-      color: #aaa;
-    }
-
-    body.dark-mode .tab.active {
-      color: #64b5f6;
-      border-bottom-color: #64b5f6;
-    }
-
-    body.dark-mode .students-table th {
-      background: #3d3d3d;
-      color: #e0e0e0;
-    }
-
-    body.dark-mode .students-table tr:hover {
-      background: #3d3d3d;
-    }
-
-    body.dark-mode .settings-card {
-      background: #2b2b2b;
-    }
-
-    body.dark-mode .category-item {
-      background: #2b2b2b;
-    }
-
-    body.dark-mode .empty-state {
-      color: #bdbdbd;
-    }
-
-    body.dark-mode h1,
-    body.dark-mode h2,
-    body.dark-mode h3,
-    body.dark-mode strong {
+      background: #0d0d0d;
       color: #ffffff;
     }
 
-    /* Dark Mode: Spalten-Farben anpassen - use high-contrast text */
+    body.dark-mode * {
+      color: #ffffff;
+    }
+
+    body.dark-mode .container {
+      background: #1a1a1a;
+      color: #ffffff;
+    }
+
+    /* Dialoge und Modals - Dunkelgrau mit hohem Kontrast */
+    body.dark-mode [role="dialog"],
+    body.dark-mode [style*="position: fixed"],
+    body.dark-mode [style*="position: absolute"] {
+      background: #222222 !important;
+      color: #ffffff !important;
+      border-color: #444444 !important;
+    }
+
+    /* Inputs, Selects, Textareas */
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode textarea {
+      background: #2a2a2a !important;
+      color: #ffffff !important;
+      border-color: #444444 !important;
+      border: 1px solid #444444 !important;
+    }
+
+    body.dark-mode input::placeholder {
+      color: #888888 !important;
+    }
+
+    /* Tabs */
+    body.dark-mode .tab {
+      color: #cccccc;
+      border-bottom-color: transparent;
+    }
+
+    body.dark-mode .tab.active {
+      color: #ffffff;
+      border-bottom-color: #0b5ea5;
+    }
+
+    /* Tabellen */
+    body.dark-mode .students-table {
+      border-color: #333333;
+    }
+
+    body.dark-mode .students-table th {
+      background: #252525 !important;
+      color: #ffffff !important;
+      border-color: #333333 !important;
+    }
+
+    body.dark-mode .students-table td {
+      border-color: #333333 !important;
+      color: #ffffff !important;
+    }
+
+    body.dark-mode .students-table tr:hover {
+      background: #2a2a2a !important;
+    }
+
+    /* Kategorien und Cards */
+    body.dark-mode .settings-card {
+      background: #1f1f1f !important;
+      color: #ffffff !important;
+      border-color: #333333 !important;
+    }
+
+    body.dark-mode .category-item {
+      background: #1f1f1f !important;
+      color: #ffffff !important;
+      border-color: #333333 !important;
+    }
+
+    /* Headings */
+    body.dark-mode h1,
+    body.dark-mode h2,
+    body.dark-mode h3,
+    body.dark-mode h4,
+    body.dark-mode h5,
+    body.dark-mode h6,
+    body.dark-mode strong,
+    body.dark-mode label {
+      color: #ffffff !important;
+    }
+
+    body.dark-mode .empty-state {
+      color: #cccccc;
+    }
+
+    body.dark-mode .student-count {
+      color: #ffffff;
+    }
+
+    /* Buttons - klar definierte Farben */
+    body.dark-mode button,
+    body.dark-mode .btn {
+      background: #0b5ea5 !important;
+      color: #ffffff !important;
+      border-color: #0b5ea5 !important;
+    }
+
+    body.dark-mode button:hover,
+    body.dark-mode .btn:hover {
+      background: #0a4f8a !important;
+      border-color: #0a4f8a !important;
+    }
+
+    body.dark-mode button[style*="background: #d95b00"],
+    body.dark-mode [style*="background: #d95b00"] {
+      background: #d95b00 !important;
+      color: #ffffff !important;
+    }
+
+    body.dark-mode button[style*="background: #f44336"],
+    body.dark-mode [style*="background: #f44336"] {
+      background: #d32f2f !important;
+      color: #ffffff !important;
+    }
+
+    body.dark-mode button[style*="background: #4caf50"],
+    body.dark-mode [style*="background: #4caf50"] {
+      background: #2e7d32 !important;
+      color: #ffffff !important;
+    }
+
+    /* Kategoriespalten - Hochkontrast */
     body.dark-mode .students-table th[style*="background: #e8f5e9"],
     body.dark-mode .students-table th[style*="background:#e8f5e9"] {
       background: #155724 !important;
@@ -166,7 +245,9 @@
     }
 
     body.dark-mode .students-table td[style*="background: #f1f8f4"],
-    body.dark-mode .students-table td[style*="background:#f1f8f4"] {
+    body.dark-mode .students-table td[style*="background:#f1f8f4"],
+    body.dark-mode .students-table td[style*="background: #e8f5e9"],
+    body.dark-mode .students-table td[style*="background:#e8f5e9"] {
       background: #155724 !important;
       color: #ffffff !important;
     }
@@ -189,8 +270,27 @@
       color: #ffffff !important;
     }
 
-    body.dark-mode .student-count {
-      color: #cfcfcf;
+    /* Links */
+    body.dark-mode a {
+      color: #64b5f6 !important;
+    }
+
+    body.dark-mode a:hover {
+      color: #90caf9 !important;
+    }
+
+    /* Statistik-Boxen */
+    body.dark-mode [style*="background: #f5f5f5"],
+    body.dark-mode [style*="background:#f5f5f5"] {
+      background: #252525 !important;
+      color: #ffffff !important;
+    }
+
+    body.dark-mode [style*="background: white"],
+    body.dark-mode [style*="background:#ffffff"],
+    body.dark-mode [style*="background: #fff"] {
+      background: #1f1f1f !important;
+      color: #ffffff !important;
     }
 
     /* Print Styles */
