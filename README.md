@@ -5,6 +5,9 @@
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Version](https://img.shields.io/badge/version-1.0.0-green.svg)
 
+![Tests](https://github.com/phismith91/notenschluss/actions/workflows/test.yml/badge.svg)
+[![Codecov](https://img.shields.io/codecov/c/github/phismith91/notenschluss.svg)](https://codecov.io/gh/phismith91/notenschluss)
+
 ---
 
 ## ✨ Key features
