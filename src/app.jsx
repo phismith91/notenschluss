@@ -1188,7 +1188,7 @@
                                     className="btn btn-primary" 
                                     onClick={exportEncryptedBackup}
                                     aria-label="Verschlüsseltes Backup speichern"
-                                    style={{ background: '#f57c00' }}
+                                    style={{ background: '#d95b00', color: '#fff' }}
                                     title="Backup mit Passwort schützen"
                                 >
                                     🔐 Verschlüsselt speichern
@@ -1214,7 +1214,7 @@
                                 </label>
                                 <label 
                                     className="btn btn-secondary" 
-                                    style={{ cursor: 'pointer', margin: 0, background: '#f57c00', borderColor: '#f57c00' }}
+                                    style={{ cursor: 'pointer', margin: 0, background: '#d95b00', borderColor: '#d95b00', color: '#fff' }}
                                     aria-label="Verschlüsseltes Backup laden"
                                     title="Verschlüsseltes Backup mit Passwort öffnen"
                                 >
@@ -1245,7 +1245,7 @@
                             {data.students.length === 0 ? (
                                 <div className="empty-state">
                                     <div>📚</div>
-                                    <h3>Noch keine Schüler</h3>
+                                    <h2>Noch keine Schüler</h2>
                                     <p>Füge den ersten Schüler hinzu, um zu starten.</p>
                                 </div>
                             ) : (
@@ -1421,7 +1421,7 @@
                                                                 className="average-cell" 
                                                                 style={{ 
                                                                     background: gradeColor || '#fff8e1',
-                                                                    color: gradeColor ? 'white' : '#f57c00',
+                                                                    color: gradeColor ? 'white' : '#d95b00',
                                                                     fontWeight: 'bold'
                                                                 }}
                                                             >
@@ -2108,11 +2108,11 @@
                             <strong style={{ color: '#2e7d32' }}>🔒 100% Privat & Sicher</strong> - Alle Daten bleiben lokal in deinem Browser
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'center', gap: '15px', flexWrap: 'wrap', marginBottom: '10px' }}>
-                            <a href="datenschutz.html" style={{ color: '#3498db', textDecoration: 'underline' }}>Datenschutz</a>
+                            <a href="datenschutz.html" style={{ color: '#0b5ea5', textDecoration: 'underline', fontWeight: 600 }}>Datenschutz</a>
                             <span>|</span>
-                            <a href="impressum.html" style={{ color: '#3498db', textDecoration: 'underline' }}>Impressum</a>
+                            <a href="impressum.html" style={{ color: '#0b5ea5', textDecoration: 'underline', fontWeight: 600 }}>Impressum</a>
                             <span>|</span>
-                            <a href="https://github.com/[IHR-USERNAME]/notenmanager" target="_blank" rel="noopener noreferrer" style={{ color: '#3498db', textDecoration: 'underline' }}>GitHub</a>
+                            <a href="https://github.com/[IHR-USERNAME]/notenmanager" target="_blank" rel="noopener noreferrer" style={{ color: '#0b5ea5', textDecoration: 'underline', fontWeight: 600 }}>GitHub</a>
                         </div>
                         <div>
                             Made with ❤️ for teachers | 
@@ -2120,7 +2120,7 @@
                                 href="https://buymeacoffee.com/philsmith91" 
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                style={{ color: '#3498db', textDecoration: 'underline', marginLeft: '5px' }}
+                                style={{ color: '#0b5ea5', textDecoration: 'underline', marginLeft: '5px', fontWeight: 600 }}
                             >
                                 Support this project ☕
                             </a>
@@ -2245,7 +2245,7 @@
                                     <button
                                         className="btn btn-primary"
                                         onClick={passwordModal.mode === 'export' ? performEncryptedExport : performEncryptedImport}
-                                        style={{ background: '#f57c00', borderColor: '#f57c00' }}
+                                        style={{ background: '#d95b00', borderColor: '#d95b00', color: '#fff' }}
                                     >
                                         {passwordModal.mode === 'export' ? '🔐 Verschlüsseln & Speichern' : '🔓 Entschlüsseln & Laden'}
                                     </button>

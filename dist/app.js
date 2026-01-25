@@ -956,7 +956,7 @@
             className: "btn btn-primary",
             onClick: exportEncryptedBackup,
             "aria-label": "Verschl\xFCsseltes Backup speichern",
-            style: { background: "#f57c00" },
+            style: { background: "#d95b00", color: "#fff" },
             title: "Backup mit Passwort sch\xFCtzen"
           },
           "\u{1F510} Verschl\xFCsselt speichern"
@@ -987,7 +987,7 @@
           "label",
           {
             className: "btn btn-secondary",
-            style: { cursor: "pointer", margin: 0, background: "#f57c00", borderColor: "#f57c00" },
+            style: { cursor: "pointer", margin: 0, background: "#d95b00", borderColor: "#d95b00", color: "#fff" },
             "aria-label": "Verschl\xFCsseltes Backup laden",
             title: "Verschl\xFCsseltes Backup mit Passwort \xF6ffnen"
           },
@@ -1016,7 +1016,7 @@
             style: { background: "#9c27b0" }
           },
           "\u2795 Neue Klasse"
-        )), data.students.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty-state" }, /* @__PURE__ */ React.createElement("div", null, "\u{1F4DA}"), /* @__PURE__ */ React.createElement("h3", null, "Noch keine Sch\xFCler"), /* @__PURE__ */ React.createElement("p", null, "F\xFCge den ersten Sch\xFCler hinzu, um zu starten.")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "15px", flexWrap: "wrap", gap: "15px" } }, /* @__PURE__ */ React.createElement("div", { className: "student-count" }, getSortedStudents().length, " / ", data.students.length, " Sch\xFCler", filterText || filterMode !== "none" ? " (gefiltert)" : "", (() => {
+        )), data.students.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty-state" }, /* @__PURE__ */ React.createElement("div", null, "\u{1F4DA}"), /* @__PURE__ */ React.createElement("h2", null, "Noch keine Sch\xFCler"), /* @__PURE__ */ React.createElement("p", null, "F\xFCge den ersten Sch\xFCler hinzu, um zu starten.")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "15px", flexWrap: "wrap", gap: "15px" } }, /* @__PURE__ */ React.createElement("div", { className: "student-count" }, getSortedStudents().length, " / ", data.students.length, " Sch\xFCler", filterText || filterMode !== "none" ? " (gefiltert)" : "", (() => {
           const stats = getClassStatistics();
           return stats && /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "15px", color: "#4a4a4a", fontSize: "13px" } }, "| Klassendurchschnitt: ", /* @__PURE__ */ React.createElement("strong", null, stats.classAverage.toFixed(2)), "| Beste: ", /* @__PURE__ */ React.createElement("strong", null, stats.best.toFixed(2)), "| Schlechteste: ", /* @__PURE__ */ React.createElement("strong", null, stats.worst.toFixed(2)));
         })()), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(
@@ -1137,7 +1137,7 @@
               className: "average-cell",
               style: {
                 background: gradeColor || "#fff8e1",
-                color: gradeColor ? "white" : "#f57c00",
+                color: gradeColor ? "white" : "#d95b00",
                 fontWeight: "bold"
               }
             },
@@ -1490,13 +1490,13 @@ ${result.requiredGrade.toFixed(2)}`;
         borderTop: "1px solid #eee",
         fontSize: "13px",
         color: "#4a4a4a"
-      } }, /* @__PURE__ */ React.createElement("div", { style: { marginBottom: "10px" } }, /* @__PURE__ */ React.createElement("strong", { style: { color: "#2e7d32" } }, "\u{1F512} 100% Privat & Sicher"), " - Alle Daten bleiben lokal in deinem Browser"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "center", gap: "15px", flexWrap: "wrap", marginBottom: "10px" } }, /* @__PURE__ */ React.createElement("a", { href: "datenschutz.html", style: { color: "#3498db", textDecoration: "underline" } }, "Datenschutz"), /* @__PURE__ */ React.createElement("span", null, "|"), /* @__PURE__ */ React.createElement("a", { href: "impressum.html", style: { color: "#3498db", textDecoration: "underline" } }, "Impressum"), /* @__PURE__ */ React.createElement("span", null, "|"), /* @__PURE__ */ React.createElement("a", { href: "https://github.com/[IHR-USERNAME]/notenmanager", target: "_blank", rel: "noopener noreferrer", style: { color: "#3498db", textDecoration: "underline" } }, "GitHub")), /* @__PURE__ */ React.createElement("div", null, "Made with \u2764\uFE0F for teachers |", /* @__PURE__ */ React.createElement(
+      } }, /* @__PURE__ */ React.createElement("div", { style: { marginBottom: "10px" } }, /* @__PURE__ */ React.createElement("strong", { style: { color: "#2e7d32" } }, "\u{1F512} 100% Privat & Sicher"), " - Alle Daten bleiben lokal in deinem Browser"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "center", gap: "15px", flexWrap: "wrap", marginBottom: "10px" } }, /* @__PURE__ */ React.createElement("a", { href: "datenschutz.html", style: { color: "#0b5ea5", textDecoration: "underline", fontWeight: 600 } }, "Datenschutz"), /* @__PURE__ */ React.createElement("span", null, "|"), /* @__PURE__ */ React.createElement("a", { href: "impressum.html", style: { color: "#0b5ea5", textDecoration: "underline", fontWeight: 600 } }, "Impressum"), /* @__PURE__ */ React.createElement("span", null, "|"), /* @__PURE__ */ React.createElement("a", { href: "https://github.com/[IHR-USERNAME]/notenmanager", target: "_blank", rel: "noopener noreferrer", style: { color: "#0b5ea5", textDecoration: "underline", fontWeight: 600 } }, "GitHub")), /* @__PURE__ */ React.createElement("div", null, "Made with \u2764\uFE0F for teachers |", /* @__PURE__ */ React.createElement(
         "a",
         {
           href: "https://buymeacoffee.com/philsmith91",
           target: "_blank",
           rel: "noopener noreferrer",
-          style: { color: "#3498db", textDecoration: "underline", marginLeft: "5px" }
+          style: { color: "#0b5ea5", textDecoration: "underline", marginLeft: "5px", fontWeight: 600 }
         },
         "Support this project \u2615"
       ))), passwordModal.show && /* @__PURE__ */ React.createElement("div", { style: {
@@ -1600,7 +1600,7 @@ ${result.requiredGrade.toFixed(2)}`;
         {
           className: "btn btn-primary",
           onClick: passwordModal.mode === "export" ? performEncryptedExport : performEncryptedImport,
-          style: { background: "#f57c00", borderColor: "#f57c00" }
+          style: { background: "#d95b00", borderColor: "#d95b00", color: "#fff" }
         },
         passwordModal.mode === "export" ? "\u{1F510} Verschl\xFCsseln & Speichern" : "\u{1F513} Entschl\xFCsseln & Laden"
       )))));
