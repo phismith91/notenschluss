@@ -1682,6 +1682,7 @@
                                                             {customShortcuts.map((shortcut, index) => (
                                                                 <div key={index} className="shortcut-row" style={{ marginBottom: '10px' }}>
                                                                     <input
+                                                                        className="shortcut-input"
                                                                         type="text"
                                                                         value={shortcut.shortcut}
                                                                         onChange={(e) => {
@@ -1690,11 +1691,12 @@
                                                                             setCustomShortcuts(newShortcuts);
                                                                         }}
                                                                         placeholder="Kürzel (z.B. k)"
-                                                                        style={{ width: '80px', padding: '8px', fontSize: '14px' }}
+                                                                        style={{ padding: '8px', fontSize: '14px' }}
                                                                         maxLength={3}
                                                                     />
                                                                     {/* Entfernt: separates Label-Feld. Beschreibung dient als Anzeige. */}
                                                                     <input
+                                                                        className="description-input"
                                                                         type="text"
                                                                         value={shortcut.description}
                                                                         onChange={(e) => {
@@ -1703,7 +1705,7 @@
                                                                             setCustomShortcuts(newShortcuts);
                                                                         }}
                                                                         placeholder="Beschreibung/Anzeige"
-                                                                        style={{ flex: 1, minWidth: 0, padding: '8px', fontSize: '14px' }}
+                                                                        style={{ padding: '8px', fontSize: '14px' }}
                                                                     />
                                                                     <button
                                                                         className="btn btn-danger"

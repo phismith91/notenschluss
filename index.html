@@ -683,8 +683,16 @@
       flex-wrap: wrap;
     }
 
-    .shortcut-row input {
-      flex: 1 1 160px;
+    /* Präzise Breitensteuerung für Kürzel vs. Beschreibung */
+    .shortcut-input {
+      flex: 0 0 80px;
+      max-width: 90px;
+      text-align: center;
+    }
+
+    .description-input {
+      flex: 1 1 480px;
+      min-width: 220px;
       max-width: 100%;
     }
 

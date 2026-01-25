@@ -1304,6 +1304,7 @@ ${result.requiredGrade.toFixed(2)}`;
         activeTab === "settings" && /* @__PURE__ */ React.createElement("div", { className: "settings-grid" }, /* @__PURE__ */ React.createElement("div", { className: "settings-card" }, /* @__PURE__ */ React.createElement("h2", null, "\u{1F3F7}\uFE0F Noten-Shortcuts"), /* @__PURE__ */ React.createElement("p", { style: { fontSize: "14px", marginBottom: "15px", color: "#4a4a4a" } }, 'Definiere K\xFCrzel f\xFCr besondere Eintr\xE4ge (z.B. "k" f\xFCr krank). Diese werden nicht in den Durchschnitt eingerechnet.'), /* @__PURE__ */ React.createElement("div", { style: { marginBottom: "15px" } }, customShortcuts.map((shortcut, index) => /* @__PURE__ */ React.createElement("div", { key: index, className: "shortcut-row", style: { marginBottom: "10px" } }, /* @__PURE__ */ React.createElement(
           "input",
           {
+            className: "shortcut-input",
             type: "text",
             value: shortcut.shortcut,
             onChange: (e) => {
@@ -1312,12 +1313,13 @@ ${result.requiredGrade.toFixed(2)}`;
               setCustomShortcuts(newShortcuts);
             },
             placeholder: "K\xFCrzel (z.B. k)",
-            style: { width: "80px", padding: "8px", fontSize: "14px" },
+            style: { padding: "8px", fontSize: "14px" },
             maxLength: 3
           }
         ), /* @__PURE__ */ React.createElement(
           "input",
           {
+            className: "description-input",
             type: "text",
             value: shortcut.description,
             onChange: (e) => {
@@ -1326,7 +1328,7 @@ ${result.requiredGrade.toFixed(2)}`;
               setCustomShortcuts(newShortcuts);
             },
             placeholder: "Beschreibung/Anzeige",
-            style: { flex: 1, minWidth: 0, padding: "8px", fontSize: "14px" }
+            style: { padding: "8px", fontSize: "14px" }
           }
         ), /* @__PURE__ */ React.createElement(
           "button",
