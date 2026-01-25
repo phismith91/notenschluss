@@ -106,6 +106,18 @@ function downloadEncryptedBackup(data, password, filename) {
     return true;
 }
 
+// Export functions for testing environments (CommonJS)
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        encryptBackup,
+        decryptBackup,
+        downloadEncryptedBackup,
+        calculateRequiredGrade,
+        compareBackups,
+        calculateAverageFromData
+    };
+}
+
 // ==============================================
 // 3. NOTEN-TRENDS (mehrere Backups vergleichen)
 // ==============================================
