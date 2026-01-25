@@ -856,6 +856,19 @@
                 saveData(emptyData);
             };
 
+            // Cache (LocalStorage) löschen - entfernt alle 'notenmanager' Schlüssel
+            const clearCache = () => {
+                if (!confirm('Cache löschen? Dies entfernt lokale Einstellungen und Daten (LocalStorage). Bitte vorher ein JSON-Backup erstellen. Fortfahren?')) return;
+                const keys = Object.keys(localStorage);
+                keys.forEach(k => {
+                    if (k.startsWith('notenmanager') || k.startsWith('notenschluss')) {
+                        localStorage.removeItem(k);
+                    }
+                });
+                alert('Cache wurde geleert. Die Seite wird neu geladen.');
+                window.location.reload();
+            };
+
             // Neue Klasse beginnen (mit Speicher-Abfrage)
             const startNewClass = () => {
                 if (data.students.length > 0 || data.classInfo.name) {
@@ -1978,9 +1991,14 @@
                                                             2. "Neue Klasse" Button klicken<br/>
                                                             3. Zum Wechseln: Backup der anderen Klasse laden
                                                         </div>
-                                                        <button className="btn btn-danger" onClick={resetData}>
-                                                            🗑️ Alle Daten unwiderruflich löschen
-                                                        </button>
+                                                        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                                                            <button className="btn btn-danger" onClick={resetData}>
+                                                                🗑️ Alle Daten unwiderruflich löschen
+                                                            </button>
+                                                            <button className="btn btn-secondary" onClick={() => clearCache()} title="Löscht alle Einstellungen und Daten aus dem LocalStorage (Backup vorher erstellen)">
+                                                                🧹 Cache löschen
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             )}
@@ -2062,6 +2080,19 @@
                                                         </ul>
                                                         <div style={{ marginTop: '15px', padding: '10px', background: '#fff3e0', borderRadius: '4px', fontSize: '14px' }}>
                                                             ⚠️ <strong>Wichtig:</strong> Gesamtgewichtung sollte 100% ergeben
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="settings-card">
+                                                        <h3>🧹 Cache & Fehlerbehebung</h3>
+                                                        <p style={{ marginBottom: '10px' }}>Wenn die Seite merkwürdig aussieht oder Einstellungen nicht übernommen werden, hilft oft das Leeren des lokalen Caches.</p>
+                                                        <ol style={{ paddingLeft: '20px', lineHeight: '1.8' }}>
+                                                            <li><strong>Backup erstellen:</strong> Gehe zu <em>Einstellungen → Datenverwaltung</em> und klicke "Backup speichern (JSON)".</li>
+                                                            <li><strong>Cache löschen:</strong> In <em>Einstellungen → Datenverwaltung</em> klicke auf "🧹 Cache löschen". Dies entfernt lokale Einstellungen und Daten (LocalStorage).</li>
+                                                            <li><strong>Seite neu laden:</strong> Nach dem Leeren wird die Seite automatisch neu geladen. Lade anschließend ggf. dein JSON-Backup wieder.</li>
+                                                        </ol>
+                                                        <div style={{ marginTop: '10px', padding: '10px', background: '#e3f2fd', borderRadius: '4px', fontSize: '14px' }}>
+                                                            ℹ️ <strong>Hinweis:</strong> Wenn Probleme weiter bestehen, lösche die Site-Daten über die Browser-Einstellungen (Einstellungen → Datenschutz → Websitedaten löschen) oder versuche den Browser-Cache zu leeren.
                                                         </div>
                                                     </div>
 
