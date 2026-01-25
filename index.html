@@ -193,18 +193,40 @@
       color: #ffffff;
     }
 
-    /* Buttons - klar definierte Farben */
-    body.dark-mode button,
+    /* Buttons - klar definierte Farben (Tabs explizit ausnehmen) */
+    body.dark-mode button:not(.tab),
     body.dark-mode .btn {
       background: #0b5ea5 !important;
       color: #ffffff !important;
       border-color: #0b5ea5 !important;
     }
 
-    body.dark-mode button:hover,
+    body.dark-mode button:not(.tab):hover,
     body.dark-mode .btn:hover {
       background: #0a4f8a !important;
       border-color: #0a4f8a !important;
+    }
+
+    /* Tabs im Dark Mode: klare Textlinks mit Unterstreichung, kein Button-Hintergrund */
+    body.dark-mode .tabs {
+      border-bottom: 2px solid #333 !important;
+    }
+
+    body.dark-mode .tab {
+      background: none !important;
+      color: #ffffff !important;
+      border: none !important;
+      border-bottom: 2px solid transparent !important;
+      margin-bottom: -2px !important;
+    }
+
+    body.dark-mode .tab:hover {
+      color: #90caf9 !important;
+    }
+
+    body.dark-mode .tab.active {
+      color: #64b5f6 !important;
+      border-bottom-color: #0b5ea5 !important;
     }
 
     body.dark-mode button[style*="background: #d95b00"],
