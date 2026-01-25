@@ -1087,6 +1087,7 @@
                     <nav aria-label="Hauptnavigation">
                         <div className="tabs" role="tablist">
                         <button
+                            id="tab-students"
                             className={`tab ${activeTab === 'students' ? 'active' : ''}`}
                             onClick={() => setActiveTab('students')}
                             role="tab"
@@ -1097,6 +1098,7 @@
                             Schüler & Noten
                         </button>
                         <button
+                            id="tab-statistics"
                             className={`tab ${activeTab === 'statistics' ? 'active' : ''}`}
                             onClick={() => setActiveTab('statistics')}
                             role="tab"
@@ -1107,6 +1109,7 @@
                             📊 Statistiken
                         </button>
                         <button
+                            id="tab-settings"
                             className={`tab ${activeTab === 'settings' ? 'active' : ''}`}
                             onClick={() => setActiveTab('settings')}
                             role="tab"
@@ -1117,6 +1120,7 @@
                             Einstellungen
                         </button>
                         <button
+                            id="tab-help"
                             className={`tab ${activeTab === 'help' ? 'active' : ''}`}
                             onClick={() => setActiveTab('help')}
                             role="tab"
@@ -1131,8 +1135,15 @@
 
                     <main id="main-content">
 
-                    {activeTab === 'students' && (
-                        <>
+                                        <section
+                                            id="students-panel"
+                                            role="tabpanel"
+                                            aria-labelledby="tab-students"
+                                            hidden={activeTab !== 'students'}
+                                            style={{ display: activeTab === 'students' ? 'block' : 'none' }}
+                                        >
+                                        {activeTab === 'students' && (
+                                                <>
                             <div className="add-student-section">
                                 <div className="input-group" style={{ flex: 1 }}>
                                     <label htmlFor="new-student">Neuer Schüler</label>
@@ -1507,9 +1518,17 @@
                             )}
                         </>
                     )}
+                    </section>
 
-                    {activeTab === 'statistics' && (
-                        <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
+                                        <section
+                                            id="statistics-panel"
+                                            role="tabpanel"
+                                            aria-labelledby="tab-statistics"
+                                            hidden={activeTab !== 'statistics'}
+                                            style={{ display: activeTab === 'statistics' ? 'block' : 'none' }}
+                                        >
+                                        {activeTab === 'statistics' && (
+                                                <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
                             <div style={{ marginBottom: '30px', padding: '20px', background: darkMode ? '#3d3d3d' : '#f8f9fa', borderRadius: '8px' }}>
                                 <h2 style={{ marginBottom: '10px' }}>
                                     {data.classInfo.name || 'Klasse'} - {data.classInfo.subject || 'Fach'}
@@ -1630,436 +1649,450 @@
                                     </>
                                 );
                             })()}
-                        </div>
-                    )}
+                                                </div>
+                                        )}
+                                        </section>
 
-                    {activeTab === 'settings' && (
-                        <div className="settings-grid">
-                            <div className="settings-card">
-                                <h2>🏷️ Noten-Shortcuts</h2>
-                                <p style={{ fontSize: '14px', marginBottom: '15px', color: '#4a4a4a' }}>
-                                    Definiere Kürzel für besondere Einträge (z.B. "k" für krank). Diese werden nicht in den Durchschnitt eingerechnet.
-                                </p>
-                                <div style={{ marginBottom: '15px' }}>
-                                    {customShortcuts.map((shortcut, index) => (
-                                        <div key={index} style={{ display: 'flex', gap: '10px', marginBottom: '10px', alignItems: 'center' }}>
-                                            <input
-                                                type="text"
-                                                value={shortcut.shortcut}
-                                                onChange={(e) => {
-                                                    const newShortcuts = [...customShortcuts];
-                                                    newShortcuts[index].shortcut = e.target.value;
-                                                    setCustomShortcuts(newShortcuts);
-                                                }}
-                                                placeholder="Kürzel (z.B. k)"
-                                                style={{ width: '80px', padding: '8px', fontSize: '14px' }}
-                                                maxLength={3}
-                                            />
-                                            <input
-                                                type="text"
-                                                value={shortcut.label}
-                                                onChange={(e) => {
-                                                    const newShortcuts = [...customShortcuts];
-                                                    newShortcuts[index].label = e.target.value;
-                                                    setCustomShortcuts(newShortcuts);
-                                                }}
-                                                placeholder="Anzeige (z.B. krank)"
-                                                style={{ width: '120px', padding: '8px', fontSize: '14px' }}
-                                            />
-                                            <input
-                                                type="text"
-                                                value={shortcut.description}
-                                                onChange={(e) => {
-                                                    const newShortcuts = [...customShortcuts];
-                                                    newShortcuts[index].description = e.target.value;
-                                                    setCustomShortcuts(newShortcuts);
-                                                }}
-                                                placeholder="Beschreibung"
-                                                style={{ flex: 1, padding: '8px', fontSize: '14px' }}
-                                            />
-                                            <button
-                                                className="btn btn-danger"
-                                                onClick={() => {
-                                                    const newShortcuts = customShortcuts.filter((_, i) => i !== index);
-                                                    setCustomShortcuts(newShortcuts);
-                                                }}
-                                                style={{ padding: '5px 10px', fontSize: '12px' }}
-                                            >
-                                                ✕
-                                            </button>
-                                        </div>
-                                    ))}
-                                </div>
-                                <button
-                                    className="btn btn-primary"
-                                    onClick={() => {
-                                        setCustomShortcuts([...customShortcuts, { shortcut: '', label: '', description: '' }]);
-                                    }}
-                                    style={{ padding: '8px 16px', fontSize: '13px' }}
-                                >
-                                    + Neues Kürzel hinzufügen
-                                </button>
-                            </div>
-
-                            <div className="settings-card">
-                                <h2>📋 Vorlagen (Templates)</h2>
-                                <p style={{ fontSize: '14px', marginBottom: '15px', color: '#4a4a4a' }}>
-                                    Wähle eine Vorlage für dein Fach (ersetzt nur Kategorien, Schüler bleiben erhalten):
-                                </p>
-                                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                                    <button className="btn btn-primary" onClick={() => applyTemplate('grundschule')} style={{ padding: '8px 16px', fontSize: '13px' }}>
-                                        🏫 Grundschule
-                                    </button>
-                                    <button className="btn btn-primary" onClick={() => applyTemplate('gymnasium')} style={{ padding: '8px 16px', fontSize: '13px' }}>
-                                        🎓 Gymnasium
-                                    </button>
-                                    <button className="btn btn-primary" onClick={() => applyTemplate('sport')} style={{ padding: '8px 16px', fontSize: '13px' }}>
-                                        ⚽ Sport
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div className="settings-card">
-                                <h2>Notenkategorien & Gewichtung</h2>
-                                <div className="category-list">
-                                    {data.categories.map(cat => (
-                                        <div key={cat.id} style={{ marginBottom: '20px', padding: '15px', background: '#f8f9fa', borderRadius: '8px' }}>
-                                            <div className="category-item" style={{ marginBottom: '10px' }}>
-                                                <input
-                                                    type="text"
-                                                    value={cat.name}
-                                                    onChange={(e) => updateCategory(cat.id, 'name', e.target.value)}
-                                                    placeholder="Kategorie-Name"
-                                                    style={{ fontWeight: 'bold' }}
-                                                />
-                                                <input
-                                                    type="number"
-                                                    value={cat.weight}
-                                                    onChange={(e) => updateCategory(cat.id, 'weight', parseFloat(e.target.value) || 0)}
-                                                    placeholder="Gewichtung %"
-                                                    style={{ width: '100px' }}
-                                                />
-                                                <button
-                                                    className="btn btn-danger"
-                                                    onClick={() => deleteCategory(cat.id)}
-                                                    style={{ padding: '5px 10px' }}
-                                                >
-                                                    ✕
-                                                </button>
-                                            </div>
-                                            
-                                            <div style={{ marginLeft: '20px' }}>
-                                                <p style={{ fontSize: '12px', color: '#4a4a4a', marginBottom: '8px' }}>
-                                                    Tests/Arbeiten in dieser Kategorie:
-                                                </p>
-                                                {cat.assignments.map(assignment => (
-                                                    <div key={assignment.id} style={{ marginBottom: '15px', padding: '10px', background: '#f8f9fa', borderRadius: '4px' }}>
-                                                        <div style={{ display: 'flex', gap: '8px', marginBottom: '5px', alignItems: 'center' }}>
-                                                            <input
-                                                                type="text"
-                                                                value={assignment.name}
-                                                                onChange={(e) => renameAssignment(cat.id, assignment.id, e.target.value)}
-                                                                placeholder="Test/Arbeit Name"
-                                                                style={{ flex: 1, fontSize: '13px' }}
-                                                            />
-                                                            {cat.assignments.length > 1 && (
-                                                                <button
-                                                                    className="btn btn-secondary"
-                                                                    onClick={() => deleteAssignment(cat.id, assignment.id)}
-                                                                    style={{ padding: '3px 8px', fontSize: '11px' }}
-                                                                    title="Test löschen"
-                                                                >
-                                                                    ✕
-                                                                </button>
-                                                            )}
+                                        <section
+                                            id="settings-panel"
+                                            role="tabpanel"
+                                            aria-labelledby="tab-settings"
+                                            hidden={activeTab !== 'settings'}
+                                            style={{ display: activeTab === 'settings' ? 'block' : 'none' }}
+                                        >
+                                            {activeTab === 'settings' && (
+                                                <div className="settings-grid">
+                                                    <div className="settings-card">
+                                                        <h2>🏷️ Noten-Shortcuts</h2>
+                                                        <p style={{ fontSize: '14px', marginBottom: '15px', color: '#4a4a4a' }}>
+                                                            Definiere Kürzel für besondere Einträge (z.B. "k" für krank). Diese werden nicht in den Durchschnitt eingerechnet.
+                                                        </p>
+                                                        <div style={{ marginBottom: '15px' }}>
+                                                            {customShortcuts.map((shortcut, index) => (
+                                                                <div key={index} style={{ display: 'flex', gap: '10px', marginBottom: '10px', alignItems: 'center' }}>
+                                                                    <input
+                                                                        type="text"
+                                                                        value={shortcut.shortcut}
+                                                                        onChange={(e) => {
+                                                                            const newShortcuts = [...customShortcuts];
+                                                                            newShortcuts[index].shortcut = e.target.value;
+                                                                            setCustomShortcuts(newShortcuts);
+                                                                        }}
+                                                                        placeholder="Kürzel (z.B. k)"
+                                                                        style={{ width: '80px', padding: '8px', fontSize: '14px' }}
+                                                                        maxLength={3}
+                                                                    />
+                                                                    <input
+                                                                        type="text"
+                                                                        value={shortcut.label}
+                                                                        onChange={(e) => {
+                                                                            const newShortcuts = [...customShortcuts];
+                                                                            newShortcuts[index].label = e.target.value;
+                                                                            setCustomShortcuts(newShortcuts);
+                                                                        }}
+                                                                        placeholder="Anzeige (z.B. krank)"
+                                                                        style={{ width: '120px', padding: '8px', fontSize: '14px' }}
+                                                                    />
+                                                                    <input
+                                                                        type="text"
+                                                                        value={shortcut.description}
+                                                                        onChange={(e) => {
+                                                                            const newShortcuts = [...customShortcuts];
+                                                                            newShortcuts[index].description = e.target.value;
+                                                                            setCustomShortcuts(newShortcuts);
+                                                                        }}
+                                                                        placeholder="Beschreibung"
+                                                                        style={{ flex: 1, padding: '8px', fontSize: '14px' }}
+                                                                    />
+                                                                    <button
+                                                                        className="btn btn-danger"
+                                                                        onClick={() => {
+                                                                            const newShortcuts = customShortcuts.filter((_, i) => i !== index);
+                                                                            setCustomShortcuts(newShortcuts);
+                                                                        }}
+                                                                        style={{ padding: '5px 10px', fontSize: '12px' }}
+                                                                    >
+                                                                        ✕
+                                                                    </button>
+                                                                </div>
+                                                            ))}
                                                         </div>
-                                                        <div style={{ marginTop: '5px' }}>
-                                                            <input
-                                                                type="text"
-                                                                value={assignment.notes || ''}
-                                                                onChange={(e) => updateAssignmentNotes(cat.id, assignment.id, e.target.value)}
-                                                                placeholder="📝 Notizen (z.B. Thema: Bruchrechnung, Schwierigkeit: mittel)"
-                                                                style={{ width: '100%', fontSize: '12px', color: '#4a4a4a', fontStyle: 'italic' }}
-                                                            />
+                                                        <button
+                                                            className="btn btn-primary"
+                                                            onClick={() => {
+                                                                setCustomShortcuts([...customShortcuts, { shortcut: '', label: '', description: '' }]);
+                                                            }}
+                                                            style={{ padding: '8px 16px', fontSize: '13px' }}
+                                                        >
+                                                            + Neues Kürzel hinzufügen
+                                                        </button>
+                                                    </div>
+
+                                                    <div className="settings-card">
+                                                        <h2>📋 Vorlagen (Templates)</h2>
+                                                        <p style={{ fontSize: '14px', marginBottom: '15px', color: '#4a4a4a' }}>
+                                                            Wähle eine Vorlage für dein Fach (ersetzt nur Kategorien, Schüler bleiben erhalten):
+                                                        </p>
+                                                        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                                                            <button className="btn btn-primary" onClick={() => applyTemplate('grundschule')} style={{ padding: '8px 16px', fontSize: '13px' }}>
+                                                                🏫 Grundschule
+                                                            </button>
+                                                            <button className="btn btn-primary" onClick={() => applyTemplate('gymnasium')} style={{ padding: '8px 16px', fontSize: '13px' }}>
+                                                                🎓 Gymnasium
+                                                            </button>
+                                                            <button className="btn btn-primary" onClick={() => applyTemplate('sport')} style={{ padding: '8px 16px', fontSize: '13px' }}>
+                                                                ⚽ Sport
+                                                            </button>
                                                         </div>
                                                     </div>
-                                                ))}
-                                                <button
-                                                    className="btn btn-primary"
-                                                    onClick={() => addAssignment(cat.id)}
-                                                    style={{ padding: '5px 10px', fontSize: '12px', marginTop: '5px' }}
-                                                >
-                                                    + Test/Arbeit hinzufügen
-                                                </button>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                                <button className="btn btn-primary" onClick={addCategory} style={{ marginTop: '10px' }}>
-                                    + Kategorie hinzufügen
-                                </button>
-                                {(() => {
-                                    const totalWeight = data.categories.reduce((sum, cat) => sum + cat.weight, 0);
-                                    const isCorrect = totalWeight === 100;
-                                    return (
-                                        <p style={{ 
-                                            fontSize: '14px', 
-                                            fontWeight: '600',
-                                            color: isCorrect ? '#4caf50' : '#f44336', 
-                                            marginTop: '15px',
-                                            padding: '10px',
-                                            background: isCorrect ? '#e8f5e9' : '#ffebee',
-                                            borderRadius: '4px'
-                                        }}>
-                                            Gesamtgewichtung: {totalWeight}%
-                                            {!isCorrect && ' ⚠️ (Sollte 100% sein!)'}
-                                        </p>
-                                    );
-                                })()}
-                            </div>
 
-                            <div className="settings-card">
-                                <h2>Rundungseinstellungen</h2>
-                                <div className="input-group">
-                                    <label>Rundungsmodus</label>
-                                    <select
-                                        value={data.roundingMode}
-                                        onChange={(e) => setData(prev => ({ ...prev, roundingMode: e.target.value }))}
-                                    >
-                                        <option value="standard">Standard (kaufmännisch)</option>
-                                        <option value="up">Immer aufrunden</option>
-                                        <option value="down">Immer abrunden</option>
-                                        <option value="none">Keine Rundung (3 Dezimalstellen)</option>
-                                    </select>
-                                </div>
-                                <p style={{ fontSize: '12px', color: '#4a4a4a', marginTop: '10px' }}>
-                                    Standard: 2.5 → 2.5, 2.51 → 2.51<br/>
-                                    Aufrunden: 2.51 → 2.52<br/>
-                                    Abrunden: 2.59 → 2.59<br/>
-                                    Keine: 2.5123 → 2.512
-                                </p>
-                            </div>
+                                                    <div className="settings-card">
+                                                        <h2>Notenkategorien & Gewichtung</h2>
+                                                        <div className="category-list">
+                                                            {data.categories.map(cat => (
+                                                                <div key={cat.id} style={{ marginBottom: '20px', padding: '15px', background: '#f8f9fa', borderRadius: '8px' }}>
+                                                                    <div className="category-item" style={{ marginBottom: '10px' }}>
+                                                                        <input
+                                                                            type="text"
+                                                                            value={cat.name}
+                                                                            onChange={(e) => updateCategory(cat.id, 'name', e.target.value)}
+                                                                            placeholder="Kategorie-Name"
+                                                                            style={{ fontWeight: 'bold' }}
+                                                                        />
+                                                                        <input
+                                                                            type="number"
+                                                                            value={cat.weight}
+                                                                            onChange={(e) => updateCategory(cat.id, 'weight', parseFloat(e.target.value) || 0)}
+                                                                            placeholder="Gewichtung %"
+                                                                            style={{ width: '100px' }}
+                                                                        />
+                                                                        <button
+                                                                            className="btn btn-danger"
+                                                                            onClick={() => deleteCategory(cat.id)}
+                                                                            style={{ padding: '5px 10px' }}
+                                                                        >
+                                                                            ✕
+                                                                        </button>
+                                                                    </div>
+                                                                    
+                                                                    <div style={{ marginLeft: '20px' }}>
+                                                                        <p style={{ fontSize: '12px', color: '#4a4a4a', marginBottom: '8px' }}>
+                                                                            Tests/Arbeiten in dieser Kategorie:
+                                                                        </p>
+                                                                        {cat.assignments.map(assignment => (
+                                                                            <div key={assignment.id} style={{ marginBottom: '15px', padding: '10px', background: '#f8f9fa', borderRadius: '4px' }}>
+                                                                                <div style={{ display: 'flex', gap: '8px', marginBottom: '5px', alignItems: 'center' }}>
+                                                                                    <input
+                                                                                        type="text"
+                                                                                        value={assignment.name}
+                                                                                        onChange={(e) => renameAssignment(cat.id, assignment.id, e.target.value)}
+                                                                                        placeholder="Test/Arbeit Name"
+                                                                                        style={{ flex: 1, fontSize: '13px' }}
+                                                                                    />
+                                                                                    {cat.assignments.length > 1 && (
+                                                                                        <button
+                                                                                            className="btn btn-secondary"
+                                                                                            onClick={() => deleteAssignment(cat.id, assignment.id)}
+                                                                                            style={{ padding: '3px 8px', fontSize: '11px' }}
+                                                                                            title="Test löschen"
+                                                                                        >
+                                                                                            ✕
+                                                                                        </button>
+                                                                                    )}
+                                                                                </div>
+                                                                                <div style={{ marginTop: '5px' }}>
+                                                                                    <input
+                                                                                        type="text"
+                                                                                        value={assignment.notes || ''}
+                                                                                        onChange={(e) => updateAssignmentNotes(cat.id, assignment.id, e.target.value)}
+                                                                                        placeholder="📝 Notizen (z.B. Thema: Bruchrechnung, Schwierigkeit: mittel)"
+                                                                                        style={{ width: '100%', fontSize: '12px', color: '#4a4a4a', fontStyle: 'italic' }}
+                                                                                    />
+                                                                                </div>
+                                                                            </div>
+                                                                        ))}
+                                                                        <button
+                                                                            className="btn btn-primary"
+                                                                            onClick={() => addAssignment(cat.id)}
+                                                                            style={{ padding: '5px 10px', fontSize: '12px', marginTop: '5px' }}
+                                                                        >
+                                                                            + Test/Arbeit hinzufügen
+                                                                        </button>
+                                                                    </div>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                        <button className="btn btn-primary" onClick={addCategory} style={{ marginTop: '10px' }}>
+                                                            + Kategorie hinzufügen
+                                                        </button>
+                                                        {(() => {
+                                                            const totalWeight = data.categories.reduce((sum, cat) => sum + cat.weight, 0);
+                                                            const isCorrect = totalWeight === 100;
+                                                            return (
+                                                                <p style={{ 
+                                                                    fontSize: '14px', 
+                                                                    fontWeight: '600',
+                                                                    color: isCorrect ? '#4caf50' : '#f44336', 
+                                                                    marginTop: '15px',
+                                                                    padding: '10px',
+                                                                    background: isCorrect ? '#e8f5e9' : '#ffebee',
+                                                                    borderRadius: '4px'
+                                                                }}>
+                                                                    Gesamtgewichtung: {totalWeight}%
+                                                                    {!isCorrect && ' ⚠️ (Sollte 100% sein!)'}
+                                                                </p>
+                                                            );
+                                                        })()}
+                                                    </div>
 
-                            <div className="settings-card" style={{ clear: 'both' }}>
-                                <h2>Farbliche Markierung</h2>
-                                <div className="input-group" style={{ marginBottom: '15px' }}>
-                                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                        <input
-                                            type="checkbox"
-                                            checked={data.colorGrading.enabled}
-                                            onChange={(e) => setData(prev => ({
-                                                ...prev,
-                                                colorGrading: { ...prev.colorGrading, enabled: e.target.checked }
-                                            }))}
-                                        />
-                                        Durchschnittsnoten farblich markieren
-                                    </label>
-                                </div>
-                                {data.colorGrading.enabled && (
-                                    <div style={{ marginTop: '15px' }}>
-                                        {data.colorGrading.ranges.map((range, index) => (
-                                            <div key={index} style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '8px' }}>
-                                                <input
-                                                    type="color"
-                                                    value={range.color}
-                                                    onChange={(e) => {
-                                                        const newRanges = [...data.colorGrading.ranges];
-                                                        newRanges[index].color = e.target.value;
-                                                        setData(prev => ({
-                                                            ...prev,
-                                                            colorGrading: { ...prev.colorGrading, ranges: newRanges }
-                                                        }));
-                                                    }}
-                                                    style={{ width: '40px', height: '30px', border: '1px solid #ddd', cursor: 'pointer' }}
-                                                />
-                                                <span style={{ fontSize: '14px', minWidth: '80px' }}>bis {range.max}</span>
-                                                <input
-                                                    type="text"
-                                                    value={range.label}
-                                                    onChange={(e) => {
-                                                        const newRanges = [...data.colorGrading.ranges];
-                                                        newRanges[index].label = e.target.value;
-                                                        setData(prev => ({
-                                                            ...prev,
-                                                            colorGrading: { ...prev.colorGrading, ranges: newRanges }
-                                                        }));
-                                                    }}
-                                                    style={{ flex: 1, fontSize: '13px' }}
-                                                    placeholder="Beschreibung"
-                                                />
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
+                                                    <div className="settings-card">
+                                                        <h2>Rundungseinstellungen</h2>
+                                                        <div className="input-group">
+                                                            <label>Rundungsmodus</label>
+                                                            <select
+                                                                value={data.roundingMode}
+                                                                onChange={(e) => setData(prev => ({ ...prev, roundingMode: e.target.value }))}
+                                                            >
+                                                                <option value="standard">Standard (kaufmännisch)</option>
+                                                                <option value="up">Immer aufrunden</option>
+                                                                <option value="down">Immer abrunden</option>
+                                                                <option value="none">Keine Rundung (3 Dezimalstellen)</option>
+                                                            </select>
+                                                        </div>
+                                                        <p style={{ fontSize: '12px', color: '#4a4a4a', marginTop: '10px' }}>
+                                                            Standard: 2.5 → 2.5, 2.51 → 2.51<br/>
+                                                            Aufrunden: 2.51 → 2.52<br/>
+                                                            Abrunden: 2.59 → 2.59<br/>
+                                                            Keine: 2.5123 → 2.512
+                                                        </p>
+                                                    </div>
 
-                            <div className="settings-card">
-                                <h2>Datenverwaltung</h2>
-                                <p style={{ fontSize: '14px', marginBottom: '15px' }}>
-                                    Alle Daten werden lokal in deinem Browser gespeichert und verlassen nie deinen Computer.
-                                </p>
-                                <div style={{ marginBottom: '15px', padding: '10px', background: '#e3f2fd', borderRadius: '4px', fontSize: '14px' }}>
-                                    💡 <strong>Mehrere Klassen verwalten:</strong><br/>
-                                    1. Aktuelle Klasse als Backup speichern<br/>
-                                    2. "Neue Klasse" Button klicken<br/>
-                                    3. Zum Wechseln: Backup der anderen Klasse laden
-                                </div>
-                                <button className="btn btn-danger" onClick={resetData}>
-                                    🗑️ Alle Daten unwiderruflich löschen
-                                </button>
-                            </div>
-                        </div>
-                    )}
+                                                    <div className="settings-card" style={{ clear: 'both' }}>
+                                                        <h2>Farbliche Markierung</h2>
+                                                        <div className="input-group" style={{ marginBottom: '15px' }}>
+                                                            <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                                <input
+                                                                    type="checkbox"
+                                                                    checked={data.colorGrading.enabled}
+                                                                    onChange={(e) => setData(prev => ({
+                                                                        ...prev,
+                                                                        colorGrading: { ...prev.colorGrading, enabled: e.target.checked }
+                                                                    }))}
+                                                                />
+                                                                Durchschnittsnoten farblich markieren
+                                                            </label>
+                                                        </div>
+                                                        {data.colorGrading.enabled && (
+                                                            <div style={{ marginTop: '15px' }}>
+                                                                {data.colorGrading.ranges.map((range, index) => (
+                                                                    <div key={index} style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '8px' }}>
+                                                                        <input
+                                                                            type="color"
+                                                                            value={range.color}
+                                                                            onChange={(e) => {
+                                                                                const newRanges = [...data.colorGrading.ranges];
+                                                                                newRanges[index].color = e.target.value;
+                                                                                setData(prev => ({
+                                                                                    ...prev,
+                                                                                    colorGrading: { ...prev.colorGrading, ranges: newRanges }
+                                                                                }));
+                                                                            }}
+                                                                            style={{ width: '40px', height: '30px', border: '1px solid #ddd', cursor: 'pointer' }}
+                                                                        />
+                                                                        <span style={{ fontSize: '14px', minWidth: '80px' }}>bis {range.max}</span>
+                                                                        <input
+                                                                            type="text"
+                                                                            value={range.label}
+                                                                            onChange={(e) => {
+                                                                                const newRanges = [...data.colorGrading.ranges];
+                                                                                newRanges[index].label = e.target.value;
+                                                                                setData(prev => ({
+                                                                                    ...prev,
+                                                                                    colorGrading: { ...prev.colorGrading, ranges: newRanges }
+                                                                                }));
+                                                                            }}
+                                                                            style={{ flex: 1, fontSize: '13px' }}
+                                                                            placeholder="Beschreibung"
+                                                                        />
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        )}
+                                                    </div>
 
-                    {activeTab === 'help' && (
-                        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-                            <div className="settings-card" style={{ background: '#e8f5e9', borderLeft: '4px solid #4caf50' }}>
-                                <h2>🔒 Datenschutz & Privatsphäre</h2>
-                                <p style={{ fontSize: '15px', lineHeight: '1.8', marginBottom: '15px' }}>
-                                    Dieser Notenmanager wurde speziell für maximalen Datenschutz entwickelt. 
-                                    Als Lehrer arbeitest du mit sensiblen Schülerdaten - deshalb ist Privatsphäre oberste Priorität.
-                                </p>
-                                <div style={{ background: 'white', padding: '15px', borderRadius: '8px', marginTop: '15px' }}>
-                                    <h3 style={{ marginBottom: '10px', color: '#2e7d32' }}>✓ Was diese App NICHT tut:</h3>
-                                    <ul style={{ lineHeight: '1.8', paddingLeft: '20px', color: '#555' }}>
-                                        <li>Keine Datenübertragung ins Internet</li>
-                                        <li>Kein Server, keine Datenbank</li>
-                                        <li>Keine Cookies, kein Tracking</li>
-                                        <li>Keine Registrierung oder Login erforderlich</li>
-                                        <li>Kein Zugriff von außen möglich</li>
-                                    </ul>
-                                    <h3 style={{ marginTop: '15px', marginBottom: '10px', color: '#2e7d32' }}>✓ Wo deine Daten gespeichert werden:</h3>
-                                    <ul style={{ lineHeight: '1.8', paddingLeft: '20px', color: '#555' }}>
-                                        <li><strong>LocalStorage deines Browsers:</strong> Wie ein privater Tresor auf deinem Computer</li>
-                                        <li>Nur du hast Zugriff - nicht mal der Entwickler kann deine Daten sehen</li>
-                                        <li>Daten bleiben auch bei geschlossenem Browser erhalten</li>
-                                        <li>Bei Export: Dateien werden lokal auf deinem Computer gespeichert</li>
-                                    </ul>
-                                </div>
-                                <div style={{ marginTop: '15px', padding: '10px', background: '#fff3e0', borderRadius: '4px', fontSize: '14px' }}>
-                                    💡 <strong>Perfekt für DSGVO-Konformität:</strong> Da keine Daten an Dritte weitergegeben werden, 
-                                    sind keine zusätzlichen Datenschutzerklärungen oder Einwilligungen nötig.
-                                </div>
-                            </div>
+                                                    <div className="settings-card">
+                                                        <h2>Datenverwaltung</h2>
+                                                        <p style={{ fontSize: '14px', marginBottom: '15px' }}>
+                                                            Alle Daten werden lokal in deinem Browser gespeichert und verlassen nie deinen Computer.
+                                                        </p>
+                                                        <div style={{ marginBottom: '15px', padding: '10px', background: '#e3f2fd', borderRadius: '4px', fontSize: '14px' }}>
+                                                            💡 <strong>Mehrere Klassen verwalten:</strong><br/>
+                                                            1. Aktuelle Klasse als Backup speichern<br/>
+                                                            2. "Neue Klasse" Button klicken<br/>
+                                                            3. Zum Wechseln: Backup der anderen Klasse laden
+                                                        </div>
+                                                        <button className="btn btn-danger" onClick={resetData}>
+                                                            🗑️ Alle Daten unwiderruflich löschen
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </section>
 
-                            <div className="settings-card">
-                                <h2>📚 Schnellstart</h2>
-                                <ol style={{ lineHeight: '1.8', paddingLeft: '20px' }}>
-                                    <li><strong>Klasseninformationen</strong> oben eingeben (Name, Fach, Schuljahr)</li>
-                                    <li><strong>Kategorien anpassen</strong> im Tab "Einstellungen" → Tests/Arbeiten hinzufügen</li>
-                                    <li><strong>Schüler hinzufügen</strong> über das Eingabefeld</li>
-                                    <li><strong>Noten eintragen</strong> in der Tabelle</li>
-                                    <li><strong>Backup erstellen</strong> mit "Backup speichern (JSON)" für Sicherheit</li>
-                                    <li><strong>Exportieren</strong> als Excel-Datei für Dokumentation</li>
-                                </ol>
-                            </div>
+                                        <section
+                                            id="help-panel"
+                                            role="tabpanel"
+                                            aria-labelledby="tab-help"
+                                            hidden={activeTab !== 'help'}
+                                            style={{ display: activeTab === 'help' ? 'block' : 'none' }}
+                                        >
+                                            {activeTab === 'help' && (
+                                                <div style={{ maxWidth: '800px', margin: '0 auto' }}>
+                                                    <div className="settings-card" style={{ background: '#e8f5e9', borderLeft: '4px solid #4caf50' }}>
+                                                        <h2>🔒 Datenschutz & Privatsphäre</h2>
+                                                        <p style={{ fontSize: '15px', lineHeight: '1.8', marginBottom: '15px' }}>
+                                                            Dieser Notenmanager wurde speziell für maximalen Datenschutz entwickelt. 
+                                                            Als Lehrer arbeitest du mit sensiblen Schülerdaten - deshalb ist Privatsphäre oberste Priorität.
+                                                        </p>
+                                                        <div style={{ background: 'white', padding: '15px', borderRadius: '8px', marginTop: '15px' }}>
+                                                            <h3 style={{ marginBottom: '10px', color: '#2e7d32' }}>✓ Was diese App NICHT tut:</h3>
+                                                            <ul style={{ lineHeight: '1.8', paddingLeft: '20px', color: '#555' }}>
+                                                                <li>Keine Datenübertragung ins Internet</li>
+                                                                <li>Kein Server, keine Datenbank</li>
+                                                                <li>Keine Cookies, kein Tracking</li>
+                                                                <li>Keine Registrierung oder Login erforderlich</li>
+                                                                <li>Kein Zugriff von außen möglich</li>
+                                                            </ul>
+                                                            <h3 style={{ marginTop: '15px', marginBottom: '10px', color: '#2e7d32' }}>✓ Wo deine Daten gespeichert werden:</h3>
+                                                            <ul style={{ lineHeight: '1.8', paddingLeft: '20px', color: '#555' }}>
+                                                                <li><strong>LocalStorage deines Browsers:</strong> Wie ein privater Tresor auf deinem Computer</li>
+                                                                <li>Nur du hast Zugriff - nicht mal der Entwickler kann deine Daten sehen</li>
+                                                                <li>Daten bleiben auch bei geschlossenem Browser erhalten</li>
+                                                                <li>Bei Export: Dateien werden lokal auf deinem Computer gespeichert</li>
+                                                            </ul>
+                                                        </div>
+                                                        <div style={{ marginTop: '15px', padding: '10px', background: '#fff3e0', borderRadius: '4px', fontSize: '14px' }}>
+                                                            💡 <strong>Perfekt für DSGVO-Konformität:</strong> Da keine Daten an Dritte weitergegeben werden, 
+                                                            sind keine zusätzlichen Datenschutzerklärungen oder Einwilligungen nötig.
+                                                        </div>
+                                                    </div>
 
-                            <div className="settings-card">
-                                <h2>✏️ Noten eintragen</h2>
-                                <ul style={{ lineHeight: '1.8', paddingLeft: '20px' }}>
-                                    <li><strong>Zahlen:</strong> Beliebige Noten (z.B. 1.0, 2.5, 3.75)</li>
-                                    {customShortcuts.length > 0 && (
-                                        <li><strong>Kürzel:</strong> {customShortcuts.map(s => `"${s.shortcut}" für ${s.label}`).join(', ')} (wird nicht in Durchschnitt eingerechnet)</li>
-                                    )}
-                                    <li><strong>Leer lassen:</strong> Noch keine Leistung erbracht</li>
-                                    <li><strong>Pfeiltasten:</strong> Werte mit ↑ ↓ anpassen</li>
-                                </ul>
-                                <div style={{ marginTop: '15px', padding: '10px', background: '#e3f2fd', borderRadius: '4px', fontSize: '14px' }}>
-                                    💡 <strong>Tipp:</strong> Mit Tab-Taste zwischen Feldern wechseln für schnellere Eingabe
-                                </div>
-                            </div>
+                                                    <div className="settings-card">
+                                                        <h2>📚 Schnellstart</h2>
+                                                        <ol style={{ lineHeight: '1.8', paddingLeft: '20px' }}>
+                                                            <li><strong>Klasseninformationen</strong> oben eingeben (Name, Fach, Schuljahr)</li>
+                                                            <li><strong>Kategorien anpassen</strong> im Tab "Einstellungen" → Tests/Arbeiten hinzufügen</li>
+                                                            <li><strong>Schüler hinzufügen</strong> über das Eingabefeld</li>
+                                                            <li><strong>Noten eintragen</strong> in der Tabelle</li>
+                                                            <li><strong>Backup erstellen</strong> mit "Backup speichern (JSON)" für Sicherheit</li>
+                                                            <li><strong>Exportieren</strong> als Excel-Datei für Dokumentation</li>
+                                                        </ol>
+                                                    </div>
 
-                            <div className="settings-card">
-                                <h3>⚙️ Kategorien & Tests einrichten</h3>
-                                <p style={{ marginBottom: '10px' }}>Im Tab <strong>"Einstellungen"</strong> kannst du:</p>
-                                <ul style={{ lineHeight: '1.8', paddingLeft: '20px' }}>
-                                    <li><strong>Kategorien erstellen:</strong> z.B. "Schriftlich", "Mündlich", "Praktisch"</li>
-                                    <li><strong>Gewichtung festlegen:</strong> Wie viel Prozent jede Kategorie zählt</li>
-                                    <li><strong>Tests hinzufügen:</strong> Innerhalb jeder Kategorie beliebig viele Tests/Arbeiten</li>
-                                    <li><strong>Umbenennen:</strong> Tests sinnvoll benennen (z.B. "Klassenarbeit 1", "Vokabeltest")</li>
-                                </ul>
-                                <div style={{ marginTop: '15px', padding: '10px', background: '#fff3e0', borderRadius: '4px', fontSize: '14px' }}>
-                                    ⚠️ <strong>Wichtig:</strong> Gesamtgewichtung sollte 100% ergeben
-                                </div>
-                            </div>
+                                                    <div className="settings-card">
+                                                        <h2>✏️ Noten eintragen</h2>
+                                                        <ul style={{ lineHeight: '1.8', paddingLeft: '20px' }}>
+                                                            <li><strong>Zahlen:</strong> Beliebige Noten (z.B. 1.0, 2.5, 3.75)</li>
+                                                            {customShortcuts.length > 0 && (
+                                                                <li><strong>Kürzel:</strong> {customShortcuts.map(s => `"${s.shortcut}" für ${s.label}`).join(', ')} (wird nicht in Durchschnitt eingerechnet)</li>
+                                                            )}
+                                                            <li><strong>Leer lassen:</strong> Noch keine Leistung erbracht</li>
+                                                            <li><strong>Pfeiltasten:</strong> Werte mit ↑ ↓ anpassen</li>
+                                                        </ul>
+                                                        <div style={{ marginTop: '15px', padding: '10px', background: '#e3f2fd', borderRadius: '4px', fontSize: '14px' }}>
+                                                            💡 <strong>Tipp:</strong> Mit Tab-Taste zwischen Feldern wechseln für schnellere Eingabe
+                                                        </div>
+                                                    </div>
 
-                            <div className="settings-card">
-                                <h2>🎨 Farbliche Markierung</h2>
-                                <p style={{ marginBottom: '10px' }}>Der Gesamtdurchschnitt kann automatisch eingefärbt werden:</p>
-                                <ul style={{ lineHeight: '1.8', paddingLeft: '20px' }}>
-                                    <li>In <strong>Einstellungen</strong> → "Farbliche Markierung" aktivieren</li>
-                                    <li>Notenbereiche definieren (z.B. bis 1.5 = Grün)</li>
-                                    <li>Farben individuell anpassen</li>
-                                </ul>
-                            </div>
+                                                    <div className="settings-card">
+                                                        <h3>⚙️ Kategorien & Tests einrichten</h3>
+                                                        <p style={{ marginBottom: '10px' }}>Im Tab <strong>"Einstellungen"</strong> kannst du:</p>
+                                                        <ul style={{ lineHeight: '1.8', paddingLeft: '20px' }}>
+                                                            <li><strong>Kategorien erstellen:</strong> z.B. "Schriftlich", "Mündlich", "Praktisch"</li>
+                                                            <li><strong>Gewichtung festlegen:</strong> Wie viel Prozent jede Kategorie zählt</li>
+                                                            <li><strong>Tests hinzufügen:</strong> Innerhalb jeder Kategorie beliebig viele Tests/Arbeiten</li>
+                                                            <li><strong>Umbenennen:</strong> Tests sinnvoll benennen (z.B. "Klassenarbeit 1", "Vokabeltest")</li>
+                                                        </ul>
+                                                        <div style={{ marginTop: '15px', padding: '10px', background: '#fff3e0', borderRadius: '4px', fontSize: '14px' }}>
+                                                            ⚠️ <strong>Wichtig:</strong> Gesamtgewichtung sollte 100% ergeben
+                                                        </div>
+                                                    </div>
 
-                            <div className="settings-card">
-                                <h2>📊 Berechnung verstehen</h2>
-                                <p style={{ marginBottom: '10px', fontWeight: '500' }}>So wird der Durchschnitt berechnet:</p>
-                                <div style={{ background: '#f5f5f5', padding: '15px', borderRadius: '4px', fontFamily: 'monospace', fontSize: '13px' }}>
-                                    1. <strong>Pro Kategorie:</strong><br/>
-                                    &nbsp;&nbsp;&nbsp;Durchschnitt aller Tests in dieser Kategorie<br/>
-                                    &nbsp;&nbsp;&nbsp;Beispiel: (Test1: 2.0 + Test2: 3.0) / 2 = 2.5<br/><br/>
-                                    
-                                    2. <strong>Gesamtdurchschnitt:</strong><br/>
-                                    &nbsp;&nbsp;&nbsp;Gewichteter Durchschnitt aller Kategorien<br/>
-                                    &nbsp;&nbsp;&nbsp;Beispiel: (Schriftlich: 2.5 × 60%) + (Mündlich: 1.5 × 40%)<br/>
-                                    &nbsp;&nbsp;&nbsp;= 1.5 + 0.6 = 2.1
-                                </div>
-                                {customShortcuts.length > 0 && (
-                                    <div style={{ marginTop: '15px', padding: '10px', background: '#e8f5e9', borderRadius: '4px', fontSize: '14px' }}>
-                                        ✓ <strong>Kürzel ({customShortcuts.map(s => `"${s.shortcut}"`).join(', ')})</strong> werden automatisch ignoriert und fließen nicht in die Berechnung ein
-                                    </div>
-                                )}
-                            </div>
+                                                    <div className="settings-card">
+                                                        <h2>🎨 Farbliche Markierung</h2>
+                                                        <p style={{ marginBottom: '10px' }}>Der Gesamtdurchschnitt kann automatisch eingefärbt werden:</p>
+                                                        <ul style={{ lineHeight: '1.8', paddingLeft: '20px' }}>
+                                                            <li>In <strong>Einstellungen</strong> → "Farbliche Markierung" aktivieren</li>
+                                                            <li>Notenbereiche definieren (z.B. bis 1.5 = Grün)</li>
+                                                            <li>Farben individuell anpassen</li>
+                                                        </ul>
+                                                    </div>
 
-                            <div className="settings-card">
-                                <h3>💾 Daten & Sicherheit</h3>
-                                <ul style={{ lineHeight: '1.8', paddingLeft: '20px' }}>
-                                    <li><strong>Lokale Speicherung:</strong> Alle Daten bleiben in deinem Browser</li>
-                                    <li><strong>Keine Cloud:</strong> Nichts wird ins Internet hochgeladen</li>
-                                    <li><strong>Automatisches Speichern:</strong> Jede Änderung wird sofort gespeichert</li>
-                                    <li><strong>Browser-abhängig:</strong> Daten nur in diesem Browser verfügbar</li>
-                                    <li><strong>Excel-Export:</strong> Für offizielle Dokumentation (schöne Formatierung)</li>
-                                    <li><strong>JSON-Backup:</strong> Zum Sichern und Wiederherstellen aller Daten</li>
-                                </ul>
-                                <div style={{ marginTop: '15px', padding: '10px', background: '#e3f2fd', borderRadius: '4px', fontSize: '14px' }}>
-                                    💡 <strong>Tipp:</strong> Regelmäßig JSON-Backup erstellen! Damit kannst du:
-                                    <ul style={{ marginTop: '8px', marginBottom: '0' }}>
-                                        <li>Daten auf einem anderen Computer öffnen</li>
-                                        <li>Mehrere Klassen verwalten (exportieren, zurücksetzen, neue laden)</li>
-                                        <li>Versehentliches Löschen rückgängig machen</li>
-                                    </ul>
-                                </div>
-                                <div style={{ marginTop: '15px', padding: '10px', background: '#ffebee', borderRadius: '4px', fontSize: '14px' }}>
-                                    ⚠️ <strong>Achtung:</strong> Browser-Daten löschen = Notendaten weg! Immer Backup haben!
-                                </div>
-                            </div>
+                                                    <div className="settings-card">
+                                                        <h2>📊 Berechnung verstehen</h2>
+                                                        <p style={{ marginBottom: '10px', fontWeight: '500' }}>So wird der Durchschnitt berechnet:</p>
+                                                        <div style={{ background: '#f5f5f5', padding: '15px', borderRadius: '4px', fontFamily: 'monospace', fontSize: '13px' }}>
+                                                            1. <strong>Pro Kategorie:</strong><br/>
+                                                            &nbsp;&nbsp;&nbsp;Durchschnitt aller Tests in dieser Kategorie<br/>
+                                                            &nbsp;&nbsp;&nbsp;Beispiel: (Test1: 2.0 + Test2: 3.0) / 2 = 2.5<br/><br/>
+                                                            
+                                                            2. <strong>Gesamtdurchschnitt:</strong><br/>
+                                                            &nbsp;&nbsp;&nbsp;Gewichteter Durchschnitt aller Kategorien<br/>
+                                                            &nbsp;&nbsp;&nbsp;Beispiel: (Schriftlich: 2.5 × 60%) + (Mündlich: 1.5 × 40%)<br/>
+                                                            &nbsp;&nbsp;&nbsp;= 1.5 + 0.6 = 2.1
+                                                        </div>
+                                                        {customShortcuts.length > 0 && (
+                                                            <div style={{ marginTop: '15px', padding: '10px', background: '#e8f5e9', borderRadius: '4px', fontSize: '14px' }}>
+                                                                ✓ <strong>Kürzel ({customShortcuts.map(s => `"${s.shortcut}"`).join(', ')})</strong> werden automatisch ignoriert und fließen nicht in die Berechnung ein
+                                                            </div>
+                                                        )}
+                                                    </div>
 
-                            <div className="settings-card">
-                                <h3>❓ Häufige Fragen</h3>
-                                <div style={{ lineHeight: '1.8' }}>
-                                    <p style={{ fontWeight: '500', marginTop: '15px' }}>Kann ich mehrere Klassen verwalten?</p>
-                                    <p style={{ marginLeft: '15px', color: '#4a4a4a' }}>Ja! Exportiere die aktuelle Klasse als JSON-Backup, setze die Daten zurück, lege eine neue Klasse an. Zum Wechseln einfach das entsprechende Backup laden.</p>
-                                    
-                                    <p style={{ fontWeight: '500', marginTop: '15px' }}>Was ist der Unterschied zwischen Excel und JSON Export?</p>
-                                    <p style={{ marginLeft: '15px', color: '#4a4a4a' }}><strong>Excel:</strong> Schön formatiert für Ausdrucke und offizielle Dokumentation.<br/><strong>JSON:</strong> Vollständiges Backup mit allen Einstellungen - kann wieder importiert werden.</p>
-                                    
-                                    <p style={{ fontWeight: '500', marginTop: '15px' }}>Kann ich die Daten auf einem anderen Computer nutzen?</p>
-                                    <p style={{ marginLeft: '15px', color: '#4a4a4a' }}>Ja! JSON-Backup exportieren, auf den anderen Computer übertragen (USB, E-Mail, Cloud), dort die Seite öffnen und Backup laden.</p>
-                                    
-                                    <p style={{ fontWeight: '500', marginTop: '15px' }}>Was passiert, wenn ich eine Kategorie lösche?</p>
-                                    <p style={{ marginLeft: '15px', color: '#4a4a4a' }}>Alle Noten in dieser Kategorie gehen verloren. Vorher Backup erstellen!</p>
-                                    
-                                    <p style={{ fontWeight: '500', marginTop: '15px' }}>Wie viele Tests kann ich pro Kategorie haben?</p>
-                                    <p style={{ marginLeft: '15px', color: '#4a4a4a' }}>Unbegrenzt! Die Tabelle scrollt automatisch horizontal.</p>
-                                    
-                                    <p style={{ fontWeight: '500', marginTop: '15px' }}>Wie viele Tests kann ich pro Kategorie haben?</p>
-                                    <p style={{ marginLeft: '15px', color: '#4a4a4a' }}>Unbegrenzt! Die Tabelle scrollt automatisch horizontal.</p>
-                                </div>
-                            </div>
-                        </div>
-                    )}
+                                                    <div className="settings-card">
+                                                        <h3>💾 Daten & Sicherheit</h3>
+                                                        <ul style={{ lineHeight: '1.8', paddingLeft: '20px' }}>
+                                                            <li><strong>Lokale Speicherung:</strong> Alle Daten bleiben in deinem Browser</li>
+                                                            <li><strong>Keine Cloud:</strong> Nichts wird ins Internet hochgeladen</li>
+                                                            <li><strong>Automatisches Speichern:</strong> Jede Änderung wird sofort gespeichert</li>
+                                                            <li><strong>Browser-abhängig:</strong> Daten nur in diesem Browser verfügbar</li>
+                                                            <li><strong>Excel-Export:</strong> Für offizielle Dokumentation (schöne Formatierung)</li>
+                                                            <li><strong>JSON-Backup:</strong> Zum Sichern und Wiederherstellen aller Daten</li>
+                                                        </ul>
+                                                        <div style={{ marginTop: '15px', padding: '10px', background: '#e3f2fd', borderRadius: '4px', fontSize: '14px' }}>
+                                                            💡 <strong>Tipp:</strong> Regelmäßig JSON-Backup erstellen! Damit kannst du:
+                                                            <ul style={{ marginTop: '8px', marginBottom: '0' }}>
+                                                                <li>Daten auf einem anderen Computer öffnen</li>
+                                                                <li>Mehrere Klassen verwalten (exportieren, zurücksetzen, neue laden)</li>
+                                                                <li>Versehentliches Löschen rückgängig machen</li>
+                                                            </ul>
+                                                        </div>
+                                                        <div style={{ marginTop: '15px', padding: '10px', background: '#ffebee', borderRadius: '4px', fontSize: '14px' }}>
+                                                            ⚠️ <strong>Achtung:</strong> Browser-Daten löschen = Notendaten weg! Immer Backup haben!
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="settings-card">
+                                                        <h3>❓ Häufige Fragen</h3>
+                                                        <div style={{ lineHeight: '1.8' }}>
+                                                            <p style={{ fontWeight: '500', marginTop: '15px' }}>Kann ich mehrere Klassen verwalten?</p>
+                                                            <p style={{ marginLeft: '15px', color: '#4a4a4a' }}>Ja! Exportiere die aktuelle Klasse als JSON-Backup, setze die Daten zurück, lege eine neue Klasse an. Zum Wechseln einfach das entsprechende Backup laden.</p>
+                                                            
+                                                            <p style={{ fontWeight: '500', marginTop: '15px' }}>Was ist der Unterschied zwischen Excel und JSON Export?</p>
+                                                            <p style={{ marginLeft: '15px', color: '#4a4a4a' }}><strong>Excel:</strong> Schön formatiert für Ausdrucke und offizielle Dokumentation.<br/><strong>JSON:</strong> Vollständiges Backup mit allen Einstellungen - kann wieder importiert werden.</p>
+                                                            
+                                                            <p style={{ fontWeight: '500', marginTop: '15px' }}>Kann ich die Daten auf einem anderen Computer nutzen?</p>
+                                                            <p style={{ marginLeft: '15px', color: '#4a4a4a' }}>Ja! JSON-Backup exportieren, auf den anderen Computer übertragen (USB, E-Mail, Cloud), dort die Seite öffnen und Backup laden.</p>
+                                                            
+                                                            <p style={{ fontWeight: '500', marginTop: '15px' }}>Was passiert, wenn ich eine Kategorie lösche?</p>
+                                                            <p style={{ marginLeft: '15px', color: '#4a4a4a' }}>Alle Noten in dieser Kategorie gehen verloren. Vorher Backup erstellen!</p>
+                                                            
+                                                            <p style={{ fontWeight: '500', marginTop: '15px' }}>Wie viele Tests kann ich pro Kategorie haben?</p>
+                                                            <p style={{ marginLeft: '15px', color: '#4a4a4a' }}>Unbegrenzt! Die Tabelle scrollt automatisch horizontal.</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </section>
                     </main>
 
                     <footer style={{ 
