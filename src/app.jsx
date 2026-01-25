@@ -95,7 +95,7 @@
             const [customShortcuts, setCustomShortcuts] = useState(() => {
                 const saved = localStorage.getItem('notenmanager_shortcuts');
                 return saved ? JSON.parse(saved) : [
-                    { shortcut: 'k', label: 'krank', description: 'Krankmeldung - wird nicht bewertet' }
+                    { shortcut: 'k', description: 'krank' }
                 ];
             });
 
@@ -233,8 +233,9 @@
             };
 
             const getShortcutLabel = (gradeValue) => {
-                const shortcut = customShortcuts.find(s => s.shortcut.toLowerCase() === gradeValue.toLowerCase());
-                return shortcut ? shortcut.label : gradeValue;
+                const val = typeof gradeValue === 'string' ? gradeValue : String(gradeValue);
+                const shortcut = customShortcuts.find(s => s.shortcut && s.shortcut.toLowerCase() === val.toLowerCase());
+                return shortcut ? (shortcut.description || shortcut.label || shortcut.shortcut) : gradeValue;
             };
 
             // Assignment Notizen aktualisieren
@@ -1416,7 +1417,7 @@
                                                                                         value={grade ? grade.grade : ''}
                                                                                         onChange={(e) => updateGrade(student.id, cat.id, assignment.id, e.target.value)}
                                                                                         placeholder="-"
-                                                                                        title={`Note (z.B. 2,5 oder 2.5)${customShortcuts.length > 0 ? ' oder Kürzel: ' + customShortcuts.map(s => `"${s.shortcut}"=${s.label}`).join(', ') : ''}`}
+                                                                                        title={`Note (z.B. 2,5 oder 2.5)${customShortcuts.length > 0 ? ' oder Kürzel: ' + customShortcuts.map(s => `"${s.shortcut}"=${s.description || s.label || s.shortcut}`).join(', ') : ''}`}
                                                                                     />
                                                                                 </td>
                                                                             );
@@ -1692,17 +1693,7 @@
                                                                         style={{ width: '80px', padding: '8px', fontSize: '14px' }}
                                                                         maxLength={3}
                                                                     />
-                                                                    <input
-                                                                        type="text"
-                                                                        value={shortcut.label}
-                                                                        onChange={(e) => {
-                                                                            const newShortcuts = [...customShortcuts];
-                                                                            newShortcuts[index].label = e.target.value;
-                                                                            setCustomShortcuts(newShortcuts);
-                                                                        }}
-                                                                        placeholder="Anzeige (z.B. krank)"
-                                                                        style={{ width: '120px', maxWidth: '100%', padding: '8px', fontSize: '14px' }}
-                                                                    />
+                                                                    {/* Entfernt: separates Label-Feld. Beschreibung dient als Anzeige. */}
                                                                     <input
                                                                         type="text"
                                                                         value={shortcut.description}
@@ -1711,7 +1702,7 @@
                                                                             newShortcuts[index].description = e.target.value;
                                                                             setCustomShortcuts(newShortcuts);
                                                                         }}
-                                                                        placeholder="Beschreibung"
+                                                                        placeholder="Beschreibung/Anzeige"
                                                                         style={{ flex: 1, minWidth: 0, padding: '8px', fontSize: '14px' }}
                                                                     />
                                                                     <button
@@ -1730,7 +1721,7 @@
                                                         <button
                                                             className="btn btn-primary"
                                                             onClick={() => {
-                                                                setCustomShortcuts([...customShortcuts, { shortcut: '', label: '', description: '' }]);
+                                                                setCustomShortcuts([...customShortcuts, { shortcut: '', description: '' }]);
                                                             }}
                                                             style={{ padding: '8px 16px', fontSize: '13px' }}
                                                         >
@@ -2004,7 +1995,7 @@
                                                         <ul style={{ lineHeight: '1.8', paddingLeft: '20px' }}>
                                                             <li><strong>Zahlen:</strong> Beliebige Noten (z.B. 1.0, 2.5, 3.75)</li>
                                                             {customShortcuts.length > 0 && (
-                                                                <li><strong>Kürzel:</strong> {customShortcuts.map(s => `"${s.shortcut}" für ${s.label}`).join(', ')} (wird nicht in Durchschnitt eingerechnet)</li>
+                                                                <li><strong>Kürzel:</strong> {customShortcuts.map(s => `"${s.shortcut}" für ${s.description || s.label || s.shortcut}`).join(', ')} (wird nicht in Durchschnitt eingerechnet)</li>
                                                             )}
                                                             <li><strong>Leer lassen:</strong> Noch keine Leistung erbracht</li>
                                                             <li><strong>Pfeiltasten:</strong> Werte mit ↑ ↓ anpassen</li>
