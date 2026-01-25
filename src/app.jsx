@@ -1679,7 +1679,7 @@
                                                         </p>
                                                         <div style={{ marginBottom: '15px' }}>
                                                             {customShortcuts.map((shortcut, index) => (
-                                                                <div key={index} style={{ display: 'flex', gap: '10px', marginBottom: '10px', alignItems: 'center' }}>
+                                                                <div key={index} className="shortcut-row" style={{ marginBottom: '10px' }}>
                                                                     <input
                                                                         type="text"
                                                                         value={shortcut.shortcut}
@@ -1701,7 +1701,7 @@
                                                                             setCustomShortcuts(newShortcuts);
                                                                         }}
                                                                         placeholder="Anzeige (z.B. krank)"
-                                                                        style={{ width: '120px', padding: '8px', fontSize: '14px' }}
+                                                                        style={{ width: '120px', maxWidth: '100%', padding: '8px', fontSize: '14px' }}
                                                                     />
                                                                     <input
                                                                         type="text"
@@ -1712,7 +1712,7 @@
                                                                             setCustomShortcuts(newShortcuts);
                                                                         }}
                                                                         placeholder="Beschreibung"
-                                                                        style={{ flex: 1, padding: '8px', fontSize: '14px' }}
+                                                                        style={{ flex: 1, minWidth: 0, padding: '8px', fontSize: '14px' }}
                                                                     />
                                                                     <button
                                                                         className="btn btn-danger"
@@ -1767,7 +1767,7 @@
                                                                             value={cat.name}
                                                                             onChange={(e) => updateCategory(cat.id, 'name', e.target.value)}
                                                                             placeholder="Kategorie-Name"
-                                                                            style={{ fontWeight: 'bold' }}
+                                                                            style={{ fontWeight: 'bold', minWidth: 0 }}
                                                                         />
                                                                         <input
                                                                             type="number"

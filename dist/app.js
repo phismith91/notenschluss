@@ -1300,7 +1300,7 @@ ${result.requiredGrade.toFixed(2)}`;
           hidden: activeTab !== "settings",
           style: { display: activeTab === "settings" ? "block" : "none" }
         },
-        activeTab === "settings" && /* @__PURE__ */ React.createElement("div", { className: "settings-grid" }, /* @__PURE__ */ React.createElement("div", { className: "settings-card" }, /* @__PURE__ */ React.createElement("h2", null, "\u{1F3F7}\uFE0F Noten-Shortcuts"), /* @__PURE__ */ React.createElement("p", { style: { fontSize: "14px", marginBottom: "15px", color: "#4a4a4a" } }, 'Definiere K\xFCrzel f\xFCr besondere Eintr\xE4ge (z.B. "k" f\xFCr krank). Diese werden nicht in den Durchschnitt eingerechnet.'), /* @__PURE__ */ React.createElement("div", { style: { marginBottom: "15px" } }, customShortcuts.map((shortcut, index) => /* @__PURE__ */ React.createElement("div", { key: index, style: { display: "flex", gap: "10px", marginBottom: "10px", alignItems: "center" } }, /* @__PURE__ */ React.createElement(
+        activeTab === "settings" && /* @__PURE__ */ React.createElement("div", { className: "settings-grid" }, /* @__PURE__ */ React.createElement("div", { className: "settings-card" }, /* @__PURE__ */ React.createElement("h2", null, "\u{1F3F7}\uFE0F Noten-Shortcuts"), /* @__PURE__ */ React.createElement("p", { style: { fontSize: "14px", marginBottom: "15px", color: "#4a4a4a" } }, 'Definiere K\xFCrzel f\xFCr besondere Eintr\xE4ge (z.B. "k" f\xFCr krank). Diese werden nicht in den Durchschnitt eingerechnet.'), /* @__PURE__ */ React.createElement("div", { style: { marginBottom: "15px" } }, customShortcuts.map((shortcut, index) => /* @__PURE__ */ React.createElement("div", { key: index, className: "shortcut-row", style: { marginBottom: "10px" } }, /* @__PURE__ */ React.createElement(
           "input",
           {
             type: "text",
@@ -1325,7 +1325,7 @@ ${result.requiredGrade.toFixed(2)}`;
               setCustomShortcuts(newShortcuts);
             },
             placeholder: "Anzeige (z.B. krank)",
-            style: { width: "120px", padding: "8px", fontSize: "14px" }
+            style: { width: "120px", maxWidth: "100%", padding: "8px", fontSize: "14px" }
           }
         ), /* @__PURE__ */ React.createElement(
           "input",
@@ -1338,7 +1338,7 @@ ${result.requiredGrade.toFixed(2)}`;
               setCustomShortcuts(newShortcuts);
             },
             placeholder: "Beschreibung",
-            style: { flex: 1, padding: "8px", fontSize: "14px" }
+            style: { flex: 1, minWidth: 0, padding: "8px", fontSize: "14px" }
           }
         ), /* @__PURE__ */ React.createElement(
           "button",
@@ -1368,7 +1368,7 @@ ${result.requiredGrade.toFixed(2)}`;
             value: cat.name,
             onChange: (e) => updateCategory(cat.id, "name", e.target.value),
             placeholder: "Kategorie-Name",
-            style: { fontWeight: "bold" }
+            style: { fontWeight: "bold", minWidth: 0 }
           }
         ), /* @__PURE__ */ React.createElement(
           "input",

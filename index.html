@@ -569,10 +569,14 @@
       padding: 10px;
       background: #f8f9fa;
       border-radius: 4px;
+      /* wichtig: Inhalt darf schrumpfen und umbrechen */
+      min-width: 0;
+      flex-wrap: wrap;
     }
 
     .category-item input {
-      flex: 1;
+      flex: 1 1 150px;
+      max-width: 100%;
     }
 
     .students-table {
@@ -668,6 +672,20 @@
     .settings-card textarea {
       max-width: 100%;
       box-sizing: border-box;
+    }
+
+    /* Shortcut-Reihen (Noten-Shortcuts) */
+    .shortcut-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .shortcut-row input {
+      flex: 1 1 160px;
+      max-width: 100%;
     }
 
     /* Ensure table stays above adjacent cards to avoid visual overlap */
