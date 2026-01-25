@@ -92,6 +92,32 @@
                 showPassword: false,
                 file: null
             });
+
+            // Modal: Add Assignment (Test/Arbeit)
+            const [showAddAssignmentModal, setShowAddAssignmentModal] = useState(false);
+            const [modalAssignmentCategoryId, setModalAssignmentCategoryId] = useState(null);
+            const [modalAssignmentName, setModalAssignmentName] = useState('');
+            
+            const openAddAssignmentModal = (defaultCategoryId) => {
+                setModalAssignmentCategoryId(defaultCategoryId || (data.categories[0] && data.categories[0].id) || null);
+                setModalAssignmentName('');
+                setShowAddAssignmentModal(true);
+            };
+
+            const closeAddAssignmentModal = () => {
+                setShowAddAssignmentModal(false);
+                setModalAssignmentName('');
+                setModalAssignmentCategoryId(null);
+            };
+
+            const confirmAddAssignmentModal = () => {
+                if (!modalAssignmentName || !modalAssignmentCategoryId) {
+                    alert('Bitte Kategorie und Namen angeben.');
+                    return;
+                }
+                addAssignment(modalAssignmentCategoryId, modalAssignmentName);
+                closeAddAssignmentModal();
+            };
             const [customShortcuts, setCustomShortcuts] = useState(() => {
                 const saved = localStorage.getItem('notenmanager_shortcuts');
                 return saved ? JSON.parse(saved) : [
@@ -1530,21 +1556,13 @@
                                                                             alert('Ungültige Auswahl!');
                                                                             return;
                                                                         }
-                                                                        const name = prompt('Name des Tests/der Arbeit (z.B. Klausur 2)');
-                                                                        if (!name) return;
-                                                                        addAssignment(data.categories[idx].id, name);
+                                                                        // Öffne Modal mit vorausgewählter Kategorie
+                                                                        openAddAssignmentModal(data.categories[idx].id);
                                                                     }}
                                                                     style={{ padding: '5px 8px', fontSize: '12px', marginRight: '5px' }}
                                                                     title="Neuen Test/Arbeit zu einer Kategorie hinzufügen"
                                                                 >
-                                                                    ➕ Test
-                                                                </button>
-                                                                <button
-                                                                    className="btn btn-danger"
-                                                                    onClick={() => deleteStudent(student.id)}
-                                                                    style={{ padding: '5px 10px', fontSize: '12px' }}
-                                                                >
-                                                                    Löschen
+                                                                    ➕
                                                                 </button>
                                                                 <button
                                                                     className="btn btn-danger"
@@ -2289,6 +2307,54 @@
                                     >
                                         {passwordModal.mode === 'export' ? '🔐 Verschlüsseln & Speichern' : '🔓 Entschlüsseln & Laden'}
                                     </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Add-Assignment Modal */}
+                    {showAddAssignmentModal && (
+                        <div style={{
+                            position: 'fixed',
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            background: 'rgba(0,0,0,0.6)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            zIndex: 10000
+                        }}>
+                            <div style={{
+                                background: darkMode ? '#222' : 'white',
+                                color: darkMode ? '#fff' : '#2c3e50',
+                                padding: '20px',
+                                borderRadius: '8px',
+                                minWidth: '320px',
+                                maxWidth: '520px',
+                                boxShadow: '0 6px 30px rgba(0,0,0,0.4)'
+                            }} role="dialog" aria-modal="true" aria-label="Test hinzufügen">
+                                <h3 style={{ marginTop: 0, marginBottom: '10px' }}>➕ Test/Arbeit hinzufügen</h3>
+
+                                <div style={{ marginBottom: '10px' }}>
+                                    <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600 }}>Kategorie</label>
+                                    <select value={modalAssignmentCategoryId || ''} onChange={(e) => setModalAssignmentCategoryId(parseInt(e.target.value, 10))} style={{ width: '100%', padding: '8px', borderRadius: '4px', border: darkMode ? '1px solid #444' : '1px solid #ddd', background: darkMode ? '#2a2a2a' : 'white', color: darkMode ? '#fff' : '#2c3e50' }}>
+                                        <option value="" disabled>-- Kategorie wählen --</option>
+                                        {data.categories.map(c => (
+                                            <option key={c.id} value={c.id}>{c.name} ({c.weight}%)</option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div style={{ marginBottom: '15px' }}>
+                                    <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600 }}>Name des Tests/der Arbeit</label>
+                                    <input value={modalAssignmentName} onChange={(e) => setModalAssignmentName(e.target.value)} placeholder="z.B. Klausur 2" onKeyPress={(e) => { if (e.key === 'Enter') confirmAddAssignmentModal(); }} style={{ width: '100%', padding: '8px', borderRadius: '4px', border: darkMode ? '1px solid #444' : '1px solid #ddd', background: darkMode ? '#2a2a2a' : 'white', color: darkMode ? '#fff' : '#2c3e50' }} autoFocus />
+                                </div>
+
+                                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                                    <button className="btn btn-secondary" onClick={closeAddAssignmentModal}>Abbrechen</button>
+                                    <button className="btn btn-primary" onClick={confirmAddAssignmentModal}>Hinzufügen</button>
                                 </div>
                             </div>
                         </div>

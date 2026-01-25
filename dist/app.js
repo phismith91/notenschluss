@@ -63,6 +63,27 @@
         showPassword: false,
         file: null
       });
+      const [showAddAssignmentModal, setShowAddAssignmentModal] = useState(false);
+      const [modalAssignmentCategoryId, setModalAssignmentCategoryId] = useState(null);
+      const [modalAssignmentName, setModalAssignmentName] = useState("");
+      const openAddAssignmentModal = (defaultCategoryId) => {
+        setModalAssignmentCategoryId(defaultCategoryId || data.categories[0] && data.categories[0].id || null);
+        setModalAssignmentName("");
+        setShowAddAssignmentModal(true);
+      };
+      const closeAddAssignmentModal = () => {
+        setShowAddAssignmentModal(false);
+        setModalAssignmentName("");
+        setModalAssignmentCategoryId(null);
+      };
+      const confirmAddAssignmentModal = () => {
+        if (!modalAssignmentName || !modalAssignmentCategoryId) {
+          alert("Bitte Kategorie und Namen angeben.");
+          return;
+        }
+        addAssignment(modalAssignmentCategoryId, modalAssignmentName);
+        closeAddAssignmentModal();
+      };
       const [customShortcuts, setCustomShortcuts] = useState(() => {
         const saved = localStorage.getItem("notenmanager_shortcuts");
         return saved ? JSON.parse(saved) : [
@@ -1248,23 +1269,12 @@ ${list}`);
                   alert("Ung\xFCltige Auswahl!");
                   return;
                 }
-                const name = prompt("Name des Tests/der Arbeit (z.B. Klausur 2)");
-                if (!name)
-                  return;
-                addAssignment(data.categories[idx].id, name);
+                openAddAssignmentModal(data.categories[idx].id);
               },
               style: { padding: "5px 8px", fontSize: "12px", marginRight: "5px" },
               title: "Neuen Test/Arbeit zu einer Kategorie hinzuf\xFCgen"
             },
-            "\u2795 Test"
-          ), /* @__PURE__ */ React.createElement(
-            "button",
-            {
-              className: "btn btn-danger",
-              onClick: () => deleteStudent(student.id),
-              style: { padding: "5px 10px", fontSize: "12px" }
-            },
-            "L\xF6schen"
+            "\u2795"
           ), /* @__PURE__ */ React.createElement(
             "button",
             {
@@ -1640,7 +1650,29 @@ ${list}`);
           style: { background: "#d95b00", borderColor: "#d95b00", color: "#fff" }
         },
         passwordModal.mode === "export" ? "\u{1F510} Verschl\xFCsseln & Speichern" : "\u{1F513} Entschl\xFCsseln & Laden"
-      )))));
+      )))), showAddAssignmentModal && /* @__PURE__ */ React.createElement("div", { style: {
+        position: "fixed",
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        background: "rgba(0,0,0,0.6)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        zIndex: 1e4
+      } }, /* @__PURE__ */ React.createElement("div", { style: {
+        background: darkMode ? "#222" : "white",
+        color: darkMode ? "#fff" : "#2c3e50",
+        padding: "20px",
+        borderRadius: "8px",
+        minWidth: "320px",
+        maxWidth: "520px",
+        boxShadow: "0 6px 30px rgba(0,0,0,0.4)"
+      }, role: "dialog", "aria-modal": "true", "aria-label": "Test hinzuf\xFCgen" }, /* @__PURE__ */ React.createElement("h3", { style: { marginTop: 0, marginBottom: "10px" } }, "\u2795 Test/Arbeit hinzuf\xFCgen"), /* @__PURE__ */ React.createElement("div", { style: { marginBottom: "10px" } }, /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginBottom: "6px", fontWeight: 600 } }, "Kategorie"), /* @__PURE__ */ React.createElement("select", { value: modalAssignmentCategoryId || "", onChange: (e) => setModalAssignmentCategoryId(parseInt(e.target.value, 10)), style: { width: "100%", padding: "8px", borderRadius: "4px", border: darkMode ? "1px solid #444" : "1px solid #ddd", background: darkMode ? "#2a2a2a" : "white", color: darkMode ? "#fff" : "#2c3e50" } }, /* @__PURE__ */ React.createElement("option", { value: "", disabled: true }, "-- Kategorie w\xE4hlen --"), data.categories.map((c) => /* @__PURE__ */ React.createElement("option", { key: c.id, value: c.id }, c.name, " (", c.weight, "%)")))), /* @__PURE__ */ React.createElement("div", { style: { marginBottom: "15px" } }, /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginBottom: "6px", fontWeight: 600 } }, "Name des Tests/der Arbeit"), /* @__PURE__ */ React.createElement("input", { value: modalAssignmentName, onChange: (e) => setModalAssignmentName(e.target.value), placeholder: "z.B. Klausur 2", onKeyPress: (e) => {
+        if (e.key === "Enter")
+          confirmAddAssignmentModal();
+      }, style: { width: "100%", padding: "8px", borderRadius: "4px", border: darkMode ? "1px solid #444" : "1px solid #ddd", background: darkMode ? "#2a2a2a" : "white", color: darkMode ? "#fff" : "#2c3e50" }, autoFocus: true })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "flex-end", gap: "10px" } }, /* @__PURE__ */ React.createElement("button", { className: "btn btn-secondary", onClick: closeAddAssignmentModal }, "Abbrechen"), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: confirmAddAssignmentModal }, "Hinzuf\xFCgen")))));
     };
     NotenManager2 = NotenManager;
     const { useState, useEffect } = React;
