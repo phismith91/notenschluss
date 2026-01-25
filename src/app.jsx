@@ -1547,17 +1547,8 @@
                                                                             return;
                                                                         }
 
-                                                                        // Liste Kategorien anzeigen
-                                                                        const list = data.categories.map((c, i) => `${i+1}. ${c.name} (${c.weight}%)`).join('\n');
-                                                                        const choice = prompt(`Wähle Kategorie (Nummer):\n${list}`);
-                                                                        if (!choice) return;
-                                                                        const idx = parseInt(choice, 10) - 1;
-                                                                        if (isNaN(idx) || idx < 0 || idx >= data.categories.length) {
-                                                                            alert('Ungültige Auswahl!');
-                                                                            return;
-                                                                        }
-                                                                        // Öffne Modal mit vorausgewählter Kategorie
-                                                                        openAddAssignmentModal(data.categories[idx].id);
+                                                                        // Öffne Modal (Dropdown zeigt Kategorien; erste Kategorie vorausgewählt)
+                                                                        openAddAssignmentModal();
                                                                     }}
                                                                     style={{ padding: '5px 8px', fontSize: '12px', marginRight: '5px' }}
                                                                     title="Neuen Test/Arbeit zu einer Kategorie hinzufügen"

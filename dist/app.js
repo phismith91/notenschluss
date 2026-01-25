@@ -1259,17 +1259,7 @@ ${result.requiredGrade.toFixed(2)}`;
                   alert("Keine Kategorien vorhanden! Bitte erst eine Kategorie anlegen.");
                   return;
                 }
-                const list = data.categories.map((c, i) => `${i + 1}. ${c.name} (${c.weight}%)`).join("\n");
-                const choice = prompt(`W\xE4hle Kategorie (Nummer):
-${list}`);
-                if (!choice)
-                  return;
-                const idx = parseInt(choice, 10) - 1;
-                if (isNaN(idx) || idx < 0 || idx >= data.categories.length) {
-                  alert("Ung\xFCltige Auswahl!");
-                  return;
-                }
-                openAddAssignmentModal(data.categories[idx].id);
+                openAddAssignmentModal();
               },
               style: { padding: "5px 8px", fontSize: "12px", marginRight: "5px" },
               title: "Neuen Test/Arbeit zu einer Kategorie hinzuf\xFCgen"
