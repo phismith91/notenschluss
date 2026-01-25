@@ -1,21 +1,8 @@
-        // Check if libraries loaded
-        if (typeof React === 'undefined' || typeof ReactDOM === 'undefined') {
-            document.getElementById('root').innerHTML = `
-                <div style="max-width: 600px; margin: 50px auto; padding: 30px; background: #ffebee; border-radius: 8px; font-family: Arial, sans-serif;">
-                    <h2 style="color: #c62828; margin-bottom: 15px;">⚠️ Fehler beim Laden</h2>
-                    <p style="margin-bottom: 15px;">Die benötigten Bibliotheken konnten nicht geladen werden.</p>
-                    <p style="margin-bottom: 15px;"><strong>Mögliche Ursachen:</strong></p>
-                    <ul style="margin-bottom: 15px;">
-                        <li>Keine Internetverbindung</li>
-                        <li>Firewall oder Adblocker blockiert CDN-Links</li>
-                        <li>Browser zu alt (benötigt Chrome, Firefox, Edge oder Safari)</li>
-                    </ul>
-                    <p><strong>Lösung:</strong> Stelle sicher, dass du mit dem Internet verbunden bist und versuche es erneut.</p>
-                </div>
-            `;
-        } else {
-            // App code starts here
-        const { useState, useEffect } = React;
+import React, { useState, useEffect } from 'react';
+import ReactDOM from 'react-dom/client';
+import { parseGradeInput, computeCategoryAverage } from './utils';
+        // App code starts here
+
 
         // LocalStorage Helper
         const STORAGE_KEY = 'notenmanager_data';
@@ -366,25 +353,18 @@
                                 newGrades.splice(existingGradeIndex, 1);
                             }
                         } else {
-                            // Prüfe auf Custom Shortcuts
-                            const matchedShortcut = customShortcuts.find(s => s.shortcut.toLowerCase() === value.toLowerCase());
-                            if (matchedShortcut) {
-                                // Shortcut gefunden (z.B. "k" für krank)
+                            // Use helper to parse input (handles shortcuts, decimals, in-progress input)
+                            const parsed = parseGradeInput(value, customShortcuts);
+                            if (parsed === null) {
+                                // empty / deleted
                                 if (existingGradeIndex >= 0) {
-                                    newGrades[existingGradeIndex] = { categoryId, assignmentId, grade: matchedShortcut.shortcut.toLowerCase() };
-                                } else {
-                                    newGrades.push({ categoryId, assignmentId, grade: matchedShortcut.shortcut.toLowerCase() });
+                                    newGrades.splice(existingGradeIndex, 1);
                                 }
                             } else {
-                                // Komma durch Punkt ersetzen für Zahlen
-                                const normalizedValue = value.replace(',', '.');
-                                const grade = parseFloat(normalizedValue);
-                                if (!isNaN(grade)) {
-                                    if (existingGradeIndex >= 0) {
-                                        newGrades[existingGradeIndex] = { categoryId, assignmentId, grade };
-                                    } else {
-                                        newGrades.push({ categoryId, assignmentId, grade });
-                                    }
+                                if (existingGradeIndex >= 0) {
+                                    newGrades[existingGradeIndex] = { categoryId, assignmentId, grade: parsed };
+                                } else {
+                                    newGrades.push({ categoryId, assignmentId, grade: parsed });
                                 }
                             }
                         }
@@ -414,13 +394,9 @@
 
                 data.categories.forEach(category => {
                     // Alle Noten dieser Kategorie sammeln (über alle Assignments), Shortcuts ignorieren
-                    const categoryGrades = student.grades
-                        .filter(g => g.categoryId === category.id && !isShortcut(g.grade))
-                        .map(g => g.grade);
-                    
-                    if (categoryGrades.length > 0) {
-                        // Durchschnitt aller Noten in dieser Kategorie
-                        const categoryAvg = categoryGrades.reduce((sum, g) => sum + g, 0) / categoryGrades.length;
+                    const gradesForCategory = student.grades.filter(g => g.categoryId === category.id && !isShortcut(g.grade));
+                    const categoryAvg = computeCategoryAverage(gradesForCategory);
+                    if (categoryAvg !== null) {
                         weightedSum += categoryAvg * category.weight;
                         usedWeight += category.weight;
                     }
@@ -1205,6 +1181,7 @@
                                         onKeyPress={(e) => e.key === 'Enter' && addStudent()}
                                         placeholder="Name eingeben..."
                                         aria-label="Namen des neuen Schülers eingeben"
+                                        data-testid="new-student-input"
                                     />
                                 </div>
                                 <button 
@@ -1212,6 +1189,7 @@
                                     onClick={addStudent} 
                                     style={{ marginTop: '20px' }}
                                     aria-label="Schüler zur Liste hinzufügen"
+                                    data-testid="add-student-button"
                                 >
                                     + Schüler hinzufügen
                                 </button>
@@ -2385,6 +2363,9 @@
             );
         }
 
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(React.createElement(NotenManager));
-        } // End of CDN check
+        if (typeof window !== 'undefined' && document.getElementById('root')) {
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(React.createElement(NotenManager));
+}
+
+export default NotenManager;
