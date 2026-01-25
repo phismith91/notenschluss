@@ -48,7 +48,7 @@
 ## 🚀 Demo & Installation
 
 ### Online Demo
-➡️ **[notenschluss.github.io](https://notenschluss.github.io)** (Beispiel-URL)
+➡️ **[notenschluss.de](https://notenschluss.de)** (Beispiel-URL)
 
 ### Lokale Installation
 1. **Datei herunterladen:**
@@ -202,7 +202,7 @@ Wenn dir Notenschluss hilft, freue ich mich über Unterstützung:
 
 ## 📞 Kontakt
 
-- **Website:** [notenschluss.github.io](https://notenschluss.github.io)
+- **Website:** [notenschluss.de](https://notenschluss.de)
 - **Issues:** [GitHub Issues](https://github.com/[username]/notenschluss/issues)
 - **E-Mail:** [deine-email@example.com]
 

@@ -207,7 +207,7 @@
    <?xml version="1.0" encoding="UTF-8"?>
    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
      <url>
-       <loc>https://notenschluss.github.io/</loc>
+       <loc>https://notenschluss.de/</loc>
        <lastmod>2025-01-23</lastmod>
        <priority>1.0</priority>
      </url>
@@ -218,7 +218,7 @@
    ```
    User-agent: *
    Allow: /
-   Sitemap: https://notenschluss.github.io/sitemap.xml
+   Sitemap: https://notenschluss.de/sitemap.xml
    ```
 
 4. **Lighthouse Audit durchführen**
