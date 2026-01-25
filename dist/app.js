@@ -83,14 +83,22 @@
       useEffect(() => {
         localStorage.setItem("notenmanager_darkmode", JSON.stringify(darkMode));
         if (darkMode) {
+          document.body.classList.add("dark-mode");
           document.body.style.background = "#1a1a1a";
         } else {
+          document.body.classList.remove("dark-mode");
           document.body.style.background = "#f5f5f5";
         }
       }, [darkMode]);
       useEffect(() => {
+        if (darkMode) {
+          document.body.classList.add("dark-mode");
+          document.body.style.background = "#1a1a1a";
+        }
+      }, []);
+      useEffect(() => {
         localStorage.setItem("notenmanager_shortcuts", JSON.stringify(customShortcuts));
-      }, [darkMode]);
+      }, [customShortcuts]);
       const undo = () => {
         if (historyIndex > 0) {
           setHistoryIndex(historyIndex - 1);
@@ -741,6 +749,9 @@
         const currentSum = categoryGrades.reduce((sum, g) => sum + g, 0);
         const currentCount = categoryGrades.length;
         const requiredGrade = targetAvg * (currentCount + 1) - currentSum;
+        {
+          darkMode ? "container dark-mode" : "container";
+        }
         return {
           requiredGrade,
           currentAvg: currentCount > 0 ? currentSum / currentCount : null,

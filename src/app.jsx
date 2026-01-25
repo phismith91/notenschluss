@@ -112,20 +112,30 @@
                 }
             }, [data]);
 
-            // Dark Mode speichern
+            // Dark Mode speichern und Klasse anwenden
             useEffect(() => {
                 localStorage.setItem('notenmanager_darkmode', JSON.stringify(darkMode));
                 if (darkMode) {
+                    document.body.classList.add('dark-mode');
                     document.body.style.background = '#1a1a1a';
                 } else {
+                    document.body.classList.remove('dark-mode');
                     document.body.style.background = '#f5f5f5';
                 }
             }, [darkMode]);
 
+            // Initialisiere Dark Mode beim Start
+            useEffect(() => {
+                if (darkMode) {
+                    document.body.classList.add('dark-mode');
+                    document.body.style.background = '#1a1a1a';
+                }
+            }, []);
+
             // Custom Shortcuts speichern
             useEffect(() => {
                 localStorage.setItem('notenmanager_shortcuts', JSON.stringify(customShortcuts));
-            }, [darkMode]);
+            }, [customShortcuts]);
 
             // Undo
             const undo = () => {
@@ -937,7 +947,7 @@
                 // Benötigte Note berechnen
                 // Formel: (Ziel * (Anzahl+1)) - aktuelle Summe
                 const requiredGrade = (targetAvg * (currentCount + 1)) - currentSum;
-                
+                {darkMode ? 'container dark-mode' : 'container'}
                 return {
                     requiredGrade: requiredGrade,
                     currentAvg: currentCount > 0 ? currentSum / currentCount : null,
