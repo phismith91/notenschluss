@@ -204,7 +204,7 @@ Wenn dir Notenschluss hilft, freue ich mich über Unterstützung:
 
 - **Website:** [notenschluss.de](https://notenschluss.de)
 - **Issues:** [GitHub Issues](https://github.com/phismith91/notenschluss/issues)
-- **E-Mail:** [deine-email@example.com]
+- **E-Mail:** notenschluss@withphil.de
 
 ---
 

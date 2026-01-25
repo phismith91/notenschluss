@@ -16,17 +16,17 @@
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://notenschluss.github.io/">
+  <meta property="og:url" content="https://notenschluss.de">
   <meta property="og:title" content="Notenschluss - Notenmanager für Lehrer">
   <meta property="og:description" content="Kostenloser, datenschutzfreundlicher Notenmanager. Verwalte Schülernoten sicher und lokal ohne Cloud. DSGVO-konform.">
-  <meta property="og:image" content="https://notenschluss.github.io/preview.png">
+  <meta property="og:image" content="https://notenschluss.depreview.png">
     
   <!-- Twitter -->
   <meta property="twitter:card" content="summary_large_image">
-  <meta property="twitter:url" content="https://notenschluss.github.io/">
+  <meta property="twitter:url" content="https://notenschluss.de">
   <meta property="twitter:title" content="Notenschluss - Notenmanager für Lehrer">
   <meta property="twitter:description" content="Kostenloser, datenschutzfreundlicher Notenmanager. DSGVO-konform und 100% lokal.">
-  <meta property="twitter:image" content="https://notenschluss.github.io/preview.png">
+  <meta property="twitter:image" content="https://notenschluss.depreview.png">
     
   <!-- Favicons -->
   <link rel="icon" type="image/png" sizes="32x32" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
@@ -53,7 +53,7 @@
       "priceCurrency": "EUR"
     },
     "description": "Kostenloser, datenschutzfreundlicher Notenmanager für Lehrer. Verwalte Schülernoten sicher und lokal ohne Cloud. DSGVO-konform.",
-    "url": "https://notenschluss.github.io/",
+    "url": "https://notenschluss.de",
     "author": {
       "@type": "Organization",
       "name": "Notenschluss"
@@ -128,69 +128,69 @@
     }
 
     body.dark-mode .settings-card {
-      background: #3d3d3d;
+      background: #2b2b2b;
     }
 
     body.dark-mode .category-item {
-      background: #3d3d3d;
+      background: #2b2b2b;
     }
 
     body.dark-mode .empty-state {
-      color: #aaa;
+      color: #bdbdbd;
     }
 
     body.dark-mode h1,
     body.dark-mode h2,
     body.dark-mode h3,
     body.dark-mode strong {
-      color: #e0e0e0;
+      color: #ffffff;
     }
 
-    /* Dark Mode: Spalten-Farben anpassen */
+    /* Dark Mode: Spalten-Farben anpassen - use high-contrast text */
     body.dark-mode .students-table th[style*="background: #e8f5e9"],
     body.dark-mode .students-table th[style*="background:#e8f5e9"] {
-      background: #1b5e20 !important;
-      color: #a5d6a7 !important;
+      background: #155724 !important;
+      color: #ffffff !important;
     }
 
     body.dark-mode .students-table th[style*="background: #fff3e0"],
     body.dark-mode .students-table th[style*="background:#fff3e0"] {
-      background: #e65100 !important;
-      color: #ffcc80 !important;
+      background: #b53f00 !important;
+      color: #ffffff !important;
     }
 
     body.dark-mode .students-table th[style*="background: #ffebee"],
     body.dark-mode .students-table th[style*="background:#ffebee"] {
-      background: #b71c1c !important;
-      color: #ffcdd2 !important;
+      background: #7b0f0f !important;
+      color: #ffffff !important;
     }
 
     body.dark-mode .students-table td[style*="background: #f1f8f4"],
     body.dark-mode .students-table td[style*="background:#f1f8f4"] {
-      background: #1b5e20 !important;
-      color: #a5d6a7 !important;
+      background: #155724 !important;
+      color: #ffffff !important;
     }
 
     body.dark-mode .students-table td[style*="background: #fff8e1"],
     body.dark-mode .students-table td[style*="background:#fff8e1"],
     body.dark-mode .students-table td[style*="background: #fff3e0"],
     body.dark-mode .students-table td[style*="background:#fff3e0"] {
-      background: #e65100 !important;
-      color: #ffcc80 !important;
+      background: #b53f00 !important;
+      color: #ffffff !important;
     }
 
     body.dark-mode .students-table td[style*="background: #ffebee"],
     body.dark-mode .students-table td[style*="background:#ffebee"] {
-      background: #b71c1c !important;
-      color: #ffcdd2 !important;
+      background: #7b0f0f !important;
+      color: #ffffff !important;
     }
 
     body.dark-mode .average-cell {
-      color: #ffcc80 !important;
+      color: #ffffff !important;
     }
 
     body.dark-mode .student-count {
-      color: #aaa;
+      color: #cfcfcf;
     }
 
     /* Print Styles */
@@ -529,6 +529,9 @@
       padding: 20px;
       background: #f8f9fa;
       border-radius: 8px;
+      /* allow content to shrink in tight grids */
+      min-width: 0;
+      box-sizing: border-box;
     }
 
     .settings-card h3 {
@@ -536,6 +539,18 @@
       color: #2c3e50;
       font-size: 16px;
     }
+
+    /* Prevent inputs from overflowing and ensure they wrap inside cards */
+    .settings-card input,
+    .settings-card select,
+    .settings-card textarea {
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
+    /* Ensure table stays above adjacent cards to avoid visual overlap */
+    .table-wrapper { position: relative; z-index: 2; }
+    .settings-card { position: relative; z-index: 1; }
 
     .empty-state {
       text-align: center;
