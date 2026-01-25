@@ -2112,7 +2112,9 @@
                             <span>|</span>
                             <a href="impressum.html" style={{ color: '#0b5ea5', textDecoration: 'underline', fontWeight: 600 }}>Impressum</a>
                             <span>|</span>
-                            <a href="https://github.com/[IHR-USERNAME]/notenmanager" target="_blank" rel="noopener noreferrer" style={{ color: '#0b5ea5', textDecoration: 'underline', fontWeight: 600 }}>GitHub</a>
+                            <a href="support.html" style={{ color: '#0b5ea5', textDecoration: 'underline', fontWeight: 600 }}>Fehler melden</a>
+                            <span>|</span>
+                            <a href="https://github.com/phismith91/notenschluss" target="_blank" rel="noopener noreferrer" style={{ color: '#0b5ea5', textDecoration: 'underline', fontWeight: 600 }}>GitHub</a>
                         </div>
                         <div>
                             Made with ❤️ for teachers | 

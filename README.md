@@ -53,7 +53,7 @@
 ### Lokale Installation
 1. **Datei herunterladen:**
    ```bash
-   git clone https://github.com/[username]/notenschluss.git
+   git clone https://github.com/phismith91/notenschluss.git
    ```
 
 2. **Im Browser öffnen:**
@@ -180,7 +180,7 @@ Contributions sind willkommen!
 5. **Pull Request** öffnen
 
 ### Bug Reports
-- Nutze [GitHub Issues](https://github.com/[username]/notenschluss/issues)
+- Nutze [GitHub Issues](https://github.com/phismith91/notenschluss/issues)
 - Beschreibe das Problem genau
 - Screenshots sind hilfreich!
 
@@ -203,7 +203,7 @@ Wenn dir Notenschluss hilft, freue ich mich über Unterstützung:
 ## 📞 Kontakt
 
 - **Website:** [notenschluss.de](https://notenschluss.de)
-- **Issues:** [GitHub Issues](https://github.com/[username]/notenschluss/issues)
+- **Issues:** [GitHub Issues](https://github.com/phismith91/notenschluss/issues)
 - **E-Mail:** [deine-email@example.com]
 
 ---
@@ -217,4 +217,4 @@ Wenn dir Notenschluss hilft, freue ich mich über Unterstützung:
 
 ---
 
-**Made with ❤️ for teachers | [GitHub](https://github.com/[username]/notenschluss)**
+**Made with ❤️ for teachers | [GitHub](https://github.com/phismith91/notenschluss)**
