@@ -1,42 +1,48 @@
 <!-- Full app index copied into docs so Pages serving from /docs shows the app -->
 <!DOCTYPE html>
 <html lang="de">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
+
   <!-- SEO Meta Tags -->
-  <meta name="description" content="Notenschluss - Kostenloser, datenschutzfreundlicher Notenmanager für Lehrer. Verwalte Schülernoten sicher und lokal ohne Cloud. DSGVO-konform, keine Anmeldung nötig.">
-  <meta name="keywords" content="Notenmanager, Notenverwaltung, Lehrer, Schüler, Noten, Durchschnitt, Excel Export, Datenschutz, DSGVO, lokal, offline, kostenlos, Zeugnisse">
+  <meta name="description"
+    content="Notenschluss - Kostenloser, datenschutzfreundlicher Notenmanager für Lehrer. Verwalte Schülernoten sicher und lokal ohne Cloud. DSGVO-konform, keine Anmeldung nötig.">
+  <meta name="keywords"
+    content="Notenmanager, Notenverwaltung, Lehrer, Schüler, Noten, Durchschnitt, Excel Export, Datenschutz, DSGVO, lokal, offline, kostenlos, Zeugnisse">
   <meta name="author" content="Notenschluss">
   <meta name="robots" content="index, follow">
   <meta name="language" content="de">
-    
+
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://notenschluss.de/">
   <meta property="og:title" content="Notenschluss - Notenmanager für Lehrer">
-  <meta property="og:description" content="Kostenloser, datenschutzfreundlicher Notenmanager. Verwalte Schülernoten sicher und lokal ohne Cloud. DSGVO-konform.">
+  <meta property="og:description"
+    content="Kostenloser, datenschutzfreundlicher Notenmanager. Verwalte Schülernoten sicher und lokal ohne Cloud. DSGVO-konform.">
   <meta property="og:image" content="https://notenschluss.de/og-image.svg">
-    
+
   <!-- Twitter -->
   <meta property="twitter:card" content="summary_large_image">
   <meta property="twitter:url" content="https://notenschluss.de/">
   <meta property="twitter:title" content="Notenschluss - Notenmanager für Lehrer">
-  <meta property="twitter:description" content="Kostenloser, datenschutzfreundlicher Notenmanager. DSGVO-konform und 100% lokal.">
+  <meta property="twitter:description"
+    content="Kostenloser, datenschutzfreundlicher Notenmanager. DSGVO-konform und 100% lokal.">
   <meta property="twitter:image" content="https://notenschluss.de/og-image.svg">
-    
+
   <!-- Favicons -->
-  <link rel="icon" type="image/png" sizes="32x32" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
-    
+  <link rel="icon" type="image/png" sizes="32x32"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+
   <!-- PWA Meta Tags -->
   <meta name="theme-color" content="#4caf50">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Notenschluss">
-    
+
   <title>Notenschluss - Notenmanager für Lehrer | Kostenlos & Datenschutzfreundlich</title>
-    
+
   <!-- Structured Data (JSON-LD) für SEO -->
   <script type="application/ld+json">
   {
@@ -210,10 +216,17 @@
         padding: 10px;
       }
 
-      .tabs, .add-student-section, .action-buttons, footer, 
-      button, .btn, [aria-label="Buy me a coffee"],
-      [title="Rückgängig (Ctrl+Z)"], [title="Wiederholen (Ctrl+Y)"],
-      [title*="Modus"], .header-section > div:last-child {
+      .tabs,
+      .add-student-section,
+      .action-buttons,
+      footer,
+      button,
+      .btn,
+      [aria-label="Buy me a coffee"],
+      [title="Rückgängig (Ctrl+Z)"],
+      [title="Wiederholen (Ctrl+Y)"],
+      [title*="Modus"],
+      .header-section>div:last-child {
         display: none !important;
       }
 
@@ -243,7 +256,8 @@
         border: 1px solid #ddd;
       }
 
-      .grade-input, .notes-input {
+      .grade-input,
+      .notes-input {
         border: none;
         background: none;
         font-size: 9px;
@@ -288,12 +302,12 @@
         margin-bottom: 8px !important;
       }
 
-      .settings-card > div {
+      .settings-card>div {
         font-size: 24px !important;
       }
 
       /* Notenspiegel kompakter */
-      [style*="display: flex; flexDirection: column"] > div {
+      [style*="display: flex; flexDirection: column"]>div {
         margin-bottom: 8px !important;
       }
 
@@ -307,10 +321,10 @@
       margin: 0 auto;
       background: white;
       border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
       padding: 30px;
     }
-    
+
     @media (min-width: 1600px) {
       .container {
         max-width: 1800px;
@@ -341,14 +355,16 @@
       font-weight: 500;
     }
 
-    input, select {
+    input,
+    select {
       padding: 8px 12px;
       border: 1px solid #ddd;
       border-radius: 4px;
       font-size: 14px;
     }
 
-    input:focus, select:focus {
+    input:focus,
+    select:focus {
       outline: none;
       border-color: #3498db;
     }
@@ -569,11 +585,11 @@
       .container {
         padding: 15px;
       }
-            
+
       .header-section {
         flex-direction: column;
       }
-            
+
       footer {
         font-size: 12px;
       }
@@ -590,8 +606,13 @@
         max-width: 100%;
       }
 
-      .tabs, .add-student-section, .action-buttons, footer, 
-      button, .btn, [aria-label="Buy me a coffee"] {
+      .tabs,
+      .add-student-section,
+      .action-buttons,
+      footer,
+      button,
+      .btn,
+      [aria-label="Buy me a coffee"] {
         display: none !important;
       }
 
@@ -604,7 +625,8 @@
         padding: 6px;
       }
 
-      .grade-input, .notes-input {
+      .grade-input,
+      .notes-input {
         border: none;
         background: none;
         font-size: 10px;
@@ -622,6 +644,7 @@
     }
   </style>
 </head>
+
 <body>
   <!-- Skip Navigation für Screenreader -->
   <a href="#main-content" style="
@@ -636,15 +659,23 @@
   " onfocus="this.style.left='0'; this.style.top='0';" onblur="this.style.left='-9999px';">Zum Hauptinhalt springen</a>
 
   <div id="root">
-    <div style="display: flex; justify-content: center; align-items: center; min-height: 100vh; flex-direction: column; gap: 20px;">
-      <div style="width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid #3498db; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+    <div
+      style="display: flex; justify-content: center; align-items: center; min-height: 100vh; flex-direction: column; gap: 20px;">
+      <div
+        style="width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid #3498db; border-radius: 50%; animation: spin 1s linear infinite;">
+      </div>
       <p style="color: #666;">Notenschluss wird geladen...</p>
     </div>
   </div>
   <style>
     @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
     }
   </style>
 
@@ -666,212 +697,213 @@
       `;
     } else {
       // App code starts here
-    const { useState, useEffect } = React;
+      const { useState, useEffect } = React;
 
-    // LocalStorage Helper
-    const STORAGE_KEY = 'notenmanager_data';
+      // LocalStorage Helper
+      const STORAGE_KEY = 'notenmanager_data';
 
-    const loadData = () => {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        return JSON.parse(stored);
-      }
-      return {
-        classInfo: { name: '', subject: '', year: '', teacher: '' },
-        categories: [
-          {
-            id: 1,
-            name: 'Schriftlich',
-            weight: 60,
-            assignments: [
-              { id: 1, name: 'Schriftlich 1', notes: '' }
+      const loadData = () => {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          return JSON.parse(stored);
+        }
+        return {
+          classInfo: { name: '', subject: '', year: '', teacher: '' },
+          categories: [
+            {
+              id: 1,
+              name: 'Schriftlich',
+              weight: 60,
+              assignments: [
+                { id: 1, name: 'Schriftlich 1', notes: '' }
+              ]
+            },
+            {
+              id: 2,
+              name: 'Mündlich',
+              weight: 40,
+              assignments: [
+                { id: 1, name: 'Note 1', notes: '' }
+              ]
+            }
+          ],
+          students: [],
+          roundingMode: 'standard', // standard, up, down, none
+          colorGrading: {
+            enabled: false,
+            ranges: [
+              { max: 1.5, color: '#4caf50', label: 'Sehr gut' },
+              { max: 2.5, color: '#8bc34a', label: 'Gut' },
+              { max: 3.5, color: '#ffc107', label: 'Befriedigend' },
+              { max: 4.5, color: '#ff9800', label: 'Ausreichend' },
+              { max: 6.0, color: '#f44336', label: 'Mangelhaft' }
             ]
-          },
-          {
-            id: 2,
-            name: 'Mündlich',
-            weight: 40,
-            assignments: [
-              { id: 1, name: 'Note 1', notes: '' }
-            ]
-          }
-        ],
-        students: [],
-        roundingMode: 'standard', // standard, up, down, none
-        colorGrading: {
-          enabled: false,
-          ranges: [
-            { max: 1.5, color: '#4caf50', label: 'Sehr gut' },
-            { max: 2.5, color: '#8bc34a', label: 'Gut' },
-            { max: 3.5, color: '#ffc107', label: 'Befriedigend' },
-            { max: 4.5, color: '#ff9800', label: 'Ausreichend' },
-            { max: 6.0, color: '#f44336', label: 'Mangelhaft' }
-          ]
-        }
-      };
-    };
-
-    const saveData = (data) => {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    };
-
-    // Hauptkomponente
-    function NotenManager() {
-      const [data, setData] = useState(loadData());
-      const [activeTab, setActiveTab] = useState('students');
-      const [newStudentName, setNewStudentName] = useState('');
-      const [showHelp, setShowHelp] = useState(false);
-      const [sortMode, setSortMode] = useState('name'); // 'name' or 'average'
-      const [sortOrder, setSortOrder] = useState('asc'); // 'asc' or 'desc'
-      const [filterText, setFilterText] = useState('');
-      const [filterMode, setFilterMode] = useState('none'); // 'none', 'failing', 'excellent', 'absences'
-      const [showGradeCalculator, setShowGradeCalculator] = useState(false);
-      const [targetGrade, setTargetGrade] = useState('2.0');
-      const [darkMode, setDarkMode] = useState(() => {
-        const saved = localStorage.getItem('notenmanager_darkmode');
-        return saved ? JSON.parse(saved) : false;
-      });
-      const [quickEntryMode, setQuickEntryMode] = useState(false);
-      const [quickEntryFocus, setQuickEntryFocus] = useState({ studentIndex: 0, categoryId: null, assignmentId: null });
-      const [history, setHistory] = useState([]);
-      const [historyIndex, setHistoryIndex] = useState(-1);
-      const [passwordModal, setPasswordModal] = useState({
-        show: false,
-        mode: 'export', // 'export' or 'import'
-        password: '',
-        confirmPassword: '',
-        showPassword: false,
-        file: null
-      });
-      const [customShortcuts, setCustomShortcuts] = useState(() => {
-        const saved = localStorage.getItem('notenmanager_shortcuts');
-        return saved ? JSON.parse(saved) : [
-          { shortcut: 'k', label: 'krank', description: 'Krankmeldung - wird nicht bewertet' }
-        ];
-      });
-
-      // Daten speichern bei jeder Änderung
-      useEffect(() => {
-        saveData(data);
-        // History für Undo/Redo
-        if (historyIndex === -1 || JSON.stringify(data) !== JSON.stringify(history[historyIndex])) {
-          const newHistory = history.slice(0, historyIndex + 1);
-          newHistory.push(JSON.parse(JSON.stringify(data)));
-          if (newHistory.length > 50) newHistory.shift(); // Max 50 Schritte
-          setHistory(newHistory);
-          setHistoryIndex(newHistory.length - 1);
-        }
-      }, [data]);
-
-      // Dark Mode speichern
-      useEffect(() => {
-        localStorage.setItem('notenmanager_darkmode', JSON.stringify(darkMode));
-        if (darkMode) {
-          document.body.style.background = '#1a1a1a';
-        } else {
-          document.body.style.background = '#f5f5f5';
-        }
-      }, [darkMode]);
-
-      // Custom Shortcuts speichern
-      useEffect(() => {
-        localStorage.setItem('notenmanager_shortcuts', JSON.stringify(customShortcuts));
-      }, [darkMode]);
-
-      // Undo
-      const undo = () => {
-        if (historyIndex > 0) {
-          setHistoryIndex(historyIndex - 1);
-          setData(JSON.parse(JSON.stringify(history[historyIndex - 1])));
-        }
-      };
-
-      // Redo
-      const redo = () => {
-        if (historyIndex < history.length - 1) {
-          setHistoryIndex(historyIndex + 1);
-          setData(JSON.parse(JSON.stringify(history[historyIndex + 1])));
-        }
-      };
-
-      // Keyboard Shortcuts
-      useEffect(() => {
-        const handleKeyPress = (e) => {
-          if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
-            e.preventDefault();
-            undo();
-          }
-          if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) {
-            e.preventDefault();
-            redo();
           }
         };
-        window.addEventListener('keydown', handleKeyPress);
-        return () => window.removeEventListener('keydown', handleKeyPress);
-      }, [historyIndex, history]);
-
-      // Klassen-Info aktualisieren
-      const updateClassInfo = (field, value) => {
-        setData(prev => ({
-          ...prev,
-          classInfo: { ...prev.classInfo, [field]: value }
-        }));
       };
 
-      // Kategorie hinzufügen
-      const addCategory = () => {
-        const newId = Math.max(0, ...data.categories.map(c => c.id)) + 1;
-        setData(prev => ({
-          ...prev,
-          categories: [...prev.categories, { 
-            id: newId, 
-            name: 'Neue Kategorie', 
-            weight: 0,
-            assignments: [{ id: 1, name: 'Note 1' }]
-          }]
-        }));
+      const saveData = (data) => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       };
 
-      // Assignment hinzufügen
-      const addAssignment = (categoryId) => {
-        setData(prev => ({
-          ...prev,
-          categories: prev.categories.map(cat => {
-            if (cat.id !== categoryId) return cat;
-            const newAssignmentId = Math.max(0, ...cat.assignments.map(a => a.id)) + 1;
-            return {
-              ...cat,
-              assignments: [...cat.assignments, { 
-                id: newAssignmentId, 
-                name: `${cat.name} ${newAssignmentId}`,
-                notes: ''
-              }]
-            };
-          })
-        }));
-      };
+      // Hauptkomponente
+      function NotenManager() {
+        const [data, setData] = useState(loadData());
+        const [activeTab, setActiveTab] = useState('students');
+        const [newStudentName, setNewStudentName] = useState('');
+        const [showHelp, setShowHelp] = useState(false);
+        const [sortMode, setSortMode] = useState('name'); // 'name' or 'average'
+        const [sortOrder, setSortOrder] = useState('asc'); // 'asc' or 'desc'
+        const [filterText, setFilterText] = useState('');
+        const [filterMode, setFilterMode] = useState('none'); // 'none', 'failing', 'excellent', 'absences'
+        const [showGradeCalculator, setShowGradeCalculator] = useState(false);
+        const [targetGrade, setTargetGrade] = useState('2.0');
+        const [darkMode, setDarkMode] = useState(() => {
+          const saved = localStorage.getItem('notenmanager_darkmode');
+          return saved ? JSON.parse(saved) : false;
+        });
+        const [quickEntryMode, setQuickEntryMode] = useState(false);
+        const [quickEntryFocus, setQuickEntryFocus] = useState({ studentIndex: 0, categoryId: null, assignmentId: null });
+        const [history, setHistory] = useState([]);
+        const [historyIndex, setHistoryIndex] = useState(-1);
+        const [passwordModal, setPasswordModal] = useState({
+          show: false,
+          mode: 'export', // 'export' or 'import'
+          password: '',
+          confirmPassword: '',
+          showPassword: false,
+          file: null
+        });
+        const [customShortcuts, setCustomShortcuts] = useState(() => {
+          const saved = localStorage.getItem('notenmanager_shortcuts');
+          return saved ? JSON.parse(saved) : [
+            { shortcut: 'k', label: 'krank', description: 'Krankmeldung - wird nicht bewertet' }
+          ];
+        });
 
-      // Assignment umbenennen
-      const renameAssignment = (categoryId, assignmentId, newName) => {
-        setData(prev => ({
-          ...prev,
-          categories: prev.categories.map(cat => {
-            if (cat.id !== categoryId) return cat;
-            return {
-              ...cat,
-              assignments: cat.assignments.map(a =>
-                a.id === assignmentId ? { ...a, name: newName } : a
-              )
-            };
-          })
-        }));
-      };
+        // Daten speichern bei jeder Änderung
+        useEffect(() => {
+          saveData(data);
+          // History für Undo/Redo
+          if (historyIndex === -1 || JSON.stringify(data) !== JSON.stringify(history[historyIndex])) {
+            const newHistory = history.slice(0, historyIndex + 1);
+            newHistory.push(JSON.parse(JSON.stringify(data)));
+            if (newHistory.length > 50) newHistory.shift(); // Max 50 Schritte
+            setHistory(newHistory);
+            setHistoryIndex(newHistory.length - 1);
+          }
+        }, [data]);
 
-      // (rest truncated for brevity)
-    }
+        // Dark Mode speichern
+        useEffect(() => {
+          localStorage.setItem('notenmanager_darkmode', JSON.stringify(darkMode));
+          if (darkMode) {
+            document.body.style.background = '#1a1a1a';
+          } else {
+            document.body.style.background = '#f5f5f5';
+          }
+        }, [darkMode]);
 
-    ReactDOM.render(<NotenManager />, document.getElementById('root'));
+        // Custom Shortcuts speichern
+        useEffect(() => {
+          localStorage.setItem('notenmanager_shortcuts', JSON.stringify(customShortcuts));
+        }, [darkMode]);
+
+        // Undo
+        const undo = () => {
+          if (historyIndex > 0) {
+            setHistoryIndex(historyIndex - 1);
+            setData(JSON.parse(JSON.stringify(history[historyIndex - 1])));
+          }
+        };
+
+        // Redo
+        const redo = () => {
+          if (historyIndex < history.length - 1) {
+            setHistoryIndex(historyIndex + 1);
+            setData(JSON.parse(JSON.stringify(history[historyIndex + 1])));
+          }
+        };
+
+        // Keyboard Shortcuts
+        useEffect(() => {
+          const handleKeyPress = (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+              e.preventDefault();
+              undo();
+            }
+            if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) {
+              e.preventDefault();
+              redo();
+            }
+          };
+          window.addEventListener('keydown', handleKeyPress);
+          return () => window.removeEventListener('keydown', handleKeyPress);
+        }, [historyIndex, history]);
+
+        // Klassen-Info aktualisieren
+        const updateClassInfo = (field, value) => {
+          setData(prev => ({
+            ...prev,
+            classInfo: { ...prev.classInfo, [field]: value }
+          }));
+        };
+
+        // Kategorie hinzufügen
+        const addCategory = () => {
+          const newId = Math.max(0, ...data.categories.map(c => c.id)) + 1;
+          setData(prev => ({
+            ...prev,
+            categories: [...prev.categories, {
+              id: newId,
+              name: 'Neue Kategorie',
+              weight: 0,
+              assignments: [{ id: 1, name: 'Note 1' }]
+            }]
+          }));
+        };
+
+        // Assignment hinzufügen
+        const addAssignment = (categoryId) => {
+          setData(prev => ({
+            ...prev,
+            categories: prev.categories.map(cat => {
+              if (cat.id !== categoryId) return cat;
+              const newAssignmentId = Math.max(0, ...cat.assignments.map(a => a.id)) + 1;
+              return {
+                ...cat,
+                assignments: [...cat.assignments, {
+                  id: newAssignmentId,
+                  name: `${cat.name} ${newAssignmentId}`,
+                  notes: ''
+                }]
+              };
+            })
+          }));
+        };
+
+        // Assignment umbenennen
+        const renameAssignment = (categoryId, assignmentId, newName) => {
+          setData(prev => ({
+            ...prev,
+            categories: prev.categories.map(cat => {
+              if (cat.id !== categoryId) return cat;
+              return {
+                ...cat,
+                assignments: cat.assignments.map(a =>
+                  a.id === assignmentId ? { ...a, name: newName } : a
+                )
+              };
+            })
+          }));
+        };
+
+        // (rest truncated for brevity)
+      }
+
+      ReactDOM.render(<NotenManager />, document.getElementById('root'));
     } // End of CDN check
   </script>
 </body>
+
 </html>

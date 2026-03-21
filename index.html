@@ -7,7 +7,7 @@
 
   <!-- SEO Meta Tags -->
   <meta name="description"
-    content="Notenschluss — free, privacy‑first grade manager for teachers. Manage students and grades locally in your browser (no cloud, GDPR‑friendly).">
+    content="Notenschluss ist ein kostenloser Notenmanager für Lehrkräfte. Notenverwaltung lokal im Browser, ohne Cloud, DSGVO-freundlich und mit Excel-Export.">
   <meta name="keywords"
     content="grade manager, notenmanager, teacher tools, grades, offline, GDPR, datenschutz, excel export, local storage">
   <meta name="author" content="Notenschluss">
@@ -22,6 +22,7 @@
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://notenschluss.de">
+  <meta property="og:site_name" content="Notenschluss">
   <meta property="og:title" content="Notenschluss - Notenmanager für Lehrer">
   <meta property="og:description"
     content="Kostenloser, datenschutzfreundlicher Notenmanager. Verwalte Schülernoten sicher und lokal ohne Cloud. DSGVO-konform.">
@@ -51,7 +52,7 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
+    "@type": "SoftwareApplication",
     "name": "Notenschluss",
     "applicationCategory": "EducationalApplication",
     "operatingSystem": "Any (Browser-based)",
@@ -66,11 +67,6 @@
       "@type": "Organization",
       "name": "Notenschluss"
     },
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "5",
-      "ratingCount": "1"
-    },
     "featureList": [
       "Notenverwaltung mit flexiblen Kategorien",
       "Automatische Durchschnittsberechnung",
@@ -79,6 +75,38 @@
       "DSGVO-konform",
       "Dark Mode",
       "Statistiken und Notenspiegel"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Ist Notenschluss kostenlos?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja. Notenschluss kann kostenlos im Browser genutzt werden."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Werden Daten in einer Cloud gespeichert?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Nein. Noten und Schülerdaten bleiben lokal im Browser auf deinem Gerät gespeichert."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Ist Notenschluss für den Datenschutz in Schulen geeignet?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Notenschluss ist auf lokale Verarbeitung ohne Cloud ausgelegt und unterstützt damit datenschutzfreundliche Arbeitsweisen."
+        }
+      }
     ]
   }
   </script>
@@ -1343,6 +1371,26 @@
       <p style="color: #666;">Notenschluss wird geladen...</p>
     </div>
   </div>
+
+  <noscript>
+    <main id="main-content" style="max-width: 960px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #dbe3ef;">
+      <h1 style="margin-bottom: 10px;">Notenschluss: Notenmanager für Lehrkräfte</h1>
+      <p style="margin-bottom: 10px; line-height: 1.6;">
+        Notenschluss ist ein kostenloses Tool zur Notenverwaltung für Lehrkräfte. Die Anwendung arbeitet lokal im Browser,
+        ohne Cloud-Speicherung, und unterstützt eine datenschutzfreundliche Arbeitsweise.
+      </p>
+      <ul style="padding-left: 20px; line-height: 1.6;">
+        <li>Notenverwaltung nach Kategorien</li>
+        <li>Automatische Durchschnittsberechnung</li>
+        <li>Excel-Export</li>
+        <li>Lokale Datenspeicherung statt Cloud</li>
+      </ul>
+      <p style="margin-top: 14px;">
+        <a href="/notenmanager-fuer-lehrer.html" style="color: #0b5ea5;">Mehr über den Notenmanager für Lehrer →</a>
+      </p>
+    </main>
+  </noscript>
+
   <style>
     @keyframes spin {
       0% {
@@ -1356,6 +1404,11 @@
   </style>
 
   <script defer src="dist/app.js"></script>
+
+  <!-- Internal SEO link – indexable by crawlers, hidden visually -->
+  <a href="/notenmanager-fuer-lehrer.html"
+     style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;"
+     aria-hidden="true">Notenmanager für Lehrer</a>
 </body>
 
 </html>
