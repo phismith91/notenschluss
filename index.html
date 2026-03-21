@@ -1,47 +1,52 @@
-
 <!DOCTYPE html>
 <html lang="de">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
+
   <!-- SEO Meta Tags -->
-  <meta name="description" content="Notenschluss — free, privacy‑first grade manager for teachers. Manage students and grades locally in your browser (no cloud, GDPR‑friendly).">
-  <meta name="keywords" content="grade manager, notenmanager, teacher tools, grades, offline, GDPR, datenschutz, excel export, local storage">
+  <meta name="description"
+    content="Notenschluss — free, privacy‑first grade manager for teachers. Manage students and grades locally in your browser (no cloud, GDPR‑friendly).">
+  <meta name="keywords"
+    content="grade manager, notenmanager, teacher tools, grades, offline, GDPR, datenschutz, excel export, local storage">
   <meta name="author" content="Notenschluss">
   <meta name="robots" content="index, follow">
   <meta name="language" content="de">
   <link rel="canonical" href="https://notenschluss.de/">
   <link rel="alternate" hreflang="de" href="https://notenschluss.de/">
   <link rel="alternate" hreflang="en" href="https://notenschluss.de/?lang=en">
-    
+
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://notenschluss.de">
   <meta property="og:title" content="Notenschluss - Notenmanager für Lehrer">
-  <meta property="og:description" content="Kostenloser, datenschutzfreundlicher Notenmanager. Verwalte Schülernoten sicher und lokal ohne Cloud. DSGVO-konform.">
+  <meta property="og:description"
+    content="Kostenloser, datenschutzfreundlicher Notenmanager. Verwalte Schülernoten sicher und lokal ohne Cloud. DSGVO-konform.">
   <meta property="og:image" content="https://notenschluss.depreview.png">
-    
+
   <!-- Twitter -->
   <meta property="twitter:card" content="summary_large_image">
   <meta property="twitter:url" content="https://notenschluss.de">
   <meta property="twitter:title" content="Notenschluss - Notenmanager für Lehrer">
-  <meta property="twitter:description" content="Kostenloser, datenschutzfreundlicher Notenmanager. DSGVO-konform und 100% lokal.">
+  <meta property="twitter:description"
+    content="Kostenloser, datenschutzfreundlicher Notenmanager. DSGVO-konform und 100% lokal.">
   <meta property="twitter:image" content="https://notenschluss.depreview.png">
-    
+
   <!-- Favicons -->
-  <link rel="icon" type="image/png" sizes="32x32" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
-    
+  <link rel="icon" type="image/png" sizes="32x32"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+
   <!-- PWA Meta Tags -->
   <meta name="theme-color" content="#4caf50">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Notenschluss">
-    
+
   <title>Notenschluss - Notenmanager für Lehrer | Kostenlos & Datenschutzfreundlich</title>
-    
+
   <!-- Structured Data (JSON-LD) für SEO -->
   <script type="application/ld+json">
   {
@@ -352,10 +357,17 @@
         padding: 10px;
       }
 
-      .tabs, .add-student-section, .action-buttons, footer, 
-      button, .btn, [aria-label="Buy me a coffee"],
-      [title="Rückgängig (Ctrl+Z)"], [title="Wiederholen (Ctrl+Y)"],
-      [title*="Modus"], .header-section > div:last-child {
+      .tabs,
+      .add-student-section,
+      .action-buttons,
+      footer,
+      button,
+      .btn,
+      [aria-label="Buy me a coffee"],
+      [title="Rückgängig (Ctrl+Z)"],
+      [title="Wiederholen (Ctrl+Y)"],
+      [title*="Modus"],
+      .header-section>div:last-child {
         display: none !important;
       }
 
@@ -385,7 +397,8 @@
         border: 1px solid #ddd;
       }
 
-      .grade-input, .notes-input {
+      .grade-input,
+      .notes-input {
         border: none;
         background: none;
         font-size: 9px;
@@ -430,12 +443,12 @@
         margin-bottom: 8px !important;
       }
 
-      .settings-card > div {
+      .settings-card>div {
         font-size: 24px !important;
       }
 
       /* Notenspiegel kompakter */
-      [style*="display: flex; flexDirection: column"] > div {
+      [style*="display: flex; flexDirection: column"]>div {
         margin-bottom: 8px !important;
       }
 
@@ -449,10 +462,10 @@
       margin: 0 auto;
       background: white;
       border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
       padding: 30px;
     }
-        
+
     @media (min-width: 1600px) {
       .container {
         max-width: 1800px;
@@ -483,14 +496,16 @@
       font-weight: 500;
     }
 
-    input, select {
+    input,
+    select {
       padding: 8px 12px;
       border: 1px solid #ddd;
       border-radius: 4px;
       font-size: 14px;
     }
 
-    input:focus, select:focus {
+    input:focus,
+    select:focus {
       outline: none;
       border-color: #0b5ea5;
     }
@@ -827,10 +842,21 @@
       margin-top: 5px;
     }
 
-    .stats-card--avg .stats-metric { color: #1565c0; }
-    .stats-card--best .stats-metric { color: #2e7d32; }
-    .stats-card--worst .stats-metric { color: #c62828; }
-    .stats-card--count .stats-metric { color: #d95b00; }
+    .stats-card--avg .stats-metric {
+      color: #1565c0;
+    }
+
+    .stats-card--best .stats-metric {
+      color: #2e7d32;
+    }
+
+    .stats-card--worst .stats-metric {
+      color: #c62828;
+    }
+
+    .stats-card--count .stats-metric {
+      color: #d95b00;
+    }
 
     .grade-distribution-list {
       display: flex;
@@ -1198,8 +1224,15 @@
     }
 
     /* Ensure table stays above adjacent cards to avoid visual overlap */
-    .table-wrapper { position: relative; z-index: 2; }
-    .settings-card { position: relative; z-index: 1; }
+    .table-wrapper {
+      position: relative;
+      z-index: 2;
+    }
+
+    .settings-card {
+      position: relative;
+      z-index: 1;
+    }
 
     .empty-state {
       text-align: center;
@@ -1251,11 +1284,11 @@
       .container {
         padding: 15px;
       }
-            
+
       .header-section {
         flex-direction: column;
       }
-            
+
       footer {
         font-size: 12px;
       }
@@ -1272,8 +1305,13 @@
         max-width: 100%;
       }
 
-      .tabs, .add-student-section, .action-buttons, footer, 
-      button, .btn, [aria-label="Buy me a coffee"] {
+      .tabs,
+      .add-student-section,
+      .action-buttons,
+      footer,
+      button,
+      .btn,
+      [aria-label="Buy me a coffee"] {
         display: none !important;
       }
 
@@ -1286,7 +1324,8 @@
         padding: 6px;
       }
 
-      .grade-input, .notes-input {
+      .grade-input,
+      .notes-input {
         border: none;
         background: none;
         font-size: 10px;
@@ -1304,6 +1343,7 @@
     }
   </style>
 </head>
+
 <body>
   <!-- Skip Navigation für Screenreader -->
   <a href="#main-content" style="
@@ -1318,19 +1358,27 @@
   " onfocus="this.style.left='0'; this.style.top='0';" onblur="this.style.left='-9999px';">Zum Hauptinhalt springen</a>
 
   <div id="root">
-    <div style="display: flex; justify-content: center; align-items: center; min-height: 100vh; flex-direction: column; gap: 20px;">
-      <div style="width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid #3498db; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+    <div
+      style="display: flex; justify-content: center; align-items: center; min-height: 100vh; flex-direction: column; gap: 20px;">
+      <div
+        style="width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid #3498db; border-radius: 50%; animation: spin 1s linear infinite;">
+      </div>
       <p style="color: #666;">Notenschluss wird geladen...</p>
     </div>
   </div>
   <style>
     @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
     }
   </style>
 
   <script defer src="dist/app.js"></script>
 </body>
-</html>
 
+</html>
