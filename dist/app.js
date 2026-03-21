@@ -203,12 +203,6 @@
       }
     }, [darkMode]);
     useEffect(() => {
-      if (darkMode) {
-        document.body.classList.add("dark-mode");
-        document.body.style.background = "#1a1a1a";
-      }
-    }, []);
-    useEffect(() => {
       localStorage.setItem("notenmanager_shortcuts", JSON.stringify(customShortcuts));
     }, [customShortcuts]);
     useEffect(() => {
@@ -977,7 +971,6 @@
       {
         onClick: () => {
           setDarkMode(!darkMode);
-          document.body.classList.toggle("dark-mode");
         },
         className: "btn btn-secondary",
         style: { padding: "8px 12px", fontSize: "16px" },
@@ -1113,7 +1106,7 @@
           type: "text",
           value: newStudentName,
           onChange: (e) => setNewStudentName(e.target.value),
-          onKeyPress: (e) => e.key === "Enter" && addStudent(),
+          onKeyDown: (e) => e.key === "Enter" && addStudent(),
           placeholder: "Name eingeben...",
           "aria-label": "Namen des neuen Sch\xFClers eingeben",
           "data-testid": "new-student-input"
@@ -1751,7 +1744,7 @@ ${result.requiredGrade.toFixed(2)}`;
           boxSizing: "border-box"
         },
         autoFocus: true,
-        onKeyPress: (e) => {
+        onKeyDown: (e) => {
           if (e.key === "Enter") {
             if (passwordModal.mode === "export") {
               if (passwordModal.password === passwordModal.confirmPassword) {
@@ -1797,7 +1790,7 @@ ${result.requiredGrade.toFixed(2)}`;
           color: darkMode ? "#ecf0f1" : "#2c3e50",
           boxSizing: "border-box"
         },
-        onKeyPress: (e) => {
+        onKeyDown: (e) => {
           if (e.key === "Enter" && passwordModal.password === passwordModal.confirmPassword) {
             performEncryptedExport();
           }
@@ -1837,7 +1830,7 @@ ${result.requiredGrade.toFixed(2)}`;
       minWidth: "320px",
       maxWidth: "520px",
       boxShadow: "0 6px 30px rgba(0,0,0,0.4)"
-    }, role: "dialog", "aria-modal": "true", "aria-label": "Test hinzuf\xFCgen" }, /* @__PURE__ */ react_global_default.createElement("h3", { style: { marginTop: 0, marginBottom: "10px" } }, "\u2795 Test/Arbeit hinzuf\xFCgen"), /* @__PURE__ */ react_global_default.createElement("div", { style: { marginBottom: "10px" } }, /* @__PURE__ */ react_global_default.createElement("label", { style: { display: "block", marginBottom: "6px", fontWeight: 600 } }, "Kategorie"), /* @__PURE__ */ react_global_default.createElement("select", { value: modalAssignmentCategoryId || "", onChange: (e) => setModalAssignmentCategoryId(parseInt(e.target.value, 10)), style: { width: "100%", padding: "8px", borderRadius: "4px", border: darkMode ? "1px solid #444" : "1px solid #ddd", background: darkMode ? "#2a2a2a" : "white", color: darkMode ? "#fff" : "#2c3e50" } }, /* @__PURE__ */ react_global_default.createElement("option", { value: "", disabled: true }, "-- Kategorie w\xE4hlen --"), data.categories.map((c) => /* @__PURE__ */ react_global_default.createElement("option", { key: c.id, value: c.id }, c.name, " (", c.weight, "%)")))), /* @__PURE__ */ react_global_default.createElement("div", { style: { marginBottom: "15px" } }, /* @__PURE__ */ react_global_default.createElement("label", { style: { display: "block", marginBottom: "6px", fontWeight: 600 } }, "Name des Tests/der Arbeit"), /* @__PURE__ */ react_global_default.createElement("input", { value: modalAssignmentName, onChange: (e) => setModalAssignmentName(e.target.value), placeholder: "z.B. Klausur 2", onKeyPress: (e) => {
+    }, role: "dialog", "aria-modal": "true", "aria-label": "Test hinzuf\xFCgen" }, /* @__PURE__ */ react_global_default.createElement("h3", { style: { marginTop: 0, marginBottom: "10px" } }, "\u2795 Test/Arbeit hinzuf\xFCgen"), /* @__PURE__ */ react_global_default.createElement("div", { style: { marginBottom: "10px" } }, /* @__PURE__ */ react_global_default.createElement("label", { style: { display: "block", marginBottom: "6px", fontWeight: 600 } }, "Kategorie"), /* @__PURE__ */ react_global_default.createElement("select", { value: modalAssignmentCategoryId || "", onChange: (e) => setModalAssignmentCategoryId(parseInt(e.target.value, 10)), style: { width: "100%", padding: "8px", borderRadius: "4px", border: darkMode ? "1px solid #444" : "1px solid #ddd", background: darkMode ? "#2a2a2a" : "white", color: darkMode ? "#fff" : "#2c3e50" } }, /* @__PURE__ */ react_global_default.createElement("option", { value: "", disabled: true }, "-- Kategorie w\xE4hlen --"), data.categories.map((c) => /* @__PURE__ */ react_global_default.createElement("option", { key: c.id, value: c.id }, c.name, " (", c.weight, "%)")))), /* @__PURE__ */ react_global_default.createElement("div", { style: { marginBottom: "15px" } }, /* @__PURE__ */ react_global_default.createElement("label", { style: { display: "block", marginBottom: "6px", fontWeight: 600 } }, "Name des Tests/der Arbeit"), /* @__PURE__ */ react_global_default.createElement("input", { value: modalAssignmentName, onChange: (e) => setModalAssignmentName(e.target.value), placeholder: "z.B. Klausur 2", onKeyDown: (e) => {
       if (e.key === "Enter") confirmAddAssignmentModal();
     }, style: { width: "100%", padding: "8px", borderRadius: "4px", border: darkMode ? "1px solid #444" : "1px solid #ddd", background: darkMode ? "#2a2a2a" : "white", color: darkMode ? "#fff" : "#2c3e50" }, autoFocus: true })), /* @__PURE__ */ react_global_default.createElement("div", { style: { display: "flex", justifyContent: "flex-end", gap: "10px" } }, /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-secondary", onClick: closeAddAssignmentModal }, "Abbrechen"), /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-primary", onClick: confirmAddAssignmentModal }, "Hinzuf\xFCgen")))));
   }

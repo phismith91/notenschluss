@@ -11,12 +11,13 @@
 - **100% lokal**: Alle Daten im LocalStorage, keine Übertragung
 - **Einfach & schnell**: Klassen anlegen, Schüler eintragen, Noten verwalten
 - **Export**: Excel‑Export + JSON‑Backups
-- **DSGVO‑freundlich**: Keine Server, keine Analyse‑Tools
+- **DSGVO‑freundlich**: Keine Cloud für Noten- und Schülerdaten
 
 ## 🚀 Demo & Nutzung
 - **Online Demo:** https://notenschluss.de
 - **Klonen:** `git clone https://github.com/phismith91/notenschluss.git`
-- **Im Browser öffnen:** `notenmanager.html` öffnen — keine Installation nötig
+- **Lokal öffnen:** `index.html` im Browser öffnen (oder mit einem einfachen Static-Server bereitstellen)
+- **Deployment:** Läuft über GitHub Pages aus diesem Repository
 
 ## 🔒 Datenschutz
 Notenschluss speichert alle Daten lokal im Browser (LocalStorage). Es findet keine externe Übertragung statt.

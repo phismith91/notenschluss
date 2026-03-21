@@ -24,7 +24,8 @@
 ```bash
 git clone https://github.com/phismith91/notenschluss.git
 ```
-- **Run:** Open `notenmanager.html` in your browser — no installation required.
+- **Run locally:** Open `index.html` in your browser (or use a simple static server).
+- **Deployment:** Runs on GitHub Pages from the repository.
 
 ## ✅ Quick start
 1. Enter class info (name, subject, year)
@@ -47,7 +48,8 @@ git clone https://github.com/phismith91/notenschluss.git
 ## 📁 File structure
 ```
 notenschluss/
-├── notenmanager.html     # Main single‑file app
+├── index.html            # Main app shell
+├── dist/app.js           # Bundled app script
 ├── datenschutz.html      # Privacy policy
 ├── impressum.html        # Imprint (Impressum)
 ├── README.de.md          # German README
