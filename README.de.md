@@ -1,6 +1,6 @@
 # 📊 Notenschluss
 
-**Notenschluss** ist ein kostenloser, datenschutzfreundlicher Notenmanager für Lehrkräfte. Alle Daten bleiben lokal auf deinem Gerät — keine Cloud, kein Tracking.
+**Notenschluss** ist ein kostenloser, datenschutzfreundlicher Notenmanager für Lehrkräfte. Noten- und Schülerdaten bleiben lokal auf deinem Gerät, ohne Cloud-Backend für diese Daten; zusätzlich werden nur anonymisierte Seitenaufrufe für die Nutzung der Website erfasst.
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Version](https://img.shields.io/badge/version-1.0.0-green.svg)
@@ -20,6 +20,8 @@
 
 ## 🔒 Datenschutz
 Notenschluss speichert alle Daten lokal im Browser (LocalStorage). Es findet keine externe Übertragung statt.
+
+Ausgenommen davon sind anonymisierte Nutzungsstatistiken der Website. Noten- und Schülerdaten werden dabei nicht übertragen.
 
 ## 🤝 Mitwirken
 - Fork → Branch → Commit → Pull Request

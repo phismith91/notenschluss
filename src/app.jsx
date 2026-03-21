@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom/client';
 import { parseGradeInput, computeCategoryAverage } from './utils';
         // App code starts here
@@ -79,6 +79,18 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                 showPassword: false,
                 file: null
             });
+            const [appDialog, setAppDialog] = useState({
+                open: false,
+                type: 'alert',
+                title: '',
+                message: '',
+                confirmLabel: 'OK',
+                cancelLabel: 'Abbrechen',
+                inputValue: '',
+                inputPlaceholder: '',
+                danger: false
+            });
+            const dialogResolverRef = useRef(null);
 
             // Modal: Add Assignment (Test/Arbeit)
             const [showAddAssignmentModal, setShowAddAssignmentModal] = useState(false);
@@ -97,9 +109,53 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                 setModalAssignmentCategoryId(null);
             };
 
-            const confirmAddAssignmentModal = () => {
+            const openDialog = (config) => new Promise((resolve) => {
+                dialogResolverRef.current = resolve;
+                setAppDialog({
+                    open: true,
+                    type: 'alert',
+                    title: 'Hinweis',
+                    message: '',
+                    confirmLabel: 'OK',
+                    cancelLabel: 'Abbrechen',
+                    inputValue: config.defaultValue || '',
+                    inputPlaceholder: '',
+                    danger: false,
+                    ...config
+                });
+            });
+
+            const closeDialog = (result) => {
+                const resolver = dialogResolverRef.current;
+                dialogResolverRef.current = null;
+                setAppDialog((prev) => ({ ...prev, open: false }));
+                if (resolver) resolver(result);
+            };
+
+            const showAlertDialog = (title, message, options = {}) => openDialog({
+                type: 'alert',
+                title,
+                message,
+                ...options
+            });
+
+            const showConfirmDialog = (title, message, options = {}) => openDialog({
+                type: 'confirm',
+                title,
+                message,
+                ...options
+            });
+
+            const showPromptDialog = (title, message, options = {}) => openDialog({
+                type: 'prompt',
+                title,
+                message,
+                ...options
+            });
+
+            const confirmAddAssignmentModal = async () => {
                 if (!modalAssignmentName || !modalAssignmentCategoryId) {
-                    alert('Bitte Kategorie und Namen angeben.');
+                    await showAlertDialog('Eingabe unvollständig', 'Bitte wähle eine Kategorie und gib einen Namen für den Test oder die Arbeit ein.');
                     return;
                 }
                 addAssignment(modalAssignmentCategoryId, modalAssignmentName);
@@ -149,6 +205,25 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
             useEffect(() => {
                 localStorage.setItem('notenmanager_shortcuts', JSON.stringify(customShortcuts));
             }, [customShortcuts]);
+
+            useEffect(() => {
+                if (!appDialog.open) return undefined;
+
+                const handleEscape = (event) => {
+                    if (event.key !== 'Escape') return;
+
+                    if (appDialog.type === 'alert') {
+                        closeDialog(true);
+                    } else if (appDialog.type === 'prompt') {
+                        closeDialog(null);
+                    } else {
+                        closeDialog(false);
+                    }
+                };
+
+                window.addEventListener('keydown', handleEscape);
+                return () => window.removeEventListener('keydown', handleEscape);
+            }, [appDialog.open, appDialog.type]);
 
             // Undo
             const undo = () => {
@@ -298,8 +373,13 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
             };
 
             // Kategorie löschen
-            const deleteCategory = (id) => {
-                if (!confirm('Kategorie wirklich löschen? Alle Noten dieser Kategorie gehen verloren!')) return;
+            const deleteCategory = async (id) => {
+                const confirmed = await showConfirmDialog(
+                    'Kategorie löschen',
+                    'Wenn du diese Kategorie löschst, werden auch alle zugehörigen Noten dauerhaft entfernt.',
+                    { confirmLabel: 'Kategorie löschen', danger: true }
+                );
+                if (!confirmed) return;
                 setData(prev => ({
                     ...prev,
                     categories: prev.categories.filter(cat => cat.id !== id),
@@ -327,8 +407,13 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
             };
 
             // Schüler löschen
-            const deleteStudent = (id) => {
-                if (!confirm('Schüler wirklich löschen?')) return;
+            const deleteStudent = async (id) => {
+                const confirmed = await showConfirmDialog(
+                    'Schüler löschen',
+                    'Der Schüler wird mit allen zugehörigen Noten und Bemerkungen aus dieser Klasse entfernt.',
+                    { confirmLabel: 'Schüler löschen', danger: true }
+                );
+                if (!confirmed) return;
                 setData(prev => ({
                     ...prev,
                     students: prev.students.filter(s => s.id !== id)
@@ -666,9 +751,9 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
             };
 
             // Verschlüsseltes Backup exportieren
-            const exportEncryptedBackup = () => {
+            const exportEncryptedBackup = async () => {
                 if (!window.CryptoJS) {
-                    alert('Verschlüsselung nicht verfügbar! Bitte Seite neu laden.');
+                    await showAlertDialog('Verschlüsselung nicht verfügbar', 'Bitte lade die Seite neu und versuche es dann erneut.');
                     return;
                 }
                 setPasswordModal({
@@ -681,16 +766,16 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                 });
             };
 
-            const performEncryptedExport = () => {
+            const performEncryptedExport = async () => {
                 const { password, confirmPassword } = passwordModal;
 
                 if (password.length < 6) {
-                    alert('❌ Passwort zu kurz! Mindestens 6 Zeichen erforderlich.');
+                    await showAlertDialog('Passwort zu kurz', 'Bitte verwende ein Passwort mit mindestens 6 Zeichen.');
                     return;
                 }
 
                 if (password !== confirmPassword) {
-                    alert('❌ Passwörter stimmen nicht überein!');
+                    await showAlertDialog('Passwörter stimmen nicht überein', 'Bitte prüfe beide Eingabefelder und versuche es erneut.');
                     return;
                 }
 
@@ -713,16 +798,16 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                     URL.revokeObjectURL(url);
 
                     setPasswordModal({ ...passwordModal, show: false });
-                    alert('✅ Verschlüsseltes Backup erstellt!\n\n⚠️ Passwort nicht vergessen!');
+                    await showAlertDialog('Backup erstellt', 'Das verschlüsselte Backup wurde gespeichert.\n\nBewahre das Passwort sicher auf.');
                 } catch (e) {
-                    alert('❌ Fehler beim Verschlüsseln: ' + e.message);
+                    await showAlertDialog('Fehler beim Verschlüsseln', e.message);
                 }
             };
 
             // Verschlüsseltes Backup importieren
-            const importEncryptedBackup = (file) => {
+            const importEncryptedBackup = async (file) => {
                 if (!window.CryptoJS) {
-                    alert('Verschlüsselung nicht verfügbar! Bitte Seite neu laden.');
+                    await showAlertDialog('Verschlüsselung nicht verfügbar', 'Bitte lade die Seite neu und versuche es dann erneut.');
                     return;
                 }
                 setPasswordModal({
@@ -735,70 +820,88 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                 });
             };
 
-            const performEncryptedImport = () => {
+            const performEncryptedImport = async () => {
                 const { password, file } = passwordModal;
 
                 if (!file) {
-                    alert('❌ Keine Datei ausgewählt!');
+                    await showAlertDialog('Keine Datei ausgewählt', 'Bitte wähle zuerst eine verschlüsselte Backup-Datei aus.');
                     return;
                 }
 
                 const reader = new FileReader();
-                reader.onload = (e) => {
+                reader.onload = async (e) => {
                     try {
                         const encrypted = e.target.result;
                         const decrypted = CryptoJS.AES.decrypt(encrypted, password);
                         const jsonStr = decrypted.toString(CryptoJS.enc.Utf8);
 
                         if (!jsonStr) {
-                            alert('❌ Falsches Passwort oder beschädigte Datei!');
+                            await showAlertDialog('Backup konnte nicht entschlüsselt werden', 'Das Passwort ist falsch oder die Datei ist beschädigt.');
                             return;
                         }
 
                         const importedData = JSON.parse(jsonStr);
 
                         if (data.students.length > 0) {
-                            if (!confirm('⚠️ Backup laden? Aktuelle Daten werden überschrieben!')) {
+                            const confirmed = await showConfirmDialog(
+                                'Backup laden',
+                                'Beim Laden des Backups werden die aktuellen Klassendaten überschrieben.',
+                                { confirmLabel: 'Backup laden', danger: true }
+                            );
+                            if (!confirmed) {
                                 return;
                             }
                         }
 
                         setData(importedData);
                         setPasswordModal({ ...passwordModal, show: false });
-                        alert('✅ Verschlüsseltes Backup erfolgreich geladen!');
+                        await showAlertDialog('Backup geladen', 'Das verschlüsselte Backup wurde erfolgreich importiert.');
                     } catch (e) {
-                        alert('❌ Fehler beim Entschlüsseln: Falsches Passwort oder beschädigte Datei!');
+                        await showAlertDialog('Fehler beim Entschlüsseln', 'Das Passwort ist falsch oder die Datei ist beschädigt.');
                     }
                 };
                 reader.readAsText(file);
             };
 
             // JSON Import
-            const importFromJSON = (file) => {
+            const importFromJSON = async (file) => {
                 const reader = new FileReader();
-                reader.onload = (e) => {
+                reader.onload = async (e) => {
                     try {
                         const importedData = JSON.parse(e.target.result);
                         // Validierung
                         if (importedData.classInfo && importedData.categories && importedData.students) {
-                            if (confirm('Alle aktuellen Daten werden überschrieben. Fortfahren?')) {
+                            const confirmed = await showConfirmDialog(
+                                'JSON-Backup laden',
+                                'Beim Import werden die aktuellen Klassendaten überschrieben.',
+                                { confirmLabel: 'Backup laden', danger: true }
+                            );
+                            if (confirmed) {
                                 setData(importedData);
                                 saveData(importedData);
-                                alert('Daten erfolgreich importiert!');
+                                await showAlertDialog('Daten importiert', 'Das JSON-Backup wurde erfolgreich geladen.');
                             }
                         } else {
-                            alert('Ungültiges Dateiformat!');
+                            await showAlertDialog('Ungültiges Dateiformat', 'Die gewählte Datei enthält kein gültiges Notenschluss-Backup.');
                         }
                     } catch (error) {
-                        alert('Fehler beim Importieren: ' + error.message);
+                        await showAlertDialog('Fehler beim Importieren', error.message);
                     }
                 };
                 reader.readAsText(file);
             };
 
             // Daten zurücksetzen
-            const resetData = () => {
-                if (!confirm('Wirklich alle Daten löschen? Dies kann nicht rückgängig gemacht werden!')) return;
+            const resetData = async (options = {}) => {
+                const { skipConfirm = false } = options;
+                if (!skipConfirm) {
+                    const confirmed = await showConfirmDialog(
+                        'Alle Daten löschen',
+                        'Diese Aktion entfernt die aktuelle Klasse vollständig und kann nicht rückgängig gemacht werden.',
+                        { confirmLabel: 'Alles löschen', danger: true }
+                    );
+                    if (!confirmed) return;
+                }
                 const emptyData = {
                     classInfo: { name: '', subject: '', year: '', teacher: '' },
                     categories: [
@@ -833,45 +936,57 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
             };
 
             // Cache (LocalStorage) löschen - entfernt alle 'notenmanager' Schlüssel
-            const clearCache = () => {
-                if (!confirm('Cache löschen? Dies entfernt lokale Einstellungen und Daten (LocalStorage). Bitte vorher ein JSON-Backup erstellen. Fortfahren?')) return;
+            const clearCache = async () => {
+                const confirmed = await showConfirmDialog(
+                    'Cache löschen',
+                    'Dadurch werden lokale Einstellungen und gespeicherte Daten aus dem Browser entfernt. Bitte erstelle vorher ein JSON-Backup, falls du Daten behalten möchtest.',
+                    { confirmLabel: 'Cache löschen', danger: true }
+                );
+                if (!confirmed) return;
                 const keys = Object.keys(localStorage);
                 keys.forEach(k => {
                     if (k.startsWith('notenmanager') || k.startsWith('notenschluss')) {
                         localStorage.removeItem(k);
                     }
                 });
-                alert('Cache wurde geleert. Die Seite wird neu geladen.');
+                await showAlertDialog('Cache geleert', 'Die Seite wird jetzt neu geladen.');
                 window.location.reload();
             };
 
             // Neue Klasse beginnen (mit Speicher-Abfrage)
-            const startNewClass = () => {
+            const startNewClass = async () => {
                 if (data.students.length > 0 || data.classInfo.name) {
-                    const shouldExport = confirm(
-                        '⚠️ Du hast bereits Daten eingegeben!\n\n' +
-                        'Möchtest du die aktuelle Klasse als Backup speichern?\n\n' +
-                        'OK = Backup wird heruntergeladen, dann neue Klasse\n' +
-                        'Abbrechen = Abbrechen'
+                    const shouldExport = await showConfirmDialog(
+                        'Neue Klasse beginnen',
+                        'Für die aktuelle Klasse sind bereits Daten vorhanden. Möchtest du vor dem Zurücksetzen zuerst ein JSON-Backup speichern?',
+                        { confirmLabel: 'Backup speichern' }
                     );
                     
                     if (shouldExport) {
                         exportToJSON();
-                        setTimeout(() => {
-                            if (confirm('Backup gespeichert! Jetzt neue Klasse beginnen?\n\nOK = Neue Klasse\nAbbrechen = Abbrechen')) {
-                                resetData();
-                            }
-                        }, 500);
+                        const confirmedReset = await showConfirmDialog(
+                            'Backup gespeichert',
+                            'Das Backup wurde heruntergeladen. Soll jetzt eine neue, leere Klasse gestartet werden?',
+                            { confirmLabel: 'Neue Klasse starten', danger: true }
+                        );
+                        if (confirmedReset) {
+                            await resetData({ skipConfirm: true });
+                        }
                     }
                 } else {
-                    if (confirm('Neue Klasse beginnen?\n\nOK = Neue Klasse\nAbbrechen = Abbrechen')) {
-                        resetData();
+                    const confirmed = await showConfirmDialog(
+                        'Neue Klasse starten',
+                        'Es sind noch keine Daten vorhanden. Möchtest du mit einer leeren Klasse beginnen?',
+                        { confirmLabel: 'Neue Klasse starten' }
+                    );
+                    if (confirmed) {
+                        await resetData({ skipConfirm: true });
                     }
                 }
             };
 
             // Template anwenden
-            const applyTemplate = (templateName) => {
+            const applyTemplate = async (templateName) => {
                 const templates = {
                     grundschule: {
                         categories: [
@@ -928,7 +1043,12 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                 };
 
                 if (templates[templateName]) {
-                    if (confirm('Template anwenden? Aktuelle Kategorien werden ersetzt (Schüler bleiben erhalten).')) {
+                    const confirmed = await showConfirmDialog(
+                        'Vorlage anwenden',
+                        'Die Kategorien und Gewichtungen werden durch die Vorlage ersetzt. Schüler bleiben erhalten.',
+                        { confirmLabel: 'Vorlage anwenden' }
+                    );
+                    if (confirmed) {
                         setData(prev => ({
                             ...prev,
                             categories: templates[templateName].categories,
@@ -1002,7 +1122,7 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                 marginTop: '10px'
                             }}>
                                 <span style={{ fontSize: '16px' }}>🔒</span>
-                                <strong>100% Privat</strong> - Alle Daten bleiben lokal in deinem Browser. Keine Cloud, kein Server.
+                                <strong>100% Privat</strong> - Schüler- und Notendaten bleiben lokal im Browser. Es gibt keine Cloud für Klassendaten.
                             </div>
                         </div>
                         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -1472,43 +1592,52 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                                             <td style={{ whiteSpace: 'nowrap' }}>
                                                                 <button
                                                                     className="btn btn-secondary"
-                                                                    onClick={() => {
+                                                                    onClick={async () => {
                                                                         const currentAvg = calculateAverage(student);
                                                                         if (!currentAvg) {
-                                                                            alert('Noch keine Noten für Berechnung vorhanden!');
+                                                                            await showAlertDialog('Noch keine Noten vorhanden', `Für ${student.name} gibt es noch keine bewerteten Leistungen.`);
                                                                             return;
                                                                         }
-                                                                        
-                                                                        const target = prompt(`🎯 Zielnotenberechner für ${student.name}\n\nAktueller Durchschnitt: ${currentAvg.toFixed(2)}\n\nWelche Zielnote soll erreicht werden?`, '2.0');
+
+                                                                        const target = await showPromptDialog(
+                                                                            'Zielnote berechnen',
+                                                                            `Aktueller Durchschnitt von ${student.name}: ${currentAvg.toFixed(2)}\n\nWelche Zielnote soll erreicht werden?`,
+                                                                            {
+                                                                                confirmLabel: 'Berechnen',
+                                                                                cancelLabel: 'Abbrechen',
+                                                                                defaultValue: '2.0',
+                                                                                inputPlaceholder: 'z. B. 2,0'
+                                                                            }
+                                                                        );
                                                                         if (!target) return;
-                                                                        
+
                                                                         const targetNum = parseFloat(target.replace(',', '.'));
                                                                         if (isNaN(targetNum) || targetNum < 1 || targetNum > 6) {
-                                                                            alert('Ungültige Note! Bitte Wert zwischen 1.0 und 6.0 eingeben.');
+                                                                            await showAlertDialog('Ungültige Zielnote', 'Bitte gib einen Wert zwischen 1,0 und 6,0 ein.');
                                                                             return;
                                                                         }
-                                                                        
+
                                                                         // Wähle erste Kategorie für Berechnung
                                                                         if (data.categories.length === 0) {
-                                                                            alert('Keine Kategorien vorhanden!');
+                                                                            await showAlertDialog('Keine Kategorien vorhanden', 'Lege zuerst mindestens eine Kategorie an, bevor du die Zielnote berechnest.');
                                                                             return;
                                                                         }
-                                                                        
+
                                                                         const result = calculateRequiredGrade(student, targetNum, data.categories[0].id);
-                                                                        
+
                                                                         if (!result) {
-                                                                            alert('Fehler bei der Berechnung!');
+                                                                            await showAlertDialog('Berechnung fehlgeschlagen', 'Die Zielnote konnte aus den vorhandenen Daten nicht berechnet werden.');
                                                                             return;
                                                                         }
-                                                                        
+
                                                                         let message = `📊 Analyse für ${student.name}\n\n`;
                                                                         message += `Aktuelle Note: ${currentAvg.toFixed(2)}\n`;
                                                                         message += `Zielnote: ${targetNum.toFixed(2)}\n\n`;
-                                                                        
+
                                                                         if (result.currentAvg) {
                                                                             message += `${result.categoryName}-Durchschnitt: ${result.currentAvg.toFixed(2)}\n`;
                                                                         }
-                                                                        
+
                                                                         if (currentAvg <= targetNum) {
                                                                             message += `\n✅ Ziel bereits erreicht!`;
                                                                         } else if (!result.feasible) {
@@ -1520,8 +1649,8 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                                                         } else {
                                                                             message += `\n🎯 Benötigte Note im nächsten ${result.categoryName}-Test:\n${result.requiredGrade.toFixed(2)}`;
                                                                         }
-                                                                        
-                                                                        alert(message);
+
+                                                                        await showAlertDialog('Zielnotenberechner', message, { confirmLabel: 'Schließen' });
                                                                     }}
                                                                     style={{ padding: '5px 10px', fontSize: '12px', marginRight: '5px' }}
                                                                     title="Zielnotenberechner"
@@ -1532,9 +1661,9 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                                                 {/* Schnell-Button: Test/Arbeit zu einer Kategorie hinzufügen */}
                                                                 <button
                                                                     className="btn btn-primary"
-                                                                    onClick={() => {
+                                                                    onClick={async () => {
                                                                         if (data.categories.length === 0) {
-                                                                            alert('Keine Kategorien vorhanden! Bitte erst eine Kategorie anlegen.');
+                                                                            await showAlertDialog('Keine Kategorien vorhanden', 'Bitte lege zuerst eine Kategorie an, bevor du einen Test oder eine Arbeit hinzufügst.');
                                                                             return;
                                                                         }
 
@@ -1574,12 +1703,12 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                             style={{ display: activeTab === 'statistics' ? 'block' : 'none' }}
                                         >
                                         {activeTab === 'statistics' && (
-                                                <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-                            <div style={{ marginBottom: '30px', padding: '20px', background: darkMode ? '#3d3d3d' : '#f8f9fa', borderRadius: '8px' }}>
-                                <h2 style={{ marginBottom: '10px' }}>
+                                                <div className="stats-page">
+                            <div className="stats-header">
+                                <h2>
                                     {data.classInfo.name || 'Klasse'} - {data.classInfo.subject || 'Fach'}
                                 </h2>
-                                <p style={{ color: '#4a4a4a', fontSize: '14px' }}>
+                                <p className="stats-subline">
                                     Schuljahr: {data.classInfo.year || 'Nicht angegeben'}
                                     {data.classInfo.teacher && ` | Lehrkraft: ${data.classInfo.teacher}`}
                                 </p>
@@ -1598,42 +1727,42 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
 
                                 return (
                                     <>
-                                        <h2 style={{ marginBottom: '20px', color: '#2c3e50' }}>Klassenübersicht</h2>
+                                        <h2 className="stats-title">Klassenübersicht</h2>
                                         
-                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px', marginBottom: '30px' }}>
-                                            <div className="settings-card" style={{ background: '#e3f2fd', textAlign: 'center' }}>
-                                                <h3 style={{ fontSize: '14px', color: '#4a4a4a', marginBottom: '10px' }}>Klassendurchschnitt</h3>
-                                                <div style={{ fontSize: '36px', fontWeight: 'bold', color: '#1976d2' }}>
+                                        <div className="stats-grid">
+                                            <div className="stats-card stats-card--avg">
+                                                <h3>Klassendurchschnitt</h3>
+                                                <div className="stats-metric">
                                                     {stats.classAverage.toFixed(2)}
                                                 </div>
                                             </div>
                                             
-                                            <div className="settings-card" style={{ background: '#e8f5e9', textAlign: 'center' }}>
-                                                <h3 style={{ fontSize: '14px', color: '#4a4a4a', marginBottom: '10px' }}>Beste Note</h3>
-                                                <div style={{ fontSize: '36px', fontWeight: 'bold', color: '#4caf50' }}>
+                                            <div className="stats-card stats-card--best">
+                                                <h3>Beste Note</h3>
+                                                <div className="stats-metric">
                                                     {stats.best.toFixed(2)}
                                                 </div>
                                             </div>
                                             
-                                            <div className="settings-card" style={{ background: '#ffebee', textAlign: 'center' }}>
-                                                <h3 style={{ fontSize: '14px', color: '#4a4a4a', marginBottom: '10px' }}>Schlechteste Note</h3>
-                                                <div style={{ fontSize: '36px', fontWeight: 'bold', color: '#f44336' }}>
+                                            <div className="stats-card stats-card--worst">
+                                                <h3>Schlechteste Note</h3>
+                                                <div className="stats-metric">
                                                     {stats.worst.toFixed(2)}
                                                 </div>
                                             </div>
                                             
-                                            <div className="settings-card" style={{ background: '#fff3e0', textAlign: 'center' }}>
-                                                <h3 style={{ fontSize: '14px', color: '#4a4a4a', marginBottom: '10px' }}>Schüler</h3>
-                                                <div style={{ fontSize: '36px', fontWeight: 'bold', color: '#ff9800' }}>
+                                            <div className="stats-card stats-card--count">
+                                                <h3>Schüler</h3>
+                                                <div className="stats-metric">
                                                     {stats.studentsWithGrades}/{stats.totalStudents}
                                                 </div>
-                                                <div style={{ fontSize: '12px', color: '#4a4a4a', marginTop: '5px' }}>mit Noten</div>
+                                                <div className="stats-caption">mit Noten</div>
                                             </div>
                                         </div>
 
-                                        <h2 style={{ marginBottom: '20px', color: '#2c3e50' }}>Notenspiegel</h2>
+                                        <h2 className="stats-title">Notenspiegel</h2>
                                         <div className="settings-card">
-                                            <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                                            <div className="grade-distribution-list">
                                                 {Object.entries(stats.gradeDistribution).map(([grade, count]) => {
                                                     const percentage = stats.studentsWithGrades > 0 
                                                         ? (count / stats.studentsWithGrades * 100).toFixed(1)
@@ -1650,31 +1779,19 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                                     
                                                     return (
                                                         <div key={grade}>
-                                                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '5px', fontSize: '14px' }}>
+                                                            <div className="grade-distribution-head">
                                                                 <span><strong>Note {grade}</strong></span>
                                                                 <span>{count} Schüler ({percentage}%)</span>
                                                             </div>
-                                                            <div style={{ 
-                                                                width: '100%', 
-                                                                height: '30px', 
-                                                                background: '#f5f5f5', 
-                                                                borderRadius: '4px', 
-                                                                overflow: 'hidden',
-                                                                position: 'relative'
-                                                            }}>
+                                                            <div className="grade-distribution-track">
                                                                 <div style={{ 
                                                                     width: `${percentage}%`, 
-                                                                    height: '100%', 
                                                                     background: colors[grade],
-                                                                    transition: 'width 0.3s ease',
-                                                                    display: 'flex',
-                                                                    alignItems: 'center',
-                                                                    paddingLeft: '10px',
-                                                                    color: 'white',
-                                                                    fontWeight: 'bold',
-                                                                    fontSize: '13px'
+                                                                    minWidth: count > 0 ? '34px' : '0'
                                                                 }}>
-                                                                    {count > 0 && count}
+                                                                    <div className="grade-distribution-fill" style={{ background: colors[grade], width: '100%' }}>
+                                                                        {count > 0 && count}
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -1683,7 +1800,7 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                             </div>
                                         </div>
 
-                                        <div className="action-buttons" style={{ marginTop: '30px' }}>
+                                        <div className="action-buttons">
                                             <button
                                                 onClick={() => window.print()}
                                                 className="btn btn-primary"
@@ -1710,12 +1827,12 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                                 <div className="settings-grid">
                                                     <div className="settings-card">
                                                         <h2>🏷️ Noten-Shortcuts</h2>
-                                                        <p style={{ fontSize: '14px', marginBottom: '15px', color: '#4a4a4a' }}>
+                                                        <p className="settings-muted-text">
                                                             Definiere Kürzel für besondere Einträge (z.B. "k" für krank). Diese werden nicht in den Durchschnitt eingerechnet.
                                                         </p>
-                                                        <div style={{ marginBottom: '15px' }}>
+                                                        <div className="settings-box-row">
                                                             {customShortcuts.map((shortcut, index) => (
-                                                                <div key={index} className="shortcut-row" style={{ marginBottom: '10px' }}>
+                                                                <div key={index} className="shortcut-row settings-box-row">
                                                                     <input
                                                                         className="shortcut-input"
                                                                         type="text"
@@ -1726,7 +1843,6 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                                                             setCustomShortcuts(newShortcuts);
                                                                         }}
                                                                         placeholder="Kürzel (z.B. k)"
-                                                                        style={{ padding: '8px', fontSize: '14px' }}
                                                                         maxLength={3}
                                                                     />
                                                                     {/* Entfernt: separates Label-Feld. Beschreibung dient als Anzeige. */}
@@ -1740,15 +1856,13 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                                                             setCustomShortcuts(newShortcuts);
                                                                         }}
                                                                         placeholder="Beschreibung/Anzeige"
-                                                                        style={{ padding: '8px', fontSize: '14px' }}
                                                                     />
                                                                     <button
-                                                                        className="btn btn-danger"
+                                                                        className="btn btn-danger settings-shortcut-btn"
                                                                         onClick={() => {
                                                                             const newShortcuts = customShortcuts.filter((_, i) => i !== index);
                                                                             setCustomShortcuts(newShortcuts);
                                                                         }}
-                                                                        style={{ padding: '5px 10px', fontSize: '12px' }}
                                                                     >
                                                                         ✕
                                                                     </button>
@@ -1756,11 +1870,10 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                                             ))}
                                                         </div>
                                                         <button
-                                                            className="btn btn-primary"
+                                                            className="btn btn-primary settings-compact-btn"
                                                             onClick={() => {
                                                                 setCustomShortcuts([...customShortcuts, { shortcut: '', description: '' }]);
                                                             }}
-                                                            style={{ padding: '8px 16px', fontSize: '13px' }}
                                                         >
                                                             + Neues Kürzel hinzufügen
                                                         </button>
@@ -1768,17 +1881,17 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
 
                                                     <div className="settings-card">
                                                         <h2>📋 Vorlagen (Templates)</h2>
-                                                        <p style={{ fontSize: '14px', marginBottom: '15px', color: '#4a4a4a' }}>
+                                                        <p className="settings-muted-text">
                                                             Wähle eine Vorlage für dein Fach (ersetzt nur Kategorien, Schüler bleiben erhalten):
                                                         </p>
-                                                        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                                                            <button className="btn btn-primary" onClick={() => applyTemplate('grundschule')} style={{ padding: '8px 16px', fontSize: '13px' }}>
+                                                        <div className="settings-flex-row">
+                                                            <button className="btn btn-primary settings-compact-btn" onClick={() => applyTemplate('grundschule')}>
                                                                 🏫 Grundschule
                                                             </button>
-                                                            <button className="btn btn-primary" onClick={() => applyTemplate('gymnasium')} style={{ padding: '8px 16px', fontSize: '13px' }}>
+                                                            <button className="btn btn-primary settings-compact-btn" onClick={() => applyTemplate('gymnasium')}>
                                                                 🎓 Gymnasium
                                                             </button>
-                                                            <button className="btn btn-primary" onClick={() => applyTemplate('sport')} style={{ padding: '8px 16px', fontSize: '13px' }}>
+                                                            <button className="btn btn-primary settings-compact-btn" onClick={() => applyTemplate('sport')}>
                                                                 ⚽ Sport
                                                             </button>
                                                         </div>
@@ -1788,71 +1901,68 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                                         <h2>Notenkategorien & Gewichtung</h2>
                                                         <div className="category-list">
                                                             {data.categories.map(cat => (
-                                                                <div key={cat.id} style={{ marginBottom: '20px', padding: '15px', background: '#f8f9fa', borderRadius: '8px' }}>
-                                                                    <div className="category-item" style={{ marginBottom: '10px' }}>
+                                                                <div key={cat.id} className="settings-box">
+                                                                    <div className="category-item settings-box-row">
                                                                         <input
                                                                             type="text"
                                                                             value={cat.name}
                                                                             onChange={(e) => updateCategory(cat.id, 'name', e.target.value)}
                                                                             placeholder="Kategorie-Name"
-                                                                            style={{ fontWeight: 'bold', minWidth: 0 }}
+                                                                            className="settings-category-name"
                                                                         />
                                                                         <input
                                                                             type="number"
                                                                             value={cat.weight}
                                                                             onChange={(e) => updateCategory(cat.id, 'weight', parseFloat(e.target.value) || 0)}
                                                                             placeholder="Gewichtung %"
-                                                                            style={{ width: '100px' }}
+                                                                            className="settings-weight-input"
                                                                         />
                                                                         <button
-                                                                            className="btn btn-danger"
+                                                                            className="btn btn-danger settings-shortcut-btn"
                                                                             onClick={() => deleteCategory(cat.id)}
-                                                                            style={{ padding: '5px 10px' }}
                                                                         >
                                                                             ✕
                                                                         </button>
                                                                     </div>
                                                                     
-                                                                    <div style={{ marginLeft: '20px' }}>
-                                                                        <p style={{ fontSize: '12px', color: '#4a4a4a', marginBottom: '8px' }}>
+                                                                    <div className="settings-box-sub">
+                                                                        <p className="settings-box-subtitle">
                                                                             Tests/Arbeiten in dieser Kategorie:
                                                                         </p>
                                                                         {cat.assignments.map(assignment => (
-                                                                            <div key={assignment.id} style={{ marginBottom: '15px', padding: '10px', background: '#f8f9fa', borderRadius: '4px' }}>
-                                                                                <div style={{ display: 'flex', gap: '8px', marginBottom: '5px', alignItems: 'center' }}>
+                                                                            <div key={assignment.id} className="settings-assignment">
+                                                                                <div className="settings-assignment-head">
                                                                                     <input
                                                                                         type="text"
                                                                                         value={assignment.name}
                                                                                         onChange={(e) => renameAssignment(cat.id, assignment.id, e.target.value)}
                                                                                         placeholder="Test/Arbeit Name"
-                                                                                        style={{ flex: 1, fontSize: '13px' }}
+                                                                                        className="settings-assignment-name"
                                                                                     />
                                                                                     {cat.assignments.length > 1 && (
                                                                                         <button
-                                                                                            className="btn btn-secondary"
+                                                                                            className="btn btn-secondary settings-assignment-delete"
                                                                                             onClick={() => deleteAssignment(cat.id, assignment.id)}
-                                                                                            style={{ padding: '3px 8px', fontSize: '11px' }}
                                                                                             title="Test löschen"
                                                                                         >
                                                                                             ✕
                                                                                         </button>
                                                                                     )}
                                                                                 </div>
-                                                                                <div style={{ marginTop: '5px' }}>
+                                                                                <div className="settings-assignment-notes-wrap">
                                                                                     <input
                                                                                         type="text"
                                                                                         value={assignment.notes || ''}
                                                                                         onChange={(e) => updateAssignmentNotes(cat.id, assignment.id, e.target.value)}
                                                                                         placeholder="📝 Notizen (z.B. Thema: Bruchrechnung, Schwierigkeit: mittel)"
-                                                                                        style={{ width: '100%', fontSize: '12px', color: '#4a4a4a', fontStyle: 'italic' }}
+                                                                                        className="settings-assignment-notes"
                                                                                     />
                                                                                 </div>
                                                                             </div>
                                                                         ))}
                                                                         <button
-                                                                            className="btn btn-primary"
+                                                                            className="btn btn-primary settings-add-assignment"
                                                                             onClick={() => addAssignment(cat.id)}
-                                                                            style={{ padding: '5px 10px', fontSize: '12px', marginTop: '5px' }}
                                                                         >
                                                                             + Test/Arbeit hinzufügen
                                                                         </button>
@@ -1860,22 +1970,14 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                                                 </div>
                                                             ))}
                                                         </div>
-                                                        <button className="btn btn-primary" onClick={addCategory} style={{ marginTop: '10px' }}>
+                                                        <button className="btn btn-primary settings-add-category" onClick={addCategory}>
                                                             + Kategorie hinzufügen
                                                         </button>
                                                         {(() => {
                                                             const totalWeight = data.categories.reduce((sum, cat) => sum + cat.weight, 0);
                                                             const isCorrect = totalWeight === 100;
                                                             return (
-                                                                <p style={{ 
-                                                                    fontSize: '14px', 
-                                                                    fontWeight: '600',
-                                                                    color: isCorrect ? '#4caf50' : '#f44336', 
-                                                                    marginTop: '15px',
-                                                                    padding: '10px',
-                                                                    background: isCorrect ? '#e8f5e9' : '#ffebee',
-                                                                    borderRadius: '4px'
-                                                                }}>
+                                                                <p className={`settings-weight-status ${isCorrect ? 'settings-weight-status--ok' : 'settings-weight-status--warn'}`}>
                                                                     Gesamtgewichtung: {totalWeight}%
                                                                     {!isCorrect && ' ⚠️ (Sollte 100% sein!)'}
                                                                 </p>
@@ -1897,7 +1999,7 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                                                 <option value="none">Keine Rundung (3 Dezimalstellen)</option>
                                                             </select>
                                                         </div>
-                                                        <p style={{ fontSize: '12px', color: '#4a4a4a', marginTop: '10px' }}>
+                                                        <p className="settings-note">
                                                             Standard: 2.5 → 2.5, 2.51 → 2.51<br/>
                                                             Aufrunden: 2.51 → 2.52<br/>
                                                             Abrunden: 2.59 → 2.59<br/>
@@ -1905,10 +2007,10 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                                         </p>
                                                     </div>
 
-                                                    <div className="settings-card" style={{ clear: 'both' }}>
+                                                    <div className="settings-card">
                                                         <h2>Farbliche Markierung</h2>
-                                                        <div className="input-group" style={{ marginBottom: '15px' }}>
-                                                            <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                        <div className="input-group settings-box-row">
+                                                            <label className="settings-color-toggle">
                                                                 <input
                                                                     type="checkbox"
                                                                     checked={data.colorGrading.enabled}
@@ -1921,9 +2023,9 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                                             </label>
                                                         </div>
                                                         {data.colorGrading.enabled && (
-                                                            <div style={{ marginTop: '15px' }}>
+                                                            <div className="settings-color-grid">
                                                                 {data.colorGrading.ranges.map((range, index) => (
-                                                                    <div key={index} style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '8px' }}>
+                                                                    <div key={index} className="settings-color-row">
                                                                         <input
                                                                             type="color"
                                                                             value={range.color}
@@ -1935,9 +2037,9 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                                                                     colorGrading: { ...prev.colorGrading, ranges: newRanges }
                                                                                 }));
                                                                             }}
-                                                                            style={{ width: '40px', height: '30px', border: '1px solid #ddd', cursor: 'pointer' }}
+                                                                            className="settings-color-picker"
                                                                         />
-                                                                        <span style={{ fontSize: '14px', minWidth: '80px' }}>bis {range.max}</span>
+                                                                        <span className="settings-color-max">bis {range.max}</span>
                                                                         <input
                                                                             type="text"
                                                                             value={range.label}
@@ -1949,7 +2051,7 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                                                                     colorGrading: { ...prev.colorGrading, ranges: newRanges }
                                                                                 }));
                                                                             }}
-                                                                            style={{ flex: 1, fontSize: '13px' }}
+                                                                            className="settings-color-label"
                                                                             placeholder="Beschreibung"
                                                                         />
                                                                     </div>
@@ -1960,16 +2062,16 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
 
                                                     <div className="settings-card">
                                                         <h2>Datenverwaltung</h2>
-                                                        <p style={{ fontSize: '14px', marginBottom: '15px' }}>
+                                                        <p className="settings-muted-text">
                                                             Alle Daten werden lokal in deinem Browser gespeichert und verlassen nie deinen Computer.
                                                         </p>
-                                                        <div style={{ marginBottom: '15px', padding: '10px', background: '#e3f2fd', borderRadius: '4px', fontSize: '14px' }}>
+                                                        <div className="settings-callout">
                                                             💡 <strong>Mehrere Klassen verwalten:</strong><br/>
                                                             1. Aktuelle Klasse als Backup speichern<br/>
                                                             2. "Neue Klasse" Button klicken<br/>
                                                             3. Zum Wechseln: Backup der anderen Klasse laden
                                                         </div>
-                                                        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                                                        <div className="settings-flex-row">
                                                             <button className="btn btn-danger" onClick={resetData}>
                                                                 🗑️ Alle Daten unwiderruflich löschen
                                                             </button>
@@ -1990,39 +2092,38 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                             style={{ display: activeTab === 'help' ? 'block' : 'none' }}
                                         >
                                             {activeTab === 'help' && (
-                                                <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-                                                    <div className="settings-card" style={{ background: '#e8f5e9', borderLeft: '4px solid #4caf50' }}>
+                                                <div className="help-page">
+                                                    <div className="settings-card help-card--privacy">
                                                         <h2>🔒 Datenschutz & Privatsphäre</h2>
-                                                        <p style={{ fontSize: '15px', lineHeight: '1.8', marginBottom: '15px' }}>
+                                                        <p className="help-privacy-intro">
                                                             Dieser Notenmanager wurde speziell für maximalen Datenschutz entwickelt. 
-                                                            Als Lehrer arbeitest du mit sensiblen Schülerdaten - deshalb ist Privatsphäre oberste Priorität.
+                                                            Als Lehrkraft arbeitest du mit sensiblen Schülerdaten. Deshalb bleiben Klassen-, Noten- und Bemerkungsdaten vollständig lokal auf diesem Gerät.
                                                         </p>
-                                                        <div style={{ background: 'white', padding: '15px', borderRadius: '8px', marginTop: '15px' }}>
-                                                            <h3 style={{ marginBottom: '10px', color: '#2e7d32' }}>✓ Was diese App NICHT tut:</h3>
-                                                            <ul style={{ lineHeight: '1.8', paddingLeft: '20px', color: '#555' }}>
-                                                                <li>Keine Datenübertragung ins Internet</li>
-                                                                <li>Kein Server, keine Datenbank</li>
-                                                                <li>Keine Cookies, kein Tracking</li>
+                                                        <div className="help-privacy-box">
+                                                            <h3 className="help-privacy-title">✓ Was diese App NICHT tut:</h3>
+                                                            <ul className="settings-list">
+                                                                <li>Keine Cloud-Speicherung für Klassen-, Noten- oder Schülerdaten</li>
+                                                                <li>Kein Server und keine Datenbank für deine Klassendaten</li>
+                                                                <li>Keine Cookies oder Analyse-Skripte innerhalb der Notentabelle</li>
                                                                 <li>Keine Registrierung oder Login erforderlich</li>
                                                                 <li>Kein Zugriff von außen möglich</li>
                                                             </ul>
-                                                            <h3 style={{ marginTop: '15px', marginBottom: '10px', color: '#2e7d32' }}>✓ Wo deine Daten gespeichert werden:</h3>
-                                                            <ul style={{ lineHeight: '1.8', paddingLeft: '20px', color: '#555' }}>
+                                                            <h3 className="help-privacy-title">✓ Wo deine Daten gespeichert werden:</h3>
+                                                            <ul className="settings-list">
                                                                 <li><strong>LocalStorage deines Browsers:</strong> Wie ein privater Tresor auf deinem Computer</li>
                                                                 <li>Nur du hast Zugriff - nicht mal der Entwickler kann deine Daten sehen</li>
                                                                 <li>Daten bleiben auch bei geschlossenem Browser erhalten</li>
                                                                 <li>Bei Export: Dateien werden lokal auf deinem Computer gespeichert</li>
                                                             </ul>
                                                         </div>
-                                                        <div style={{ marginTop: '15px', padding: '10px', background: '#fff3e0', borderRadius: '4px', fontSize: '14px' }}>
-                                                            💡 <strong>Perfekt für DSGVO-Konformität:</strong> Da keine Daten an Dritte weitergegeben werden, 
-                                                            sind keine zusätzlichen Datenschutzerklärungen oder Einwilligungen nötig.
+                                                        <div className="info-note info-note--orange">
+                                                            💡 <strong>Hinweis zur Website-Statistik:</strong> Für den öffentlichen Seitenbetrieb werden nur anonyme Seitenaufrufe gemessen. Klassendaten, Namen und Noten verlassen dabei nie dein Gerät.
                                                         </div>
                                                     </div>
 
                                                     <div className="settings-card">
                                                         <h2>📚 Schnellstart</h2>
-                                                        <ol style={{ lineHeight: '1.8', paddingLeft: '20px' }}>
+                                                        <ol className="settings-list">
                                                             <li><strong>Klasseninformationen</strong> oben eingeben (Name, Fach, Schuljahr)</li>
                                                             <li><strong>Kategorien anpassen</strong> im Tab "Einstellungen" → Tests/Arbeiten hinzufügen</li>
                                                             <li><strong>Schüler hinzufügen</strong> über das Eingabefeld</li>
@@ -2034,7 +2135,7 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
 
                                                     <div className="settings-card">
                                                         <h2>✏️ Noten eintragen</h2>
-                                                        <ul style={{ lineHeight: '1.8', paddingLeft: '20px' }}>
+                                                        <ul className="settings-list">
                                                             <li><strong>Zahlen:</strong> Beliebige Noten (z.B. 1.0, 2.5, 3.75)</li>
                                                             {customShortcuts.length > 0 && (
                                                                 <li><strong>Kürzel:</strong> {customShortcuts.map(s => `"${s.shortcut}" für ${s.description || s.label || s.shortcut}`).join(', ')} (wird nicht in Durchschnitt eingerechnet)</li>
@@ -2042,42 +2143,42 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                                             <li><strong>Leer lassen:</strong> Noch keine Leistung erbracht</li>
                                                             <li><strong>Pfeiltasten:</strong> Werte mit ↑ ↓ anpassen</li>
                                                         </ul>
-                                                        <div style={{ marginTop: '15px', padding: '10px', background: '#e3f2fd', borderRadius: '4px', fontSize: '14px' }}>
+                                                        <div className="info-note info-note--blue">
                                                             💡 <strong>Tipp:</strong> Mit Tab-Taste zwischen Feldern wechseln für schnellere Eingabe
                                                         </div>
                                                     </div>
 
                                                     <div className="settings-card">
                                                         <h3>⚙️ Kategorien & Tests einrichten</h3>
-                                                        <p style={{ marginBottom: '10px' }}>Im Tab <strong>"Einstellungen"</strong> kannst du:</p>
-                                                        <ul style={{ lineHeight: '1.8', paddingLeft: '20px' }}>
+                                                        <p className="settings-paragraph">Im Tab <strong>"Einstellungen"</strong> kannst du:</p>
+                                                        <ul className="settings-list">
                                                             <li><strong>Kategorien erstellen:</strong> z.B. "Schriftlich", "Mündlich", "Praktisch"</li>
                                                             <li><strong>Gewichtung festlegen:</strong> Wie viel Prozent jede Kategorie zählt</li>
                                                             <li><strong>Tests hinzufügen:</strong> Innerhalb jeder Kategorie beliebig viele Tests/Arbeiten</li>
                                                             <li><strong>Umbenennen:</strong> Tests sinnvoll benennen (z.B. "Klassenarbeit 1", "Vokabeltest")</li>
                                                         </ul>
-                                                        <div style={{ marginTop: '15px', padding: '10px', background: '#fff3e0', borderRadius: '4px', fontSize: '14px' }}>
+                                                        <div className="info-note info-note--orange">
                                                             ⚠️ <strong>Wichtig:</strong> Gesamtgewichtung sollte 100% ergeben
                                                         </div>
                                                     </div>
 
                                                     <div className="settings-card">
                                                         <h3>🧹 Cache & Fehlerbehebung</h3>
-                                                        <p style={{ marginBottom: '10px' }}>Wenn die Seite merkwürdig aussieht oder Einstellungen nicht übernommen werden, hilft oft das Leeren des lokalen Caches.</p>
-                                                        <ol style={{ paddingLeft: '20px', lineHeight: '1.8' }}>
+                                                        <p className="settings-paragraph">Wenn die Seite merkwürdig aussieht oder Einstellungen nicht übernommen werden, hilft oft das Leeren des lokalen Caches.</p>
+                                                        <ol className="settings-list">
                                                             <li><strong>Backup erstellen:</strong> Gehe zu <em>Einstellungen → Datenverwaltung</em> und klicke "Backup speichern (JSON)".</li>
                                                             <li><strong>Cache löschen:</strong> In <em>Einstellungen → Datenverwaltung</em> klicke auf "🧹 Cache löschen". Dies entfernt lokale Einstellungen und Daten (LocalStorage).</li>
                                                             <li><strong>Seite neu laden:</strong> Nach dem Leeren wird die Seite automatisch neu geladen. Lade anschließend ggf. dein JSON-Backup wieder.</li>
                                                         </ol>
-                                                        <div style={{ marginTop: '10px', padding: '10px', background: '#e3f2fd', borderRadius: '4px', fontSize: '14px' }}>
+                                                        <div className="info-note info-note--blue">
                                                             ℹ️ <strong>Hinweis:</strong> Wenn Probleme weiter bestehen, lösche die Site-Daten über die Browser-Einstellungen (Einstellungen → Datenschutz → Websitedaten löschen) oder versuche den Browser-Cache zu leeren.
                                                         </div>
                                                     </div>
 
                                                     <div className="settings-card">
                                                         <h2>🎨 Farbliche Markierung</h2>
-                                                        <p style={{ marginBottom: '10px' }}>Der Gesamtdurchschnitt kann automatisch eingefärbt werden:</p>
-                                                        <ul style={{ lineHeight: '1.8', paddingLeft: '20px' }}>
+                                                        <p className="settings-paragraph">Der Gesamtdurchschnitt kann automatisch eingefärbt werden:</p>
+                                                        <ul className="settings-list">
                                                             <li>In <strong>Einstellungen</strong> → "Farbliche Markierung" aktivieren</li>
                                                             <li>Notenbereiche definieren (z.B. bis 1.5 = Grün)</li>
                                                             <li>Farben individuell anpassen</li>
@@ -2086,8 +2187,8 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
 
                                                     <div className="settings-card">
                                                         <h2>📊 Berechnung verstehen</h2>
-                                                        <p style={{ marginBottom: '10px', fontWeight: '500' }}>So wird der Durchschnitt berechnet:</p>
-                                                        <div style={{ background: '#f5f5f5', padding: '15px', borderRadius: '4px', fontFamily: 'monospace', fontSize: '13px' }}>
+                                                        <p className="help-faq-question">So wird der Durchschnitt berechnet:</p>
+                                                        <div className="settings-formula">
                                                             1. <strong>Pro Kategorie:</strong><br/>
                                                             &nbsp;&nbsp;&nbsp;Durchschnitt aller Tests in dieser Kategorie<br/>
                                                             &nbsp;&nbsp;&nbsp;Beispiel: (Test1: 2.0 + Test2: 3.0) / 2 = 2.5<br/><br/>
@@ -2098,7 +2199,7 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                                             &nbsp;&nbsp;&nbsp;= 1.5 + 0.6 = 2.1
                                                         </div>
                                                         {customShortcuts.length > 0 && (
-                                                            <div style={{ marginTop: '15px', padding: '10px', background: '#e8f5e9', borderRadius: '4px', fontSize: '14px' }}>
+                                                            <div className="info-note info-note--green">
                                                                 ✓ <strong>Kürzel ({customShortcuts.map(s => `"${s.shortcut}"`).join(', ')})</strong> werden automatisch ignoriert und fließen nicht in die Berechnung ein
                                                             </div>
                                                         )}
@@ -2106,44 +2207,44 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
 
                                                     <div className="settings-card">
                                                         <h3>💾 Daten & Sicherheit</h3>
-                                                        <ul style={{ lineHeight: '1.8', paddingLeft: '20px' }}>
+                                                        <ul className="settings-list">
                                                             <li><strong>Lokale Speicherung:</strong> Alle Daten bleiben in deinem Browser</li>
-                                                            <li><strong>Keine Cloud:</strong> Nichts wird ins Internet hochgeladen</li>
+                                                            <li><strong>Keine Cloud für Klassendaten:</strong> Noten, Namen und Bemerkungen werden nicht ins Internet hochgeladen</li>
                                                             <li><strong>Automatisches Speichern:</strong> Jede Änderung wird sofort gespeichert</li>
                                                             <li><strong>Browser-abhängig:</strong> Daten nur in diesem Browser verfügbar</li>
                                                             <li><strong>Excel-Export:</strong> Für offizielle Dokumentation (schöne Formatierung)</li>
                                                             <li><strong>JSON-Backup:</strong> Zum Sichern und Wiederherstellen aller Daten</li>
                                                         </ul>
-                                                        <div style={{ marginTop: '15px', padding: '10px', background: '#e3f2fd', borderRadius: '4px', fontSize: '14px' }}>
+                                                        <div className="info-note info-note--blue">
                                                             💡 <strong>Tipp:</strong> Regelmäßig JSON-Backup erstellen! Damit kannst du:
-                                                            <ul style={{ marginTop: '8px', marginBottom: '0' }}>
+                                                            <ul>
                                                                 <li>Daten auf einem anderen Computer öffnen</li>
                                                                 <li>Mehrere Klassen verwalten (exportieren, zurücksetzen, neue laden)</li>
                                                                 <li>Versehentliches Löschen rückgängig machen</li>
                                                             </ul>
                                                         </div>
-                                                        <div style={{ marginTop: '15px', padding: '10px', background: '#ffebee', borderRadius: '4px', fontSize: '14px' }}>
+                                                        <div className="info-note info-note--red">
                                                             ⚠️ <strong>Achtung:</strong> Browser-Daten löschen = Notendaten weg! Immer Backup haben!
                                                         </div>
                                                     </div>
 
                                                     <div className="settings-card">
                                                         <h3>❓ Häufige Fragen</h3>
-                                                        <div style={{ lineHeight: '1.8' }}>
-                                                            <p style={{ fontWeight: '500', marginTop: '15px' }}>Kann ich mehrere Klassen verwalten?</p>
-                                                            <p style={{ marginLeft: '15px', color: '#4a4a4a' }}>Ja! Exportiere die aktuelle Klasse als JSON-Backup, setze die Daten zurück, lege eine neue Klasse an. Zum Wechseln einfach das entsprechende Backup laden.</p>
+                                                        <div className="help-faq">
+                                                            <p className="help-faq-question">Kann ich mehrere Klassen verwalten?</p>
+                                                            <p className="help-faq-answer">Ja! Exportiere die aktuelle Klasse als JSON-Backup, setze die Daten zurück, lege eine neue Klasse an. Zum Wechseln einfach das entsprechende Backup laden.</p>
                                                             
-                                                            <p style={{ fontWeight: '500', marginTop: '15px' }}>Was ist der Unterschied zwischen Excel und JSON Export?</p>
-                                                            <p style={{ marginLeft: '15px', color: '#4a4a4a' }}><strong>Excel:</strong> Schön formatiert für Ausdrucke und offizielle Dokumentation.<br/><strong>JSON:</strong> Vollständiges Backup mit allen Einstellungen - kann wieder importiert werden.</p>
+                                                            <p className="help-faq-question">Was ist der Unterschied zwischen Excel und JSON Export?</p>
+                                                            <p className="help-faq-answer"><strong>Excel:</strong> Schön formatiert für Ausdrucke und offizielle Dokumentation.<br/><strong>JSON:</strong> Vollständiges Backup mit allen Einstellungen - kann wieder importiert werden.</p>
                                                             
-                                                            <p style={{ fontWeight: '500', marginTop: '15px' }}>Kann ich die Daten auf einem anderen Computer nutzen?</p>
-                                                            <p style={{ marginLeft: '15px', color: '#4a4a4a' }}>Ja! JSON-Backup exportieren, auf den anderen Computer übertragen (USB, E-Mail, Cloud), dort die Seite öffnen und Backup laden.</p>
+                                                            <p className="help-faq-question">Kann ich die Daten auf einem anderen Computer nutzen?</p>
+                                                            <p className="help-faq-answer">Ja! JSON-Backup exportieren, auf den anderen Computer übertragen (USB, E-Mail, Cloud), dort die Seite öffnen und Backup laden.</p>
                                                             
-                                                            <p style={{ fontWeight: '500', marginTop: '15px' }}>Was passiert, wenn ich eine Kategorie lösche?</p>
-                                                            <p style={{ marginLeft: '15px', color: '#4a4a4a' }}>Alle Noten in dieser Kategorie gehen verloren. Vorher Backup erstellen!</p>
+                                                            <p className="help-faq-question">Was passiert, wenn ich eine Kategorie lösche?</p>
+                                                            <p className="help-faq-answer">Alle Noten in dieser Kategorie gehen verloren. Vorher Backup erstellen!</p>
                                                             
-                                                            <p style={{ fontWeight: '500', marginTop: '15px' }}>Wie viele Tests kann ich pro Kategorie haben?</p>
-                                                            <p style={{ marginLeft: '15px', color: '#4a4a4a' }}>Unbegrenzt! Die Tabelle scrollt automatisch horizontal.</p>
+                                                            <p className="help-faq-question">Wie viele Tests kann ich pro Kategorie haben?</p>
+                                                            <p className="help-faq-answer">Unbegrenzt! Die Tabelle scrollt automatisch horizontal.</p>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -2151,26 +2252,18 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                         </section>
                     </main>
 
-                    <footer style={{ 
-                        maxWidth: '100%', 
-                        margin: '30px 0 0 0', 
-                        padding: '20px 0',
-                        textAlign: 'center',
-                        borderTop: '1px solid #eee',
-                        fontSize: '13px',
-                        color: '#4a4a4a'
-                    }}>
-                        <div style={{ marginBottom: '10px' }}>
-                            <strong style={{ color: '#2e7d32' }}>🔒 100% Privat & Sicher</strong> - Alle Daten bleiben lokal in deinem Browser
+                    <footer className="app-footer">
+                        <div className="app-footer-title">
+                            <strong className="app-footer-highlight">🔒 100% Privat & Sicher</strong> - Alle Daten bleiben lokal in deinem Browser
                         </div>
-                        <div style={{ display: 'flex', justifyContent: 'center', gap: '15px', flexWrap: 'wrap', marginBottom: '10px' }}>
-                            <a href="datenschutz.html" style={{ color: '#0b5ea5', textDecoration: 'underline', fontWeight: 600 }}>Datenschutz</a>
+                        <div className="app-footer-links">
+                            <a href="datenschutz.html">Datenschutz</a>
                             <span>|</span>
-                            <a href="impressum.html" style={{ color: '#0b5ea5', textDecoration: 'underline', fontWeight: 600 }}>Impressum</a>
+                            <a href="impressum.html">Impressum</a>
                             <span>|</span>
-                            <a href="support.html" style={{ color: '#0b5ea5', textDecoration: 'underline', fontWeight: 600 }}>Fehler melden</a>
+                            <a href="support.html">Fehler melden</a>
                             <span>|</span>
-                            <a href="https://github.com/phismith91/notenschluss" target="_blank" rel="noopener noreferrer" style={{ color: '#0b5ea5', textDecoration: 'underline', fontWeight: 600 }}>GitHub</a>
+                            <a href="https://github.com/phismith91/notenschluss" target="_blank" rel="noopener noreferrer">GitHub</a>
                         </div>
                         <div>
                             Made with ❤️ for teachers | 
@@ -2178,12 +2271,59 @@ import { parseGradeInput, computeCategoryAverage } from './utils';
                                 href="https://buymeacoffee.com/philsmith91" 
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                style={{ color: '#0b5ea5', textDecoration: 'underline', marginLeft: '5px', fontWeight: 600 }}
+                                className="app-footer-support"
                             >
                                 Support this project ☕
                             </a>
                         </div>
                     </footer>
+
+                    {appDialog.open && (
+                        <div
+                            className="app-dialog-backdrop"
+                            role="presentation"
+                            onClick={() => closeDialog(appDialog.type === 'alert' ? true : appDialog.type === 'prompt' ? null : false)}
+                        >
+                            <div
+                                className="app-dialog"
+                                role="dialog"
+                                aria-modal="true"
+                                aria-labelledby="app-dialog-title"
+                                onClick={(event) => event.stopPropagation()}
+                            >
+                                <h3 id="app-dialog-title">{appDialog.title}</h3>
+                                <p style={{ whiteSpace: 'pre-line' }}>{appDialog.message}</p>
+                                {appDialog.type === 'prompt' && (
+                                    <input
+                                        className="app-dialog-input"
+                                        type="text"
+                                        value={appDialog.inputValue}
+                                        onChange={(event) => setAppDialog((prev) => ({ ...prev, inputValue: event.target.value }))}
+                                        placeholder={appDialog.inputPlaceholder}
+                                        autoFocus
+                                        onKeyDown={(event) => {
+                                            if (event.key === 'Enter') {
+                                                closeDialog(appDialog.inputValue.trim());
+                                            }
+                                        }}
+                                    />
+                                )}
+                                <div className="app-dialog-actions">
+                                    {appDialog.type !== 'alert' && (
+                                        <button className="btn btn-secondary" onClick={() => closeDialog(appDialog.type === 'prompt' ? null : false)}>
+                                            {appDialog.cancelLabel}
+                                        </button>
+                                    )}
+                                    <button
+                                        className={appDialog.danger ? 'btn btn-danger' : 'btn btn-primary'}
+                                        onClick={() => closeDialog(appDialog.type === 'prompt' ? appDialog.inputValue.trim() : true)}
+                                    >
+                                        {appDialog.confirmLabel}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Passwort-Modal */}
                     {passwordModal.show && (

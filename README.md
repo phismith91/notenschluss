@@ -1,6 +1,6 @@
 # Notenschluss — Privacy‑first Grade Manager for Teachers
 
-**Notenschluss** is a free, privacy‑first grade manager for teachers. It runs completely in your browser—no cloud, no account required, and no tracking.
+**Notenschluss** is a free, privacy‑first grade manager for teachers. It runs completely in your browser for grade data storage with no cloud backend for student data, no account required, and only anonymous visit statistics for page usage.
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Version](https://img.shields.io/badge/version-1.0.0-green.svg)
@@ -34,7 +34,8 @@ git clone https://github.com/phismith91/notenschluss.git
 
 ## 🔒 Privacy & Data
 - All data is stored locally in the browser (LocalStorage).
-- No third‑party tracking, no server storage.
+- No cloud storage for grade data or student names.
+- Anonymous visit statistics may be collected to measure page usage, but grade data never leaves the browser.
 - Designed to be GDPR‑friendly by default.
 
 ## 🛠 Tech details
