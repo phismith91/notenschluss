@@ -1,3 +1,46 @@
+Notenschluss — Release v1.1.0 (Release 2)
+
+Highlights
+---------
+- SEO deutlich verbessert: strukturierte Daten, bessere Metadaten und neue SEO-Landingpage für Lehrkräfte.
+- Vorschau in Suchmaschinen und Social Media optimiert (Open Graph/Twitter Bilder und Meta-Infos).
+- Stabilere Frontend-Basis durch korrigierte React-Shim-Exporte.
+
+Neue Funktionen
+---------------
+- Neue Landingpage für organische Suche: [notenmanager-fuer-lehrer.html](notenmanager-fuer-lehrer.html) mit Fokus auf Notenmanager, Datenschutz und Lehrkräfte-Use-Cases.
+- Interne Verlinkung aus [index.html](index.html) zur Landingpage ergänzt.
+- FAQ- und SoftwareApplication-Schema in HTML integriert für bessere Suchmaschinen-Auswertung.
+- Noscript-Inhalt für Crawlbarkeit und Basis-Content erweitert.
+
+Verbesserungen
+--------------
+- Open-Graph- und Twitter-Preview aktualisiert (inkl. konsistenter Bild-/Meta-Nutzung).
+- Sitemap-Datumsangaben verfeinert.
+- HTML-Inhalte sprachlich und strukturell für SEO/UX überarbeitet.
+
+Fehlerbehebungen
+----------------
+- React-/ReactDOM-Hook-Exporte in den Shims korrigiert, um Laufzeit-/Build-Probleme zu vermeiden.
+- Input-Handling robuster gemacht.
+
+Commit-Übersicht (2026-03-21)
+-----------------------------
+- 03d78e4: Update HTML files for improved SEO and user experience
+- 7800d29: Update Open Graph and Twitter images, refine sitemap dates, and enhance input handling
+- 644be3e: fix: ensure proper export of React and ReactDOM hooks in shims
+- 0186e4c: Add new skills for performance optimization, ambitious design
+
+Test-Checklist vor Tagging
+--------------------------
+- [ ] Rich Results Test für Startseite und Landingpage erfolgreich.
+- [ ] Open-Graph-Vorschau für beide Seiten geprüft (Titel, Beschreibung, Bild).
+- [ ] Lighthouse SEO auf [index.html](index.html) und [notenmanager-fuer-lehrer.html](notenmanager-fuer-lehrer.html) ohne kritische Fehler.
+- [ ] Interner Link von [index.html](index.html) zur Landingpage erreichbar.
+
+
+---
+
 Notenschluss — Release v1.0.0 (Release 1)
 
 Highlights
