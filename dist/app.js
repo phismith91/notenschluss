@@ -13,21 +13,28 @@
 
   // src/utils.js
   function parseGradeInput(value, customShortcuts = []) {
-    if (value === null || value === void 0) return null;
+    if (value === null || value === void 0)
+      return null;
     const raw = String(value).trim();
-    if (raw === "") return null;
+    if (raw === "")
+      return null;
     const shortcut = customShortcuts.find((s) => s.shortcut && s.shortcut.toLowerCase() === raw.toLowerCase());
-    if (shortcut) return shortcut.shortcut.toLowerCase();
+    if (shortcut)
+      return shortcut.shortcut.toLowerCase();
     const normalized = raw.replace(",", ".");
-    if (normalized === "." || raw.endsWith(".") || raw.endsWith(",")) return raw;
+    if (normalized === "." || raw.endsWith(".") || raw.endsWith(","))
+      return raw;
     const num = parseFloat(normalized);
-    if (!isNaN(num)) return num;
+    if (!isNaN(num))
+      return num;
     return raw;
   }
   function computeCategoryAverage(grades) {
-    if (!Array.isArray(grades)) return null;
+    if (!Array.isArray(grades))
+      return null;
     const nums = grades.map((g) => g && typeof g === "object" && "grade" in g ? g.grade : g).map((v) => typeof v === "number" ? v : parseFloat(String(v || "").replace(",", "."))).filter((v) => !Number.isNaN(v));
-    if (nums.length === 0) return null;
+    if (nums.length === 0)
+      return null;
     return nums.reduce((sum, n) => sum + n, 0) / nums.length;
   }
 
@@ -148,7 +155,8 @@
       const resolver = dialogResolverRef.current;
       dialogResolverRef.current = null;
       setAppDialog((prev) => ({ ...prev, open: false }));
-      if (resolver) resolver(result);
+      if (resolver)
+        resolver(result);
     };
     const showAlertDialog = (title, message, options = {}) => openDialog({
       type: "alert",
@@ -187,7 +195,8 @@
       if (historyIndex === -1 || JSON.stringify(data) !== JSON.stringify(history[historyIndex])) {
         const newHistory = history.slice(0, historyIndex + 1);
         newHistory.push(JSON.parse(JSON.stringify(data)));
-        if (newHistory.length > 50) newHistory.shift();
+        if (newHistory.length > 50)
+          newHistory.shift();
         setHistory(newHistory);
         setHistoryIndex(newHistory.length - 1);
       }
@@ -206,9 +215,11 @@
       localStorage.setItem("notenmanager_shortcuts", JSON.stringify(customShortcuts));
     }, [customShortcuts]);
     useEffect(() => {
-      if (!appDialog.open) return void 0;
+      if (!appDialog.open)
+        return void 0;
       const handleEscape = (event) => {
-        if (event.key !== "Escape") return;
+        if (event.key !== "Escape")
+          return;
         if (appDialog.type === "alert") {
           closeDialog(true);
         } else if (appDialog.type === "prompt") {
@@ -268,7 +279,8 @@
       setData((prev) => ({
         ...prev,
         categories: prev.categories.map((cat) => {
-          if (cat.id !== categoryId) return cat;
+          if (cat.id !== categoryId)
+            return cat;
           const newAssignmentId = Math.max(0, ...cat.assignments.map((a) => a.id)) + 1;
           return {
             ...cat,
@@ -285,7 +297,8 @@
       setData((prev) => ({
         ...prev,
         categories: prev.categories.map((cat) => {
-          if (cat.id !== categoryId) return cat;
+          if (cat.id !== categoryId)
+            return cat;
           return {
             ...cat,
             assignments: cat.assignments.map(
@@ -296,7 +309,8 @@
       }));
     };
     const isShortcut = (gradeValue) => {
-      if (typeof gradeValue !== "string") return false;
+      if (typeof gradeValue !== "string")
+        return false;
       return customShortcuts.some((s) => s.shortcut.toLowerCase() === gradeValue.toLowerCase());
     };
     const getShortcutLabel = (gradeValue) => {
@@ -308,7 +322,8 @@
       setData((prev) => ({
         ...prev,
         categories: prev.categories.map((cat) => {
-          if (cat.id !== categoryId) return cat;
+          if (cat.id !== categoryId)
+            return cat;
           return {
             ...cat,
             assignments: cat.assignments.map(
@@ -322,7 +337,8 @@
       setData((prev) => ({
         ...prev,
         categories: prev.categories.map((cat) => {
-          if (cat.id !== categoryId) return cat;
+          if (cat.id !== categoryId)
+            return cat;
           return {
             ...cat,
             assignments: cat.assignments.filter((a) => a.id !== assignmentId)
@@ -350,7 +366,8 @@
         "Wenn du diese Kategorie l\xF6schst, werden auch alle zugeh\xF6rigen Noten dauerhaft entfernt.",
         { confirmLabel: "Kategorie l\xF6schen", danger: true }
       );
-      if (!confirmed) return;
+      if (!confirmed)
+        return;
       setData((prev) => ({
         ...prev,
         categories: prev.categories.filter((cat) => cat.id !== id),
@@ -361,7 +378,8 @@
       }));
     };
     const addStudent = () => {
-      if (!newStudentName.trim()) return;
+      if (!newStudentName.trim())
+        return;
       const newId = Math.max(0, ...data.students.map((s) => s.id)) + 1;
       setData((prev) => ({
         ...prev,
@@ -380,7 +398,8 @@
         "Der Sch\xFCler wird mit allen zugeh\xF6rigen Noten und Bemerkungen aus dieser Klasse entfernt.",
         { confirmLabel: "Sch\xFCler l\xF6schen", danger: true }
       );
-      if (!confirmed) return;
+      if (!confirmed)
+        return;
       setData((prev) => ({
         ...prev,
         students: prev.students.filter((s) => s.id !== id)
@@ -390,7 +409,8 @@
       setData((prev) => ({
         ...prev,
         students: prev.students.map((student) => {
-          if (student.id !== studentId) return student;
+          if (student.id !== studentId)
+            return student;
           const existingGradeIndex = student.grades.findIndex(
             (g) => g.categoryId === categoryId && g.assignmentId === assignmentId
           );
@@ -427,7 +447,8 @@
     };
     const calculateAverage = (student) => {
       const totalWeight = data.categories.reduce((sum, cat) => sum + cat.weight, 0);
-      if (totalWeight === 0) return null;
+      if (totalWeight === 0)
+        return null;
       let weightedSum = 0;
       let usedWeight = 0;
       data.categories.forEach((category) => {
@@ -438,7 +459,8 @@
           usedWeight += category.weight;
         }
       });
-      if (usedWeight === 0) return null;
+      if (usedWeight === 0)
+        return null;
       const avg = weightedSum / usedWeight;
       switch (data.roundingMode) {
         case "up":
@@ -454,7 +476,8 @@
       }
     };
     const getGradeColor = (average) => {
-      if (!data.colorGrading.enabled || average === null) return null;
+      if (!data.colorGrading.enabled || average === null)
+        return null;
       for (const range of data.colorGrading.ranges) {
         if (average <= range.max) {
           return range.color;
@@ -499,7 +522,8 @@
     };
     const getClassStatistics = () => {
       const averages = data.students.map((s) => calculateAverage(s)).filter((avg) => avg !== null);
-      if (averages.length === 0) return null;
+      if (averages.length === 0)
+        return null;
       const sum = averages.reduce((acc, avg) => acc + avg, 0);
       const classAverage = sum / averages.length;
       const best = Math.min(...averages);
@@ -574,7 +598,8 @@
       for (let R = range.s.r; R <= range.e.r; ++R) {
         for (let C = range.s.c; C <= range.e.c; ++C) {
           const cell_address = XLSX.utils.encode_cell({ r: R, c: C });
-          if (!ws[cell_address]) continue;
+          if (!ws[cell_address])
+            continue;
           if (R === 0) {
             ws[cell_address].s = {
               font: { bold: true, sz: 11 },
@@ -764,7 +789,8 @@
           "Diese Aktion entfernt die aktuelle Klasse vollst\xE4ndig und kann nicht r\xFCckg\xE4ngig gemacht werden.",
           { confirmLabel: "Alles l\xF6schen", danger: true }
         );
-        if (!confirmed) return;
+        if (!confirmed)
+          return;
       }
       const emptyData = {
         classInfo: { name: "", subject: "", year: "", teacher: "" },
@@ -804,7 +830,8 @@
         "Dadurch werden lokale Einstellungen und gespeicherte Daten aus dem Browser entfernt. Bitte erstelle vorher ein JSON-Backup, falls du Daten behalten m\xF6chtest.",
         { confirmLabel: "Cache l\xF6schen", danger: true }
       );
-      if (!confirmed) return;
+      if (!confirmed)
+        return;
       const keys = Object.keys(localStorage);
       keys.forEach((k) => {
         if (k.startsWith("notenmanager") || k.startsWith("notenschluss")) {
@@ -916,12 +943,14 @@
     };
     const countAbsences = (studentId) => {
       const student = data.students.find((s) => s.id === studentId);
-      if (!student) return 0;
+      if (!student)
+        return 0;
       return student.grades.filter((g) => isShortcut(g.grade)).length;
     };
     const calculateRequiredGrade = (student, targetAvg, categoryId, assignmentId) => {
       const category = data.categories.find((c) => c.id === categoryId);
-      if (!category) return null;
+      if (!category)
+        return null;
       const categoryGrades = student.grades.filter((g) => g.categoryId === categoryId && !isShortcut(g.grade)).map((g) => g.grade);
       const currentSum = categoryGrades.reduce((sum, g) => sum + g, 0);
       const currentCount = categoryGrades.length;
@@ -936,7 +965,14 @@
         categoryName: category.name
       };
     };
-    return /* @__PURE__ */ react_global_default.createElement("div", { className: "container" }, /* @__PURE__ */ react_global_default.createElement("header", null, /* @__PURE__ */ react_global_default.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "20px", flexWrap: "wrap", gap: "20px" } }, /* @__PURE__ */ react_global_default.createElement("div", null, /* @__PURE__ */ react_global_default.createElement("h1", null, "\u{1F4CA} Notenschluss"), (data.classInfo.name || data.classInfo.subject || data.classInfo.year) && /* @__PURE__ */ react_global_default.createElement("div", { style: { fontSize: "16px", color: "#4a4a4a", marginTop: "5px", marginBottom: "10px" } }, /* @__PURE__ */ react_global_default.createElement("strong", null, data.classInfo.name || "Klasse"), data.classInfo.subject && ` | ${data.classInfo.subject}`, data.classInfo.year && ` | ${data.classInfo.year}`, data.classInfo.teacher && /* @__PURE__ */ react_global_default.createElement("span", { style: { marginLeft: "10px", fontSize: "14px", color: "#888" } }, "(", data.classInfo.teacher, ")")), /* @__PURE__ */ react_global_default.createElement("div", { style: {
+    return /* @__PURE__ */ react_global_default.createElement("div", { className: "container" }, /* @__PURE__ */ react_global_default.createElement("header", null, /* @__PURE__ */ react_global_default.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "20px", flexWrap: "wrap", gap: "20px" } }, /* @__PURE__ */ react_global_default.createElement("div", null, /* @__PURE__ */ react_global_default.createElement("h1", null, "\u{1F4CA} Notenschluss"), !(data.classInfo.name || data.classInfo.subject || data.classInfo.year) && /* @__PURE__ */ react_global_default.createElement("p", { style: {
+      fontSize: "15px",
+      color: darkMode ? "#c7d3ea" : "#4b5563",
+      marginTop: "6px",
+      marginBottom: "10px",
+      maxWidth: "52ch",
+      lineHeight: 1.5
+    } }, "Noten verwalten, Durchschnitte berechnen, als Excel exportieren \u2013 direkt hier im Browser, ohne Anmeldung."), (data.classInfo.name || data.classInfo.subject || data.classInfo.year) && /* @__PURE__ */ react_global_default.createElement("div", { style: { fontSize: "16px", color: "#4a4a4a", marginTop: "5px", marginBottom: "10px" } }, /* @__PURE__ */ react_global_default.createElement("strong", null, data.classInfo.name || "Klasse"), data.classInfo.subject && ` | ${data.classInfo.subject}`, data.classInfo.year && ` | ${data.classInfo.year}`, data.classInfo.teacher && /* @__PURE__ */ react_global_default.createElement("span", { style: { marginLeft: "10px", fontSize: "14px", color: "#888" } }, "(", data.classInfo.teacher, ")")), /* @__PURE__ */ react_global_default.createElement("div", { style: {
       display: "inline-flex",
       alignItems: "center",
       gap: "8px",
@@ -977,31 +1013,6 @@
         title: darkMode ? "Hell-Modus" : "Dunkel-Modus"
       },
       darkMode ? "\u2600\uFE0F" : "\u{1F319}"
-    ), /* @__PURE__ */ react_global_default.createElement(
-      "a",
-      {
-        href: "https://buymeacoffee.com/philsmith91",
-        target: "_blank",
-        rel: "noopener noreferrer",
-        style: {
-          display: "inline-flex",
-          alignItems: "center",
-          gap: "8px",
-          background: "#FFDD00",
-          color: "#000000",
-          padding: "10px 20px",
-          borderRadius: "8px",
-          textDecoration: "none",
-          fontWeight: "600",
-          fontSize: "14px",
-          transition: "transform 0.2s",
-          boxShadow: "0 2px 4px rgba(0,0,0,0.1)"
-        },
-        onMouseOver: (e) => e.currentTarget.style.transform = "scale(1.05)",
-        onMouseOut: (e) => e.currentTarget.style.transform = "scale(1)"
-      },
-      /* @__PURE__ */ react_global_default.createElement("span", { style: { fontSize: "18px" } }, "\u2615"),
-      "Buy me a coffee"
     ))), /* @__PURE__ */ react_global_default.createElement("div", { className: "header-section" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "input-group" }, /* @__PURE__ */ react_global_default.createElement("label", { htmlFor: "class-name" }, "Klassenname"), /* @__PURE__ */ react_global_default.createElement(
       "input",
       {
@@ -1362,7 +1373,8 @@ Welche Zielnote soll erreicht werden?`,
                   inputPlaceholder: "z. B. 2,0"
                 }
               );
-              if (!target) return;
+              if (!target)
+                return;
               const targetNum = parseFloat(target.replace(",", "."));
               if (isNaN(targetNum) || targetNum < 1 || targetNum > 6) {
                 await showAlertDialog("Ung\xFCltige Zielnote", "Bitte gib einen Wert zwischen 1,0 und 6,0 ein.");
@@ -1831,7 +1843,8 @@ ${result.requiredGrade.toFixed(2)}`;
       maxWidth: "520px",
       boxShadow: "0 6px 30px rgba(0,0,0,0.4)"
     }, role: "dialog", "aria-modal": "true", "aria-label": "Test hinzuf\xFCgen" }, /* @__PURE__ */ react_global_default.createElement("h3", { style: { marginTop: 0, marginBottom: "10px" } }, "\u2795 Test/Arbeit hinzuf\xFCgen"), /* @__PURE__ */ react_global_default.createElement("div", { style: { marginBottom: "10px" } }, /* @__PURE__ */ react_global_default.createElement("label", { style: { display: "block", marginBottom: "6px", fontWeight: 600 } }, "Kategorie"), /* @__PURE__ */ react_global_default.createElement("select", { value: modalAssignmentCategoryId || "", onChange: (e) => setModalAssignmentCategoryId(parseInt(e.target.value, 10)), style: { width: "100%", padding: "8px", borderRadius: "4px", border: darkMode ? "1px solid #444" : "1px solid #ddd", background: darkMode ? "#2a2a2a" : "white", color: darkMode ? "#fff" : "#2c3e50" } }, /* @__PURE__ */ react_global_default.createElement("option", { value: "", disabled: true }, "-- Kategorie w\xE4hlen --"), data.categories.map((c) => /* @__PURE__ */ react_global_default.createElement("option", { key: c.id, value: c.id }, c.name, " (", c.weight, "%)")))), /* @__PURE__ */ react_global_default.createElement("div", { style: { marginBottom: "15px" } }, /* @__PURE__ */ react_global_default.createElement("label", { style: { display: "block", marginBottom: "6px", fontWeight: 600 } }, "Name des Tests/der Arbeit"), /* @__PURE__ */ react_global_default.createElement("input", { value: modalAssignmentName, onChange: (e) => setModalAssignmentName(e.target.value), placeholder: "z.B. Klausur 2", onKeyDown: (e) => {
-      if (e.key === "Enter") confirmAddAssignmentModal();
+      if (e.key === "Enter")
+        confirmAddAssignmentModal();
     }, style: { width: "100%", padding: "8px", borderRadius: "4px", border: darkMode ? "1px solid #444" : "1px solid #ddd", background: darkMode ? "#2a2a2a" : "white", color: darkMode ? "#fff" : "#2c3e50" }, autoFocus: true })), /* @__PURE__ */ react_global_default.createElement("div", { style: { display: "flex", justifyContent: "flex-end", gap: "10px" } }, /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-secondary", onClick: closeAddAssignmentModal }, "Abbrechen"), /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-primary", onClick: confirmAddAssignmentModal }, "Hinzuf\xFCgen")))));
   }
   if (typeof window !== "undefined" && document.getElementById("root")) {

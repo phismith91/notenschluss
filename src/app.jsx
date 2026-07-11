@@ -1090,6 +1090,18 @@ function NotenManager() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', flexWrap: 'wrap', gap: '20px' }}>
                     <div>
                         <h1>📊 Notenschluss</h1>
+                        {!(data.classInfo.name || data.classInfo.subject || data.classInfo.year) && (
+                            <p style={{
+                                fontSize: '15px',
+                                color: darkMode ? '#c7d3ea' : '#4b5563',
+                                marginTop: '6px',
+                                marginBottom: '10px',
+                                maxWidth: '52ch',
+                                lineHeight: 1.5
+                            }}>
+                                Noten verwalten, Durchschnitte berechnen, als Excel exportieren – direkt hier im Browser, ohne Anmeldung.
+                            </p>
+                        )}
                         {(data.classInfo.name || data.classInfo.subject || data.classInfo.year) && (
                             <div style={{ fontSize: '16px', color: '#4a4a4a', marginTop: '5px', marginBottom: '10px' }}>
                                 <strong>{data.classInfo.name || 'Klasse'}</strong>
@@ -1146,30 +1158,6 @@ function NotenManager() {
                         >
                             {darkMode ? '☀️' : '🌙'}
                         </button>
-                        <a
-                            href="https://buymeacoffee.com/philsmith91"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '8px',
-                                background: '#FFDD00',
-                                color: '#000000',
-                                padding: '10px 20px',
-                                borderRadius: '8px',
-                                textDecoration: 'none',
-                                fontWeight: '600',
-                                fontSize: '14px',
-                                transition: 'transform 0.2s',
-                                boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-                            }}
-                            onMouseOver={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                            onMouseOut={(e) => e.currentTarget.style.transform = 'scale(1)'}
-                        >
-                            <span style={{ fontSize: '18px' }}>☕</span>
-                            Buy me a coffee
-                        </a>
                     </div>
                 </div>
 
