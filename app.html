@@ -17,8 +17,6 @@
   <link rel="alternate" hreflang="de" href="https://notenschluss.de/app.html">
   <link rel="alternate" hreflang="en" href="https://notenschluss.de/app.html?lang=en">
 
-  <link rel="preconnect" href="https://unpkg.com" crossorigin>
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://notenschluss.de/app.html">
@@ -41,6 +39,7 @@
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
 
   <!-- PWA Meta Tags -->
+  <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#4caf50">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -110,10 +109,10 @@
     ]
   }
   </script>
-  <script defer crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script defer crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+  <script defer src="vendor/react.production.min.js"></script>
+  <script defer src="vendor/react-dom.production.min.js"></script>
+  <script defer src="vendor/xlsx.full.min.js"></script>
+  <script defer src="vendor/crypto-js.min.js"></script>
   <script defer src="https://analytics.withphil.de/script.js"
     data-website-id="db815df6-9d1a-47c1-bb1c-5ebd47e31f84"></script>
   <style>
@@ -1407,6 +1406,13 @@
   </style>
 
   <script defer src="dist/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js');
+      });
+    }
+  </script>
 
   <!-- Internal SEO link – indexable by crawlers, hidden visually -->
   <a href="/notenmanager-fuer-lehrer.html"

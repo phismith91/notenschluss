@@ -1,0 +1,14 @@
+{
+  "name": "Notenschluss",
+  "short_name": "Notenschluss",
+  "description": "Kostenloser, datenschutzfreundlicher Notenmanager für Lehrkräfte",
+  "start_url": "/app.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#4caf50",
+  "lang": "de",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
