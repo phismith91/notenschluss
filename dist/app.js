@@ -965,14 +965,7 @@
         categoryName: category.name
       };
     };
-    return /* @__PURE__ */ react_global_default.createElement("div", { className: "container" }, /* @__PURE__ */ react_global_default.createElement("header", null, /* @__PURE__ */ react_global_default.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "20px", flexWrap: "wrap", gap: "20px" } }, /* @__PURE__ */ react_global_default.createElement("div", null, /* @__PURE__ */ react_global_default.createElement("h1", null, "\u{1F4CA} Notenschluss"), !(data.classInfo.name || data.classInfo.subject || data.classInfo.year) && /* @__PURE__ */ react_global_default.createElement("p", { style: {
-      fontSize: "15px",
-      color: darkMode ? "#c7d3ea" : "#4b5563",
-      marginTop: "6px",
-      marginBottom: "10px",
-      maxWidth: "52ch",
-      lineHeight: 1.5
-    } }, "Noten verwalten, Durchschnitte berechnen, als Excel exportieren \u2013 direkt hier im Browser, ohne Anmeldung."), (data.classInfo.name || data.classInfo.subject || data.classInfo.year) && /* @__PURE__ */ react_global_default.createElement("div", { style: { fontSize: "16px", color: "#4a4a4a", marginTop: "5px", marginBottom: "10px" } }, /* @__PURE__ */ react_global_default.createElement("strong", null, data.classInfo.name || "Klasse"), data.classInfo.subject && ` | ${data.classInfo.subject}`, data.classInfo.year && ` | ${data.classInfo.year}`, data.classInfo.teacher && /* @__PURE__ */ react_global_default.createElement("span", { style: { marginLeft: "10px", fontSize: "14px", color: "#888" } }, "(", data.classInfo.teacher, ")")), /* @__PURE__ */ react_global_default.createElement("div", { style: {
+    return /* @__PURE__ */ react_global_default.createElement("div", { className: "container" }, /* @__PURE__ */ react_global_default.createElement("header", null, /* @__PURE__ */ react_global_default.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "20px", flexWrap: "wrap", gap: "20px" } }, /* @__PURE__ */ react_global_default.createElement("div", null, /* @__PURE__ */ react_global_default.createElement("h1", null, "\u{1F4CA} Notenschluss"), (data.classInfo.name || data.classInfo.subject || data.classInfo.year) && /* @__PURE__ */ react_global_default.createElement("div", { style: { fontSize: "16px", color: "#4a4a4a", marginTop: "5px", marginBottom: "10px" } }, /* @__PURE__ */ react_global_default.createElement("strong", null, data.classInfo.name || "Klasse"), data.classInfo.subject && ` | ${data.classInfo.subject}`, data.classInfo.year && ` | ${data.classInfo.year}`, data.classInfo.teacher && /* @__PURE__ */ react_global_default.createElement("span", { style: { marginLeft: "10px", fontSize: "14px", color: "#888" } }, "(", data.classInfo.teacher, ")")), /* @__PURE__ */ react_global_default.createElement("div", { style: {
       display: "inline-flex",
       alignItems: "center",
       gap: "8px",

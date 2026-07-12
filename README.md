@@ -24,7 +24,7 @@
 ```bash
 git clone https://github.com/phismith91/notenschluss.git
 ```
-- **Run locally:** Open `index.html` in your browser (or use a simple static server).
+- **Run locally:** `index.html` is the marketing landing page; open `app.html` in your browser (or use a simple static server) to use the grade manager itself.
 - **Deployment:** Runs on GitHub Pages from the repository.
 
 ## ✅ Quick start
