@@ -14,6 +14,8 @@
 - Local, offline grade storage (LocalStorage)
 - Flexible categories and weighted averages
 - Unlimited students and tests per class
+- Several classes, German 1–6, points 0–15 and Swiss 6–1 scales
+- Password-protected backups (PBKDF2 + AES-GCM)
 - Excel export and JSON backups
 - Dark mode and print‑optimized layouts
 - Accessibility (WCAG 2.1) and GDPR‑friendly
@@ -24,6 +26,7 @@
 ```bash
 git clone https://github.com/phismith91/notenschluss.git
 ```
+- **Build:** `npm run build`, tests: `npx vitest --run`
 - **Run locally:** `index.html` is the marketing landing page; open `app.html` in your browser (or use a simple static server) to use the grade manager itself.
 - **Deployment:** Runs on GitHub Pages from the repository.
 
@@ -36,8 +39,8 @@ git clone https://github.com/phismith91/notenschluss.git
 ## 🔒 Privacy & Data
 - All data is stored locally in the browser (LocalStorage).
 - No cloud storage for grade data or student names.
-- Anonymous visit statistics may be collected to measure page usage, but grade data never leaves the browser.
-- Designed to be GDPR‑friendly by default.
+- The info pages count page views (Umami); grade data never leaves the browser.
+- The app page (`app.html`) loads no analytics script. Check your school's rules before storing student data.
 
 ## 🛠 Tech details
 - Frontend: React (via CDN)

@@ -10,8 +10,8 @@ export function parseGradeInput(value, customShortcuts = []) {
 
   const normalized = raw.replace(',', '.');
 
-  // If user is typing a decimal separator (in-progress), keep the raw string
-  if (normalized === '.' || raw.endsWith('.') || raw.endsWith(',')) return raw;
+  // Keep in-progress input as typed: "2," and "2,0" (on the way to "2,05")
+  if (normalized === '.' || /[.,]$/.test(raw) || /[.,]\d*0$/.test(raw)) return raw;
 
   const num = parseFloat(normalized);
   if (!isNaN(num)) return num;
@@ -30,4 +30,14 @@ export function computeCategoryAverage(grades) {
 
   if (nums.length === 0) return null;
   return nums.reduce((sum, n) => sum + n, 0) / nums.length;
+}
+
+export function formatGrade(value, digits = 2) {
+  return value === null || value === undefined ? '-' : value.toFixed(digits).replace('.', ',');
+}
+
+export function isBackup(data) {
+  return Boolean(data && typeof data.classInfo === 'object' && data.classInfo
+    && Array.isArray(data.categories) && data.categories.every(c => c && Array.isArray(c.assignments))
+    && Array.isArray(data.students) && data.students.every(s => s && typeof s.name === 'string' && Array.isArray(s.grades)));
 }

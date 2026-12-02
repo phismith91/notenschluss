@@ -1,59 +1,30 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom/client';
-import { computeCategoryAverage, parseGradeInput } from './utils';
+import { computeCategoryAverage, formatGrade, isBackup, parseGradeInput } from './utils';
+import { SCALES, distribution, getScale, targetGrade as calcTarget } from './scales';
+import { addClass, loadStore, removeClass, saveStore } from './classes';
+import { decryptBackup, encryptBackup } from './crypto';
 // App code starts here
 
 
-// LocalStorage Helper
-const STORAGE_KEY = 'notenmanager_data';
+const emptyClass = () => ({
+    classInfo: { name: '', subject: '', year: '', teacher: '' },
+    categories: [
+        { id: 1, name: 'Schriftlich', weight: 60, assignments: [{ id: 1, name: 'Schriftlich 1', notes: '' }] },
+        { id: 2, name: 'Mündlich', weight: 40, assignments: [{ id: 1, name: 'Note 1', notes: '' }] }
+    ],
+    students: [],
+    scale: 'de6',
+    roundingMode: 'standard', // standard, up, down, none
+    colorGrading: { enabled: false, ranges: SCALES.de6.ranges.map(r => ({ ...r })) }
+});
 
-const loadData = () => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-        return JSON.parse(stored);
-    }
-    return {
-        classInfo: { name: '', subject: '', year: '', teacher: '' },
-        categories: [
-            {
-                id: 1,
-                name: 'Schriftlich',
-                weight: 60,
-                assignments: [
-                    { id: 1, name: 'Schriftlich 1', notes: '' }
-                ]
-            },
-            {
-                id: 2,
-                name: 'Mündlich',
-                weight: 40,
-                assignments: [
-                    { id: 1, name: 'Note 1', notes: '' }
-                ]
-            }
-        ],
-        students: [],
-        roundingMode: 'standard', // standard, up, down, none
-        colorGrading: {
-            enabled: false,
-            ranges: [
-                { max: 1.5, color: '#4caf50', label: 'Sehr gut' },
-                { max: 2.5, color: '#8bc34a', label: 'Gut' },
-                { max: 3.5, color: '#ffc107', label: 'Befriedigend' },
-                { max: 4.5, color: '#ff9800', label: 'Ausreichend' },
-                { max: 6.0, color: '#f44336', label: 'Mangelhaft' }
-            ]
-        }
-    };
-};
-
-const saveData = (data) => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-};
+const classLabel = (c) => [c.classInfo.name || 'Neue Klasse', c.classInfo.subject].filter(Boolean).join(', ');
 
 // Hauptkomponente
-function NotenManager() {
-    const [data, setData] = useState(loadData());
+function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, onAddClass, onRemoveClass }) {
+    const [data, setData] = useState(initialData);
+    const scale = getScale(data);
     const [activeTab, setActiveTab] = useState('students');
     const [newStudentName, setNewStudentName] = useState('');
     const [showHelp, setShowHelp] = useState(false);
@@ -62,7 +33,6 @@ function NotenManager() {
     const [filterText, setFilterText] = useState('');
     const [filterMode, setFilterMode] = useState('none'); // 'none', 'failing', 'excellent', 'absences'
     const [showGradeCalculator, setShowGradeCalculator] = useState(false);
-    const [targetGrade, setTargetGrade] = useState('2.0');
     const [darkMode, setDarkMode] = useState(() => {
         const saved = localStorage.getItem('notenmanager_darkmode');
         return saved ? JSON.parse(saved) : false;
@@ -170,7 +140,7 @@ function NotenManager() {
 
     // Daten speichern bei jeder Änderung
     useEffect(() => {
-        saveData(data);
+        onSave(data);
         // History für Undo/Redo
         if (historyIndex === -1 || JSON.stringify(data) !== JSON.stringify(history[historyIndex])) {
             const newHistory = history.slice(0, historyIndex + 1);
@@ -526,13 +496,13 @@ function NotenManager() {
             // Nur Schüler mit Note >= 4.5
             students = students.filter(s => {
                 const avg = calculateAverage(s);
-                return avg !== null && avg >= 4.5;
+                return avg !== null && scale.failing(avg);
             });
         } else if (filterMode === 'excellent') {
             // Nur Schüler mit Note <= 2.0
             students = students.filter(s => {
                 const avg = calculateAverage(s);
-                return avg !== null && avg <= 2.0;
+                return avg !== null && scale.excellent(avg);
             });
         } else if (filterMode === 'absences') {
             // Nur Schüler mit >= 3 Fehlstunden
@@ -547,8 +517,8 @@ function NotenManager() {
             });
         } else if (sortMode === 'average') {
             students.sort((a, b) => {
-                const avgA = calculateAverage(a) || 999;
-                const avgB = calculateAverage(b) || 999;
+                const avgA = calculateAverage(a) ?? 999;
+                const avgB = calculateAverage(b) ?? 999;
                 const comparison = avgA - avgB;
                 return sortOrder === 'asc' ? comparison : -comparison;
             });
@@ -567,18 +537,10 @@ function NotenManager() {
 
         const sum = averages.reduce((acc, avg) => acc + avg, 0);
         const classAverage = sum / averages.length;
-        const best = Math.min(...averages);
-        const worst = Math.max(...averages);
+        const best = scale.best(averages);
+        const worst = scale.worst(averages);
 
-        // Notenspiegel
-        const gradeDistribution = {
-            '1': averages.filter(a => a >= 1.0 && a < 1.5).length,
-            '2': averages.filter(a => a >= 1.5 && a < 2.5).length,
-            '3': averages.filter(a => a >= 2.5 && a < 3.5).length,
-            '4': averages.filter(a => a >= 3.5 && a < 4.5).length,
-            '5': averages.filter(a => a >= 4.5 && a < 5.5).length,
-            '6': averages.filter(a => a >= 5.5).length
-        };
+        const gradeDistribution = distribution(averages, scale);
 
         return {
             classAverage,
@@ -615,8 +577,11 @@ function NotenManager() {
                         g => g.categoryId === category.id && g.assignmentId === assignment.id
                     );
                     if (grade) {
-                        row.push(isShortcut(grade.grade) ? getShortcutLabel(grade.grade) : grade.grade);
-                        if (!isShortcut(grade.grade)) {
+                        const num = computeCategoryAverage([grade.grade]);
+                        if (isShortcut(grade.grade)) {
+                            row.push(getShortcutLabel(grade.grade));
+                        } else {
+                            row.push(num === null ? grade.grade : num);
                             categoryGrades.push(grade.grade);
                         }
                     } else {
@@ -625,12 +590,8 @@ function NotenManager() {
                 });
 
                 // Kategorie-Durchschnitt
-                if (categoryGrades.length > 0) {
-                    const catAvg = categoryGrades.reduce((sum, g) => sum + g, 0) / categoryGrades.length;
-                    row.push(parseFloat(catAvg.toFixed(2)));
-                } else {
-                    row.push('');
-                }
+                const catAvg = computeCategoryAverage(categoryGrades);
+                row.push(catAvg === null ? '' : parseFloat(catAvg.toFixed(2)));
             });
 
             // Gesamtdurchschnitt
@@ -744,10 +705,6 @@ function NotenManager() {
 
     // Verschlüsseltes Backup exportieren
     const exportEncryptedBackup = async () => {
-        if (!window.CryptoJS) {
-            await showAlertDialog('Verschlüsselung nicht verfügbar', 'Bitte lade die Seite neu und versuche es dann erneut.');
-            return;
-        }
         setPasswordModal({
             show: true,
             mode: 'export',
@@ -761,8 +718,8 @@ function NotenManager() {
     const performEncryptedExport = async () => {
         const { password, confirmPassword } = passwordModal;
 
-        if (password.length < 6) {
-            await showAlertDialog('Passwort zu kurz', 'Bitte verwende ein Passwort mit mindestens 6 Zeichen.');
+        if (password.length < 8) {
+            await showAlertDialog('Passwort zu kurz', 'Bitte verwende ein Passwort mit mindestens 8 Zeichen.');
             return;
         }
 
@@ -772,8 +729,7 @@ function NotenManager() {
         }
 
         try {
-            const jsonStr = JSON.stringify(data);
-            const encrypted = CryptoJS.AES.encrypt(jsonStr, password).toString();
+            const encrypted = await encryptBackup(data, password);
 
             const now = new Date();
             const dateStr = now.toISOString().split('T')[0];
@@ -796,20 +752,25 @@ function NotenManager() {
         }
     };
 
-    // Verschlüsseltes Backup importieren
-    const importEncryptedBackup = async (file) => {
-        if (!window.CryptoJS) {
-            await showAlertDialog('Verschlüsselung nicht verfügbar', 'Bitte lade die Seite neu und versuche es dann erneut.');
+    // Backup übernehmen: eine Klasse mit Schülern wird nie überschrieben
+    const takeBackup = async (imported) => {
+        if (!isBackup(imported)) {
+            await showAlertDialog('Ungültiges Dateiformat', 'Die gewählte Datei enthält kein gültiges Notenschluss-Backup.');
             return;
         }
-        setPasswordModal({
-            show: true,
-            mode: 'import',
-            password: '',
-            confirmPassword: '',
-            showPassword: false,
-            file: file
-        });
+        const base = emptyClass();
+        const next = { ...base, ...imported, classInfo: { ...base.classInfo, ...imported.classInfo } };
+        if (data.students.length > 0) {
+            onAddClass(next);
+        } else {
+            setData(next);
+            await showAlertDialog('Backup geladen', 'Die Klasse wurde geladen.');
+        }
+    };
+
+    // Verschlüsseltes Backup importieren
+    const importEncryptedBackup = (file) => {
+        setPasswordModal({ show: true, mode: 'import', password: '', confirmPassword: '', showPassword: false, file });
     };
 
     const performEncryptedImport = async () => {
@@ -822,116 +783,52 @@ function NotenManager() {
 
         const reader = new FileReader();
         reader.onload = async (e) => {
+            let imported;
             try {
-                const encrypted = e.target.result;
-                const decrypted = CryptoJS.AES.decrypt(encrypted, password);
-                const jsonStr = decrypted.toString(CryptoJS.enc.Utf8);
-
-                if (!jsonStr) {
-                    await showAlertDialog('Backup konnte nicht entschlüsselt werden', 'Das Passwort ist falsch oder die Datei ist beschädigt.');
-                    return;
-                }
-
-                const importedData = JSON.parse(jsonStr);
-
-                if (data.students.length > 0) {
-                    const confirmed = await showConfirmDialog(
-                        'Backup laden',
-                        'Beim Laden des Backups werden die aktuellen Klassendaten überschrieben.',
-                        { confirmLabel: 'Backup laden', danger: true }
-                    );
-                    if (!confirmed) {
-                        return;
-                    }
-                }
-
-                setData(importedData);
-                setPasswordModal({ ...passwordModal, show: false });
-                await showAlertDialog('Backup geladen', 'Das verschlüsselte Backup wurde erfolgreich importiert.');
-            } catch (e) {
+                imported = await decryptBackup(e.target.result, password, window.CryptoJS);
+            } catch (error) {
                 await showAlertDialog('Fehler beim Entschlüsseln', 'Das Passwort ist falsch oder die Datei ist beschädigt.');
+                return;
             }
+            setPasswordModal(prev => ({ ...prev, show: false, password: '' }));
+            await takeBackup(imported);
         };
         reader.readAsText(file);
     };
 
     // JSON Import
-    const importFromJSON = async (file) => {
+    const importFromJSON = (file) => {
         const reader = new FileReader();
         reader.onload = async (e) => {
+            let imported;
             try {
-                const importedData = JSON.parse(e.target.result);
-                // Validierung
-                if (importedData.classInfo && importedData.categories && importedData.students) {
-                    const confirmed = await showConfirmDialog(
-                        'JSON-Backup laden',
-                        'Beim Import werden die aktuellen Klassendaten überschrieben.',
-                        { confirmLabel: 'Backup laden', danger: true }
-                    );
-                    if (confirmed) {
-                        setData(importedData);
-                        saveData(importedData);
-                        await showAlertDialog('Daten importiert', 'Das JSON-Backup wurde erfolgreich geladen.');
-                    }
-                } else {
-                    await showAlertDialog('Ungültiges Dateiformat', 'Die gewählte Datei enthält kein gültiges Notenschluss-Backup.');
-                }
+                imported = JSON.parse(e.target.result);
             } catch (error) {
                 await showAlertDialog('Fehler beim Importieren', error.message);
+                return;
             }
+            await takeBackup(imported);
         };
         reader.readAsText(file);
     };
 
-    // Daten zurücksetzen
-    const resetData = async (options = {}) => {
-        const { skipConfirm = false } = options;
-        if (!skipConfirm) {
-            const confirmed = await showConfirmDialog(
-                'Alle Daten löschen',
-                'Diese Aktion entfernt die aktuelle Klasse vollständig und kann nicht rückgängig gemacht werden.',
-                { confirmLabel: 'Alles löschen', danger: true }
-            );
-            if (!confirmed) return;
-        }
-        const emptyData = {
-            classInfo: { name: '', subject: '', year: '', teacher: '' },
-            categories: [
-                {
-                    id: 1,
-                    name: 'Schriftlich',
-                    weight: 60,
-                    assignments: [{ id: 1, name: 'Schriftlich 1' }]
-                },
-                {
-                    id: 2,
-                    name: 'Mündlich',
-                    weight: 40,
-                    assignments: [{ id: 1, name: 'Note 1' }]
-                }
-            ],
-            students: [],
-            roundingMode: 'standard',
-            colorGrading: {
-                enabled: false,
-                ranges: [
-                    { max: 1.5, color: '#4caf50', label: 'Sehr gut' },
-                    { max: 2.5, color: '#8bc34a', label: 'Gut' },
-                    { max: 3.5, color: '#ffc107', label: 'Befriedigend' },
-                    { max: 4.5, color: '#ff9800', label: 'Ausreichend' },
-                    { max: 6.0, color: '#f44336', label: 'Mangelhaft' }
-                ]
-            }
-        };
-        setData(emptyData);
-        saveData(emptyData);
+    // Aktuelle Klasse löschen
+    const deleteClass = async () => {
+        const confirmed = await showConfirmDialog(
+            'Diese Klasse löschen',
+            `„${classLabel(data)}“ wird mit allen Schülern und Noten gelöscht. Das kann nicht rückgängig gemacht werden.`,
+            { confirmLabel: 'Klasse löschen', danger: true }
+        );
+        if (!confirmed) return;
+        localStorage.removeItem('notenmanager_data'); // alte Ein-Klassen-Kopie, sonst bliebe Gelöschtes lesbar
+        onRemoveClass(classId);
     };
 
     // Cache (LocalStorage) löschen - entfernt alle 'notenmanager' Schlüssel
     const clearCache = async () => {
         const confirmed = await showConfirmDialog(
             'Cache löschen',
-            'Dadurch werden lokale Einstellungen und gespeicherte Daten aus dem Browser entfernt. Bitte erstelle vorher ein JSON-Backup, falls du Daten behalten möchtest.',
+            'Dadurch werden alle Klassen und Einstellungen aus diesem Browser entfernt. Speichere vorher von jeder Klasse ein Backup.',
             { confirmLabel: 'Cache löschen', danger: true }
         );
         if (!confirmed) return;
@@ -945,38 +842,6 @@ function NotenManager() {
         window.location.reload();
     };
 
-    // Neue Klasse beginnen (mit Speicher-Abfrage)
-    const startNewClass = async () => {
-        if (data.students.length > 0 || data.classInfo.name) {
-            const shouldExport = await showConfirmDialog(
-                'Neue Klasse beginnen',
-                'Für die aktuelle Klasse sind bereits Daten vorhanden. Möchtest du vor dem Zurücksetzen zuerst ein JSON-Backup speichern?',
-                { confirmLabel: 'Backup speichern' }
-            );
-
-            if (shouldExport) {
-                exportToJSON();
-                const confirmedReset = await showConfirmDialog(
-                    'Backup gespeichert',
-                    'Das Backup wurde heruntergeladen. Soll jetzt eine neue, leere Klasse gestartet werden?',
-                    { confirmLabel: 'Neue Klasse starten', danger: true }
-                );
-                if (confirmedReset) {
-                    await resetData({ skipConfirm: true });
-                }
-            }
-        } else {
-            const confirmed = await showConfirmDialog(
-                'Neue Klasse starten',
-                'Es sind noch keine Daten vorhanden. Möchtest du mit einer leeren Klasse beginnen?',
-                { confirmLabel: 'Neue Klasse starten' }
-            );
-            if (confirmed) {
-                await resetData({ skipConfirm: true });
-            }
-        }
-    };
-
     // Template anwenden
     const applyTemplate = async (templateName) => {
         const templates = {
@@ -986,51 +851,21 @@ function NotenManager() {
                     { id: 2, name: 'Mündlich', weight: 30, assignments: [{ id: 1, name: 'Mitarbeit' }] },
                     { id: 3, name: 'Sonstiges', weight: 20, assignments: [{ id: 1, name: 'Heft' }] }
                 ],
-                roundingMode: 'standard',
-                colorGrading: {
-                    enabled: true,
-                    ranges: [
-                        { max: 1.5, color: '#4caf50', label: 'Sehr gut' },
-                        { max: 2.5, color: '#8bc34a', label: 'Gut' },
-                        { max: 3.5, color: '#ffc107', label: 'Befriedigend' },
-                        { max: 4.5, color: '#ff9800', label: 'Ausreichend' },
-                        { max: 6.0, color: '#f44336', label: 'Mangelhaft' }
-                    ]
-                }
+                roundingMode: 'standard'
             },
             gymnasium: {
                 categories: [
                     { id: 1, name: 'Klausuren', weight: 50, assignments: [{ id: 1, name: 'Klausur 1' }] },
                     { id: 2, name: 'Mündlich', weight: 50, assignments: [{ id: 1, name: 'Mitarbeit' }] }
                 ],
-                roundingMode: 'standard',
-                colorGrading: {
-                    enabled: true,
-                    ranges: [
-                        { max: 1.5, color: '#4caf50', label: 'Sehr gut' },
-                        { max: 2.5, color: '#8bc34a', label: 'Gut' },
-                        { max: 3.5, color: '#ffc107', label: 'Befriedigend' },
-                        { max: 4.5, color: '#ff9800', label: 'Ausreichend' },
-                        { max: 6.0, color: '#f44336', label: 'Mangelhaft' }
-                    ]
-                }
+                roundingMode: 'standard'
             },
             sport: {
                 categories: [
                     { id: 1, name: 'Praxis', weight: 70, assignments: [{ id: 1, name: 'Übung 1' }] },
                     { id: 2, name: 'Theorie', weight: 30, assignments: [{ id: 1, name: 'Test 1' }] }
                 ],
-                roundingMode: 'standard',
-                colorGrading: {
-                    enabled: true,
-                    ranges: [
-                        { max: 1.5, color: '#4caf50', label: 'Sehr gut' },
-                        { max: 2.5, color: '#8bc34a', label: 'Gut' },
-                        { max: 3.5, color: '#ffc107', label: 'Befriedigend' },
-                        { max: 4.5, color: '#ff9800', label: 'Ausreichend' },
-                        { max: 6.0, color: '#f44336', label: 'Mangelhaft' }
-                    ]
-                }
+                roundingMode: 'standard'
             }
         };
 
@@ -1045,7 +880,7 @@ function NotenManager() {
                     ...prev,
                     categories: templates[templateName].categories,
                     roundingMode: templates[templateName].roundingMode,
-                    colorGrading: templates[templateName].colorGrading
+                    colorGrading: { enabled: true, ranges: scale.ranges.map(r => ({ ...r })) }
                 }));
             }
         }
@@ -1058,30 +893,44 @@ function NotenManager() {
         return student.grades.filter(g => isShortcut(g.grade)).length;
     };
 
+    const changeScale = async (id) => {
+        if (data.students.some(s => s.grades.length > 0)) {
+            const ok = await showConfirmDialog('Notensystem wechseln', 'Bereits eingetragene Noten werden nicht umgerechnet. Die Farbbereiche werden zurückgesetzt.', { confirmLabel: 'Wechseln' });
+            if (!ok) return;
+        }
+        setData(prev => ({ ...prev, scale: id, colorGrading: { ...prev.colorGrading, ranges: SCALES[id].ranges.map(r => ({ ...r })) } }));
+    };
+
     // Zielnotenberechner
-    const calculateRequiredGrade = (student, targetAvg, categoryId, assignmentId) => {
-        const category = data.categories.find(c => c.id === categoryId);
-        if (!category) return null;
-
-        // Aktuelle Noten in dieser Kategorie
-        const categoryGrades = student.grades
-            .filter(g => g.categoryId === categoryId && !isShortcut(g.grade))
-            .map(g => g.grade);
-
-        // Aktuelle Summe
-        const currentSum = categoryGrades.reduce((sum, g) => sum + g, 0);
-        const currentCount = categoryGrades.length;
-
-        // Benötigte Note berechnen
-        // Formel: (Ziel * (Anzahl+1)) - aktuelle Summe
-        const requiredGrade = (targetAvg * (currentCount + 1)) - currentSum;
-        { darkMode ? 'container dark-mode' : 'container' }
-        return {
-            requiredGrade: requiredGrade,
-            currentAvg: currentCount > 0 ? currentSum / currentCount : null,
-            feasible: requiredGrade >= 1.0 && requiredGrade <= 6.0,
-            categoryName: category.name
-        };
+    const showTargetGrade = async (student) => {
+        const current = calculateAverage(student);
+        if (current === null) {
+            await showAlertDialog('Noch keine Noten vorhanden', `Für ${student.name} gibt es noch keine bewerteten Leistungen.`);
+            return;
+        }
+        const category = data.categories[0];
+        const input = await showPromptDialog(
+            'Zielnote berechnen',
+            `Aktueller Durchschnitt von ${student.name}: ${formatGrade(current)}\n\nWelchen Durchschnitt soll „${category.name}“ erreichen?`,
+            { confirmLabel: 'Berechnen', defaultValue: scale.defaultTarget }
+        );
+        if (!input) return;
+        const target = parseFloat(input.replace(',', '.'));
+        if (isNaN(target) || target < scale.min || target > scale.max) {
+            await showAlertDialog('Ungültige Zielnote', `Bitte gib einen Wert zwischen ${scale.min} und ${scale.max} ein.`);
+            return;
+        }
+        const grades = student.grades
+            .filter(g => g.categoryId === category.id && !isShortcut(g.grade))
+            .map(g => computeCategoryAverage([g.grade]))
+            .filter(g => g !== null);
+        const { required, status } = calcTarget(grades, target, scale);
+        const text = {
+            possible: `Nötig im nächsten Test in „${category.name}“: ${formatGrade(required)}`,
+            unreachable: 'Mit nur einem weiteren Test ist das Ziel nicht erreichbar.',
+            any: 'Das Ziel wird mit jeder Note im nächsten Test erreicht.'
+        }[status];
+        await showAlertDialog('Zielnote', `${student.name}, Ziel ${formatGrade(target)}\n\n${text}`, { confirmLabel: 'Schließen' });
     };
 
     return (
@@ -1089,7 +938,7 @@ function NotenManager() {
             <header>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', flexWrap: 'wrap', gap: '20px' }}>
                     <div>
-                        <h1>📊 Notenschluss</h1>
+                        <h1>Notenschluss</h1>
                         {(data.classInfo.name || data.classInfo.subject || data.classInfo.year) && (
                             <div style={{ fontSize: '16px', color: '#4a4a4a', marginTop: '5px', marginBottom: '10px' }}>
                                 <strong>{data.classInfo.name || 'Klasse'}</strong>
@@ -1102,20 +951,7 @@ function NotenManager() {
                                 )}
                             </div>
                         )}
-                        <div style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                            background: darkMode ? '#2e7d32' : '#e8f5e9',
-                            padding: '8px 16px',
-                            borderRadius: '20px',
-                            fontSize: '13px',
-                            color: darkMode ? '#a5d6a7' : '#2e7d32',
-                            marginTop: '10px'
-                        }}>
-                            <span style={{ fontSize: '16px' }}>🔒</span>
-                            <strong>100% Privat</strong> - Schüler- und Notendaten bleiben lokal im Browser. Es gibt keine Cloud für Klassendaten.
-                        </div>
+                        <p className="privacy-line">Namen und Noten bleiben in diesem Browser. Sie sind dort nicht verschlüsselt, sperre also dein Gerät.</p>
                     </div>
                     <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
                         <button
@@ -1125,7 +961,7 @@ function NotenManager() {
                             style={{ padding: '8px 12px', opacity: historyIndex <= 0 ? 0.5 : 1 }}
                             title="Rückgängig (Ctrl+Z)"
                         >
-                            ↶ Undo
+                            Rückgängig
                         </button>
                         <button
                             onClick={redo}
@@ -1134,7 +970,7 @@ function NotenManager() {
                             style={{ padding: '8px 12px', opacity: historyIndex >= history.length - 1 ? 0.5 : 1 }}
                             title="Wiederholen (Ctrl+Y)"
                         >
-                            ↷ Redo
+                            Wiederholen
                         </button>
                         <button
                             onClick={() => {
@@ -1144,9 +980,19 @@ function NotenManager() {
                             style={{ padding: '8px 12px', fontSize: '16px' }}
                             title={darkMode ? 'Hell-Modus' : 'Dunkel-Modus'}
                         >
-                            {darkMode ? '☀️' : '🌙'}
+                            {darkMode ? 'Hell' : 'Dunkel'}
                         </button>
                     </div>
+                </div>
+
+                <div className="class-bar">
+                    <label htmlFor="class-switch">Klasse</label>
+                    <select id="class-switch" value={classId} onChange={(e) => onSwitchClass(e.target.value)}>
+                        {Object.entries(classes).map(([id, c]) => (
+                            <option key={id} value={id}>{classLabel(id === classId ? data : c)}</option>
+                        ))}
+                    </select>
+                    <button className="btn btn-secondary" onClick={() => onAddClass(emptyClass())}>Neue Klasse</button>
                 </div>
 
                 <div className="header-section">
@@ -1219,7 +1065,7 @@ function NotenManager() {
                         aria-selected={activeTab === 'statistics'}
                         aria-controls="statistics-panel"
                     >
-                        📊 Statistiken
+                        Statistiken
                     </button>
                     <button
                         id="tab-settings"
@@ -1241,7 +1087,7 @@ function NotenManager() {
                         aria-selected={activeTab === 'help'}
                         aria-controls="help-panel"
                     >
-                        ❓ Anleitung
+                        Anleitung
                     </button>
                 </div>
             </nav>
@@ -1283,84 +1129,40 @@ function NotenManager() {
                             </div>
 
                             <div className="action-buttons" style={{ marginBottom: '20px' }}>
+                                <button className="btn btn-secondary" onClick={() => openAddAssignmentModal()} disabled={data.categories.length === 0}>
+                                    Test hinzufügen
+                                </button>
                                 <button
-                                    className="btn btn-success"
+                                    className="btn btn-secondary"
                                     onClick={exportToExcel}
                                     aria-label="Notenliste als Excel-Datei exportieren"
                                     disabled={data.students.length === 0}
-                                    style={{ opacity: data.students.length === 0 ? 0.5 : 1 }}
                                 >
-                                    📥 Excel exportieren
+                                    Excel exportieren
                                 </button>
-                                <button
-                                    className="btn btn-primary"
-                                    onClick={exportToJSON}
-                                    aria-label="Backup als JSON-Datei speichern"
-                                >
-                                    💾 Backup speichern
-                                </button>
-                                <button
-                                    className="btn btn-primary"
-                                    onClick={exportEncryptedBackup}
-                                    aria-label="Verschlüsseltes Backup speichern"
-                                    style={{ background: '#d95b00', color: '#fff' }}
-                                    title="Backup mit Passwort schützen"
-                                >
-                                    🔐 Verschlüsselt speichern
-                                </button>
-                                <label
-                                    className="btn btn-secondary"
-                                    style={{ cursor: 'pointer', margin: 0 }}
-                                    aria-label="Backup-Datei laden"
-                                >
-                                    📂 Backup laden
-                                    <input
-                                        type="file"
-                                        accept=".json"
-                                        onChange={(e) => {
-                                            if (e.target.files[0]) {
-                                                importFromJSON(e.target.files[0]);
-                                                e.target.value = '';
-                                            }
-                                        }}
-                                        style={{ display: 'none' }}
-                                        aria-label="JSON-Backup-Datei auswählen"
-                                    />
-                                </label>
-                                <label
-                                    className="btn btn-secondary"
-                                    style={{ cursor: 'pointer', margin: 0, background: '#d95b00', borderColor: '#d95b00', color: '#fff' }}
-                                    aria-label="Verschlüsseltes Backup laden"
-                                    title="Verschlüsseltes Backup mit Passwort öffnen"
-                                >
-                                    🔓 Verschlüsselt laden
-                                    <input
-                                        type="file"
-                                        accept=".enc"
-                                        onChange={(e) => {
-                                            if (e.target.files[0]) {
-                                                importEncryptedBackup(e.target.files[0]);
-                                                e.target.value = '';
-                                            }
-                                        }}
-                                        style={{ display: 'none' }}
-                                        aria-label="Verschlüsselte Backup-Datei auswählen"
-                                    />
-                                </label>
-                                <button
-                                    className="btn btn-primary"
-                                    onClick={startNewClass}
-                                    aria-label="Neue Klasse beginnen"
-                                    style={{ background: '#9c27b0' }}
-                                >
-                                    ➕ Neue Klasse
-                                </button>
+                                <details className="data-menu">
+                                    <summary className="btn btn-secondary">Backup</summary>
+                                    <div className="data-menu-list" onClick={(e) => { if (e.target.tagName === 'BUTTON') e.currentTarget.parentElement.open = false; }}>
+                                        <button onClick={exportEncryptedBackup}>Speichern mit Passwort</button>
+                                        <button onClick={exportToJSON} aria-label="Backup als JSON-Datei speichern">Speichern ohne Passwort</button>
+                                        <label>
+                                            Backup laden
+                                            <input type="file" accept=".enc,.json" className="visually-hidden"
+                                                onChange={(e) => {
+                                                    const file = e.target.files[0];
+                                                    if (!file) return;
+                                                    (file.name.endsWith('.json') ? importFromJSON : importEncryptedBackup)(file);
+                                                    e.target.value = '';
+                                                    e.target.closest('details').open = false;
+                                                }} />
+                                        </label>
+                                    </div>
+                                </details>
                             </div>
 
                             {data.students.length === 0 ? (
                                 <div className="empty-state">
-                                    <div>📚</div>
-                                    <h2>Noch keine Schüler</h2>
+                                                                        <h2>Noch keine Schüler</h2>
                                     <p>Füge den ersten Schüler hinzu, um zu starten.</p>
                                 </div>
                             ) : (
@@ -1373,9 +1175,9 @@ function NotenManager() {
                                                 const stats = getClassStatistics();
                                                 return stats && (
                                                     <span style={{ marginLeft: '15px', color: '#4a4a4a', fontSize: '13px' }}>
-                                                        | Klassendurchschnitt: <strong>{stats.classAverage.toFixed(2)}</strong>
-                                                        | Beste: <strong>{stats.best.toFixed(2)}</strong>
-                                                        | Schlechteste: <strong>{stats.worst.toFixed(2)}</strong>
+                                                        | Klassendurchschnitt: <strong>{formatGrade(stats.classAverage)}</strong>
+                                                        | Beste: <strong>{formatGrade(stats.best)}</strong>
+                                                        | Schlechteste: <strong>{formatGrade(stats.worst)}</strong>
                                                     </span>
                                                 );
                                             })()}
@@ -1383,7 +1185,7 @@ function NotenManager() {
                                         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
                                             <input
                                                 type="text"
-                                                placeholder="🔍 Schüler suchen..."
+                                                placeholder="Schüler suchen" aria-label="Schüler suchen"
                                                 value={filterText}
                                                 onChange={(e) => setFilterText(e.target.value)}
                                                 style={{
@@ -1405,9 +1207,9 @@ function NotenManager() {
                                                 }}
                                             >
                                                 <option value="none">Alle anzeigen</option>
-                                                <option value="failing">⚠️ Gefährdet (≥4.5)</option>
-                                                <option value="excellent">⭐ Sehr gut (≤2.0)</option>
-                                                <option value="absences">📅 Viele Fehlstunden (≥3)</option>
+                                                <option value="failing">{scale.failingLabel}</option>
+                                                <option value="excellent">{scale.excellentLabel}</option>
+                                                <option value="absences">Ab 3 Fehlstunden</option>
                                             </select>
                                             <label style={{ fontSize: '13px', color: '#4a4a4a' }}>Sortieren:</label>
                                             <select
@@ -1440,7 +1242,7 @@ function NotenManager() {
                                                 style={{ padding: '6px 12px', fontSize: '13px' }}
                                                 aria-label="Notenliste drucken"
                                             >
-                                                🖨️ Drucken
+                                                Drucken
                                             </button>
                                             <button
                                                 onClick={() => {
@@ -1452,7 +1254,7 @@ function NotenManager() {
                                                 style={{ padding: '6px 12px', fontSize: '13px' }}
                                                 aria-label="Statistiken drucken"
                                             >
-                                                📊 Statistiken drucken
+                                                Statistiken drucken
                                             </button>
                                         </div>
                                     </div>
@@ -1466,11 +1268,11 @@ function NotenManager() {
                                                             {cat.assignments.map(assignment => (
                                                                 <th
                                                                     key={`${cat.id}-${assignment.id}`}
-                                                                    title={assignment.notes ? `📝 ${assignment.notes}` : ''}
+                                                                    title={assignment.notes || ''}
                                                                     style={{ cursor: assignment.notes ? 'help' : 'default' }}
                                                                 >
                                                                     {assignment.name}
-                                                                    {assignment.notes && <span style={{ marginLeft: '4px', fontSize: '12px' }}>📝</span>}
+                                                                    {assignment.notes && <span style={{ marginLeft: '4px', fontSize: '12px' }}>(Notiz)</span>}
                                                                     <br />
                                                                     <small style={{ color: '#7f8c8d' }}>({cat.name})</small>
                                                                 </th>
@@ -1502,9 +1304,7 @@ function NotenManager() {
                                                                 const categoryGrades = student.grades
                                                                     .filter(g => g.categoryId === cat.id && !isShortcut(g.grade))
                                                                     .map(g => g.grade);
-                                                                const categoryAvg = categoryGrades.length > 0
-                                                                    ? categoryGrades.reduce((sum, g) => sum + g, 0) / categoryGrades.length
-                                                                    : null;
+                                                                const categoryAvg = computeCategoryAverage(categoryGrades);
 
                                                                 return (
                                                                     <React.Fragment key={cat.id}>
@@ -1518,7 +1318,7 @@ function NotenManager() {
                                                                                         type="text"
                                                                                         inputMode="decimal"
                                                                                         className="grade-input"
-                                                                                        value={grade ? grade.grade : ''}
+                                                                                        value={grade ? String(grade.grade).replace('.', ',') : ''}
                                                                                         onChange={(e) => updateGrade(student.id, cat.id, assignment.id, e.target.value)}
                                                                                         placeholder="-"
                                                                                         title={`Note (z.B. 2,5 oder 2.5)${customShortcuts.length > 0 ? ' oder Kürzel: ' + customShortcuts.map(s => `"${s.shortcut}"=${s.description || s.label || s.shortcut}`).join(', ') : ''}`}
@@ -1526,8 +1326,8 @@ function NotenManager() {
                                                                                 </td>
                                                                             );
                                                                         })}
-                                                                        <td style={{ background: '#f1f8f4', fontWeight: '600', color: '#27ae60' }}>
-                                                                            {categoryAvg !== null ? categoryAvg.toFixed(2) : '-'}
+                                                                        <td style={{ background: '#f1f8f4', fontWeight: '600' }}>
+                                                                            {formatGrade(categoryAvg)}
                                                                         </td>
                                                                     </React.Fragment>
                                                                 );
@@ -1536,13 +1336,11 @@ function NotenManager() {
                                                                 className="average-cell"
                                                                 style={{
                                                                     background: gradeColor || '#fff8e1',
-                                                                    color: gradeColor ? 'white' : '#d95b00',
+                                                                    color: gradeColor ? 'white' : 'inherit',
                                                                     fontWeight: 'bold'
                                                                 }}
                                                             >
-                                                                {overallAverage !== null
-                                                                    ? overallAverage.toFixed(2)
-                                                                    : '-'}
+                                                                {formatGrade(overallAverage)}
                                                             </td>
                                                             <td style={{ textAlign: 'center', background: '#ffebee', fontWeight: '600', color: '#c62828' }}>
                                                                 {countAbsences(student.id) || '-'}
@@ -1551,7 +1349,8 @@ function NotenManager() {
                                                                 <input
                                                                     type="text"
                                                                     className="notes-input"
-                                                                    value={student.notes}
+                                                                    value={student.notes || ''}
+                                                                    aria-label={`Bemerkung zu ${student.name}`}
                                                                     onChange={(e) => updateNotes(student.id, e.target.value)}
                                                                     placeholder="Bemerkungen..."
                                                                 />
@@ -1559,88 +1358,11 @@ function NotenManager() {
                                                             <td style={{ whiteSpace: 'nowrap' }}>
                                                                 <button
                                                                     className="btn btn-secondary"
-                                                                    onClick={async () => {
-                                                                        const currentAvg = calculateAverage(student);
-                                                                        if (!currentAvg) {
-                                                                            await showAlertDialog('Noch keine Noten vorhanden', `Für ${student.name} gibt es noch keine bewerteten Leistungen.`);
-                                                                            return;
-                                                                        }
-
-                                                                        const target = await showPromptDialog(
-                                                                            'Zielnote berechnen',
-                                                                            `Aktueller Durchschnitt von ${student.name}: ${currentAvg.toFixed(2)}\n\nWelche Zielnote soll erreicht werden?`,
-                                                                            {
-                                                                                confirmLabel: 'Berechnen',
-                                                                                cancelLabel: 'Abbrechen',
-                                                                                defaultValue: '2.0',
-                                                                                inputPlaceholder: 'z. B. 2,0'
-                                                                            }
-                                                                        );
-                                                                        if (!target) return;
-
-                                                                        const targetNum = parseFloat(target.replace(',', '.'));
-                                                                        if (isNaN(targetNum) || targetNum < 1 || targetNum > 6) {
-                                                                            await showAlertDialog('Ungültige Zielnote', 'Bitte gib einen Wert zwischen 1,0 und 6,0 ein.');
-                                                                            return;
-                                                                        }
-
-                                                                        // Wähle erste Kategorie für Berechnung
-                                                                        if (data.categories.length === 0) {
-                                                                            await showAlertDialog('Keine Kategorien vorhanden', 'Lege zuerst mindestens eine Kategorie an, bevor du die Zielnote berechnest.');
-                                                                            return;
-                                                                        }
-
-                                                                        const result = calculateRequiredGrade(student, targetNum, data.categories[0].id);
-
-                                                                        if (!result) {
-                                                                            await showAlertDialog('Berechnung fehlgeschlagen', 'Die Zielnote konnte aus den vorhandenen Daten nicht berechnet werden.');
-                                                                            return;
-                                                                        }
-
-                                                                        let message = `📊 Analyse für ${student.name}\n\n`;
-                                                                        message += `Aktuelle Note: ${currentAvg.toFixed(2)}\n`;
-                                                                        message += `Zielnote: ${targetNum.toFixed(2)}\n\n`;
-
-                                                                        if (result.currentAvg) {
-                                                                            message += `${result.categoryName}-Durchschnitt: ${result.currentAvg.toFixed(2)}\n`;
-                                                                        }
-
-                                                                        if (currentAvg <= targetNum) {
-                                                                            message += `\n✅ Ziel bereits erreicht!`;
-                                                                        } else if (!result.feasible) {
-                                                                            if (result.requiredGrade < 1) {
-                                                                                message += `\n✅ Ziel bereits erreicht!`;
-                                                                            } else {
-                                                                                message += `\n❌ Ziel nicht mehr erreichbar!\nBenötigte Note: ${result.requiredGrade.toFixed(2)} (außerhalb 1.0-6.0)`;
-                                                                            }
-                                                                        } else {
-                                                                            message += `\n🎯 Benötigte Note im nächsten ${result.categoryName}-Test:\n${result.requiredGrade.toFixed(2)}`;
-                                                                        }
-
-                                                                        await showAlertDialog('Zielnotenberechner', message, { confirmLabel: 'Schließen' });
-                                                                    }}
+                                                                    onClick={() => showTargetGrade(student)}
+                                                                    disabled={data.categories.length === 0}
                                                                     style={{ padding: '5px 10px', fontSize: '12px', marginRight: '5px' }}
-                                                                    title="Zielnotenberechner"
                                                                 >
-                                                                    🎯
-                                                                </button>
-
-                                                                {/* Schnell-Button: Test/Arbeit zu einer Kategorie hinzufügen */}
-                                                                <button
-                                                                    className="btn btn-primary"
-                                                                    onClick={async () => {
-                                                                        if (data.categories.length === 0) {
-                                                                            await showAlertDialog('Keine Kategorien vorhanden', 'Bitte lege zuerst eine Kategorie an, bevor du einen Test oder eine Arbeit hinzufügst.');
-                                                                            return;
-                                                                        }
-
-                                                                        // Öffne Modal (Dropdown zeigt Kategorien; erste Kategorie vorausgewählt)
-                                                                        openAddAssignmentModal();
-                                                                    }}
-                                                                    style={{ padding: '5px 8px', fontSize: '12px', marginRight: '5px' }}
-                                                                    title="Neuen Test/Arbeit zu einer Kategorie hinzufügen"
-                                                                >
-                                                                    ➕
+                                                                    Zielnote
                                                                 </button>
                                                                 <button
                                                                     className="btn btn-danger"
@@ -1685,8 +1407,7 @@ function NotenManager() {
                                 if (!stats) {
                                     return (
                                         <div className="empty-state">
-                                            <div>📊</div>
-                                            <h2>Noch keine Statistiken verfügbar</h2>
+                                                                                        <h2>Noch keine Statistiken verfügbar</h2>
                                             <p>Trage Noten ein, um Statistiken zu sehen.</p>
                                         </div>
                                     );
@@ -1700,21 +1421,21 @@ function NotenManager() {
                                             <div className="stats-card stats-card--avg">
                                                 <h3>Klassendurchschnitt</h3>
                                                 <div className="stats-metric">
-                                                    {stats.classAverage.toFixed(2)}
+                                                    {formatGrade(stats.classAverage)}
                                                 </div>
                                             </div>
 
                                             <div className="stats-card stats-card--best">
                                                 <h3>Beste Note</h3>
                                                 <div className="stats-metric">
-                                                    {stats.best.toFixed(2)}
+                                                    {formatGrade(stats.best)}
                                                 </div>
                                             </div>
 
                                             <div className="stats-card stats-card--worst">
                                                 <h3>Schlechteste Note</h3>
                                                 <div className="stats-metric">
-                                                    {stats.worst.toFixed(2)}
+                                                    {formatGrade(stats.worst)}
                                                 </div>
                                             </div>
 
@@ -1730,33 +1451,18 @@ function NotenManager() {
                                         <h2 className="stats-title">Notenspiegel</h2>
                                         <div className="settings-card">
                                             <div className="grade-distribution-list">
-                                                {Object.entries(stats.gradeDistribution).map(([grade, count]) => {
-                                                    const percentage = stats.studentsWithGrades > 0
-                                                        ? (count / stats.studentsWithGrades * 100).toFixed(1)
-                                                        : 0;
-
-                                                    const colors = {
-                                                        '1': '#4caf50',
-                                                        '2': '#8bc34a',
-                                                        '3': '#ffc107',
-                                                        '4': '#ff9800',
-                                                        '5': '#ff5722',
-                                                        '6': '#f44336'
-                                                    };
-
+                                                {stats.gradeDistribution.map(([label, count], i) => {
+                                                    const percentage = count / stats.studentsWithGrades * 100;
+                                                    const color = ['#23672b', '#46721f', '#7a6000', '#a34f00', '#b3261e', '#8c1d18'][i];
                                                     return (
-                                                        <div key={grade}>
+                                                        <div key={label}>
                                                             <div className="grade-distribution-head">
-                                                                <span><strong>Note {grade}</strong></span>
-                                                                <span>{count} Schüler ({percentage}%)</span>
+                                                                <span><strong>{data.scale === 'punkte' ? `${label} Punkte` : `Note ${label}`}</strong></span>
+                                                                <span>{count} Schüler ({formatGrade(percentage, 1)} %)</span>
                                                             </div>
                                                             <div className="grade-distribution-track">
-                                                                <div style={{
-                                                                    width: `${percentage}%`,
-                                                                    background: colors[grade],
-                                                                    minWidth: count > 0 ? '34px' : '0'
-                                                                }}>
-                                                                    <div className="grade-distribution-fill" style={{ background: colors[grade], width: '100%' }}>
+                                                                <div style={{ width: `${percentage}%`, background: color, minWidth: count > 0 ? '34px' : '0' }}>
+                                                                    <div className="grade-distribution-fill" style={{ background: color, width: '100%' }}>
                                                                         {count > 0 && count}
                                                                     </div>
                                                                 </div>
@@ -1773,7 +1479,7 @@ function NotenManager() {
                                                 className="btn btn-primary"
                                                 aria-label="Statistiken drucken"
                                             >
-                                                🖨️ Statistiken drucken
+                                                Statistiken drucken
                                             </button>
                                         </div>
                                     </>
@@ -1793,7 +1499,7 @@ function NotenManager() {
                     {activeTab === 'settings' && (
                         <div className="settings-grid">
                             <div className="settings-card">
-                                <h2>🏷️ Noten-Shortcuts</h2>
+                                <h2>Noten-Shortcuts</h2>
                                 <p className="settings-muted-text">
                                     Definiere Kürzel für besondere Einträge (z.B. "k" für krank). Diese werden nicht in den Durchschnitt eingerechnet.
                                 </p>
@@ -1847,20 +1553,30 @@ function NotenManager() {
                             </div>
 
                             <div className="settings-card">
-                                <h2>📋 Vorlagen (Templates)</h2>
+                                <h2>Vorlagen</h2>
                                 <p className="settings-muted-text">
                                     Wähle eine Vorlage für dein Fach (ersetzt nur Kategorien, Schüler bleiben erhalten):
                                 </p>
                                 <div className="settings-flex-row">
                                     <button className="btn btn-primary settings-compact-btn" onClick={() => applyTemplate('grundschule')}>
-                                        🏫 Grundschule
+                                        Grundschule
                                     </button>
                                     <button className="btn btn-primary settings-compact-btn" onClick={() => applyTemplate('gymnasium')}>
-                                        🎓 Gymnasium
+                                        Gymnasium
                                     </button>
                                     <button className="btn btn-primary settings-compact-btn" onClick={() => applyTemplate('sport')}>
-                                        ⚽ Sport
+                                        Sport
                                     </button>
+                                </div>
+                            </div>
+
+                            <div className="settings-card">
+                                <h2>Notensystem</h2>
+                                <div className="input-group">
+                                    <label htmlFor="scale">System dieser Klasse</label>
+                                    <select id="scale" value={data.scale || 'de6'} onChange={(e) => changeScale(e.target.value)}>
+                                        {Object.entries(SCALES).map(([id, s]) => <option key={id} value={id}>{s.label}</option>)}
+                                    </select>
                                 </div>
                             </div>
 
@@ -1921,7 +1637,7 @@ function NotenManager() {
                                                                 type="text"
                                                                 value={assignment.notes || ''}
                                                                 onChange={(e) => updateAssignmentNotes(cat.id, assignment.id, e.target.value)}
-                                                                placeholder="📝 Notizen (z.B. Thema: Bruchrechnung, Schwierigkeit: mittel)"
+                                                                placeholder="Notizen (z.B. Thema: Bruchrechnung, Schwierigkeit: mittel)"
                                                                 className="settings-assignment-notes"
                                                             />
                                                         </div>
@@ -1946,7 +1662,7 @@ function NotenManager() {
                                     return (
                                         <p className={`settings-weight-status ${isCorrect ? 'settings-weight-status--ok' : 'settings-weight-status--warn'}`}>
                                             Gesamtgewichtung: {totalWeight}%
-                                            {!isCorrect && ' ⚠️ (Sollte 100% sein!)'}
+                                            {!isCorrect && ' (Sollte 100% sein!)'}
                                         </p>
                                     );
                                 })()}
@@ -1967,10 +1683,10 @@ function NotenManager() {
                                     </select>
                                 </div>
                                 <p className="settings-note">
-                                    Standard: 2.5 → 2.5, 2.51 → 2.51<br />
-                                    Aufrunden: 2.51 → 2.52<br />
-                                    Abrunden: 2.59 → 2.59<br />
-                                    Keine: 2.5123 → 2.512
+                                    Standard: 2,514 → 2,51<br />
+                                    Aufrunden: 2,511 → 2,52<br />
+                                    Abrunden: 2,519 → 2,51<br />
+                                    Keine: 2,5123 → 2,512
                                 </p>
                             </div>
 
@@ -2030,20 +1746,14 @@ function NotenManager() {
                             <div className="settings-card">
                                 <h2>Datenverwaltung</h2>
                                 <p className="settings-muted-text">
-                                    Alle Daten werden lokal in deinem Browser gespeichert und verlassen nie deinen Computer.
+                                    Alle Klassen werden in diesem Browser gespeichert. Browserdaten löschen heißt Noten weg, speichere deshalb regelmäßig ein Backup.
                                 </p>
-                                <div className="settings-callout">
-                                    💡 <strong>Mehrere Klassen verwalten:</strong><br />
-                                    1. Aktuelle Klasse als Backup speichern<br />
-                                    2. "Neue Klasse" Button klicken<br />
-                                    3. Zum Wechseln: Backup der anderen Klasse laden
-                                </div>
                                 <div className="settings-flex-row">
-                                    <button className="btn btn-danger" onClick={resetData}>
-                                        🗑️ Alle Daten unwiderruflich löschen
+                                    <button className="btn btn-danger" onClick={deleteClass}>
+                                        Diese Klasse löschen
                                     </button>
                                     <button className="btn btn-secondary" onClick={() => clearCache()} title="Löscht alle Einstellungen und Daten aus dem LocalStorage (Backup vorher erstellen)">
-                                        🧹 Cache löschen
+                                        Alle Klassen löschen
                                     </button>
                                 </div>
                             </div>
@@ -2061,49 +1771,47 @@ function NotenManager() {
                     {activeTab === 'help' && (
                         <div className="help-page">
                             <div className="settings-card help-card--privacy">
-                                <h2>🔒 Datenschutz & Privatsphäre</h2>
+                                <h2>Datenschutz & Privatsphäre</h2>
                                 <p className="help-privacy-intro">
-                                    Dieser Notenmanager wurde speziell für maximalen Datenschutz entwickelt.
                                     Als Lehrkraft arbeitest du mit sensiblen Schülerdaten. Deshalb bleiben Klassen-, Noten- und Bemerkungsdaten vollständig lokal auf diesem Gerät.
                                 </p>
                                 <div className="help-privacy-box">
-                                    <h3 className="help-privacy-title">✓ Was diese App NICHT tut:</h3>
+                                    <h3 className="help-privacy-title">Was diese App NICHT tut:</h3>
                                     <ul className="settings-list">
                                         <li>Keine Cloud-Speicherung für Klassen-, Noten- oder Schülerdaten</li>
                                         <li>Kein Server und keine Datenbank für deine Klassendaten</li>
-                                        <li>Keine Cookies oder Analyse-Skripte innerhalb der Notentabelle</li>
+                                        <li>Keine Analyse-Skripte in der Notentabelle</li>
                                         <li>Keine Registrierung oder Login erforderlich</li>
-                                        <li>Kein Zugriff von außen möglich</li>
                                     </ul>
-                                    <h3 className="help-privacy-title">✓ Wo deine Daten gespeichert werden:</h3>
+                                    <h3 className="help-privacy-title">Wo deine Daten gespeichert werden:</h3>
                                     <ul className="settings-list">
-                                        <li><strong>LocalStorage deines Browsers:</strong> Wie ein privater Tresor auf deinem Computer</li>
-                                        <li>Nur du hast Zugriff - nicht mal der Entwickler kann deine Daten sehen</li>
+                                        <li><strong>LocalStorage deines Browsers:</strong> unverschlüsselt auf diesem Gerät. Sperre deinen Bildschirm</li>
+                                        <li>Wer dein Gerät und Browserprofil nutzen kann, kann die Daten lesen</li>
                                         <li>Daten bleiben auch bei geschlossenem Browser erhalten</li>
                                         <li>Bei Export: Dateien werden lokal auf deinem Computer gespeichert</li>
                                     </ul>
                                 </div>
                                 <div className="info-note info-note--orange">
-                                    💡 <strong>Hinweis zur Website-Statistik:</strong> Für den öffentlichen Seitenbetrieb werden nur anonyme Seitenaufrufe gemessen. Klassendaten, Namen und Noten verlassen dabei nie dein Gerät.
+                                    <strong>Hinweis zur Website-Statistik:</strong> Die Info-Seiten von notenschluss.de zählen Seitenaufrufe anonym. Diese App-Seite lädt kein Analyse-Skript.
                                 </div>
                             </div>
 
                             <div className="settings-card">
-                                <h2>📚 Schnellstart</h2>
+                                <h2>Schnellstart</h2>
                                 <ol className="settings-list">
                                     <li><strong>Klasseninformationen</strong> oben eingeben (Name, Fach, Schuljahr)</li>
                                     <li><strong>Kategorien anpassen</strong> im Tab "Einstellungen" → Tests/Arbeiten hinzufügen</li>
                                     <li><strong>Schüler hinzufügen</strong> über das Eingabefeld</li>
                                     <li><strong>Noten eintragen</strong> in der Tabelle</li>
-                                    <li><strong>Backup erstellen</strong> mit "Backup speichern (JSON)" für Sicherheit</li>
+                                    <li><strong>Backup speichern</strong> über das Menü „Backup“</li>
                                     <li><strong>Exportieren</strong> als Excel-Datei für Dokumentation</li>
                                 </ol>
                             </div>
 
                             <div className="settings-card">
-                                <h2>✏️ Noten eintragen</h2>
+                                <h2>Noten eintragen</h2>
                                 <ul className="settings-list">
-                                    <li><strong>Zahlen:</strong> Beliebige Noten (z.B. 1.0, 2.5, 3.75)</li>
+                                    <li><strong>Zahlen:</strong> z. B. 1 oder 2,5 (Notensystem unter „Einstellungen“)</li>
                                     {customShortcuts.length > 0 && (
                                         <li><strong>Kürzel:</strong> {customShortcuts.map(s => `"${s.shortcut}" für ${s.description || s.label || s.shortcut}`).join(', ')} (wird nicht in Durchschnitt eingerechnet)</li>
                                     )}
@@ -2111,12 +1819,12 @@ function NotenManager() {
                                     <li><strong>Pfeiltasten:</strong> Werte mit ↑ ↓ anpassen</li>
                                 </ul>
                                 <div className="info-note info-note--blue">
-                                    💡 <strong>Tipp:</strong> Mit Tab-Taste zwischen Feldern wechseln für schnellere Eingabe
+                                    <strong>Tipp:</strong> Mit Tab-Taste zwischen Feldern wechseln für schnellere Eingabe
                                 </div>
                             </div>
 
                             <div className="settings-card">
-                                <h3>⚙️ Kategorien & Tests einrichten</h3>
+                                <h3>Kategorien & Tests einrichten</h3>
                                 <p className="settings-paragraph">Im Tab <strong>"Einstellungen"</strong> kannst du:</p>
                                 <ul className="settings-list">
                                     <li><strong>Kategorien erstellen:</strong> z.B. "Schriftlich", "Mündlich", "Praktisch"</li>
@@ -2125,93 +1833,80 @@ function NotenManager() {
                                     <li><strong>Umbenennen:</strong> Tests sinnvoll benennen (z.B. "Klassenarbeit 1", "Vokabeltest")</li>
                                 </ul>
                                 <div className="info-note info-note--orange">
-                                    ⚠️ <strong>Wichtig:</strong> Gesamtgewichtung sollte 100% ergeben
+                                    <strong>Wichtig:</strong> Gesamtgewichtung sollte 100% ergeben
                                 </div>
                             </div>
 
                             <div className="settings-card">
-                                <h3>🧹 Cache & Fehlerbehebung</h3>
-                                <p className="settings-paragraph">Wenn die Seite merkwürdig aussieht oder Einstellungen nicht übernommen werden, hilft oft das Leeren des lokalen Caches.</p>
-                                <ol className="settings-list">
-                                    <li><strong>Backup erstellen:</strong> Gehe zu <em>Einstellungen → Datenverwaltung</em> und klicke "Backup speichern (JSON)".</li>
-                                    <li><strong>Cache löschen:</strong> In <em>Einstellungen → Datenverwaltung</em> klicke auf "🧹 Cache löschen". Dies entfernt lokale Einstellungen und Daten (LocalStorage).</li>
-                                    <li><strong>Seite neu laden:</strong> Nach dem Leeren wird die Seite automatisch neu geladen. Lade anschließend ggf. dein JSON-Backup wieder.</li>
-                                </ol>
-                                <div className="info-note info-note--blue">
-                                    ℹ️ <strong>Hinweis:</strong> Wenn Probleme weiter bestehen, lösche die Site-Daten über die Browser-Einstellungen (Einstellungen → Datenschutz → Websitedaten löschen) oder versuche den Browser-Cache zu leeren.
-                                </div>
-                            </div>
-
-                            <div className="settings-card">
-                                <h2>🎨 Farbliche Markierung</h2>
+                                <h2>Farbliche Markierung</h2>
                                 <p className="settings-paragraph">Der Gesamtdurchschnitt kann automatisch eingefärbt werden:</p>
                                 <ul className="settings-list">
                                     <li>In <strong>Einstellungen</strong> → "Farbliche Markierung" aktivieren</li>
-                                    <li>Notenbereiche definieren (z.B. bis 1.5 = Grün)</li>
+                                    <li>Notenbereiche definieren (z. B. bis 1,5 = Grün)</li>
                                     <li>Farben individuell anpassen</li>
                                 </ul>
                             </div>
 
                             <div className="settings-card">
-                                <h2>📊 Berechnung verstehen</h2>
+                                <h2>Berechnung verstehen</h2>
                                 <p className="help-faq-question">So wird der Durchschnitt berechnet:</p>
                                 <div className="settings-formula">
                                     1. <strong>Pro Kategorie:</strong><br />
                                     &nbsp;&nbsp;&nbsp;Durchschnitt aller Tests in dieser Kategorie<br />
-                                    &nbsp;&nbsp;&nbsp;Beispiel: (Test1: 2.0 + Test2: 3.0) / 2 = 2.5<br /><br />
+                                    &nbsp;&nbsp;&nbsp;Beispiel: (Test 1: 2,0 + Test 2: 3,0) / 2 = 2,5<br /><br />
 
                                     2. <strong>Gesamtdurchschnitt:</strong><br />
                                     &nbsp;&nbsp;&nbsp;Gewichteter Durchschnitt aller Kategorien<br />
-                                    &nbsp;&nbsp;&nbsp;Beispiel: (Schriftlich: 2.5 × 60%) + (Mündlich: 1.5 × 40%)<br />
-                                    &nbsp;&nbsp;&nbsp;= 1.5 + 0.6 = 2.1
+                                    &nbsp;&nbsp;&nbsp;Beispiel: (Schriftlich: 2,5 × 60 %) + (Mündlich: 1,5 × 40 %)<br />
+                                    &nbsp;&nbsp;&nbsp;= 1,5 + 0,6 = 2,1
                                 </div>
                                 {customShortcuts.length > 0 && (
                                     <div className="info-note info-note--green">
-                                        ✓ <strong>Kürzel ({customShortcuts.map(s => `"${s.shortcut}"`).join(', ')})</strong> werden automatisch ignoriert und fließen nicht in die Berechnung ein
+                                        <strong>Kürzel ({customShortcuts.map(s => `"${s.shortcut}"`).join(', ')})</strong> werden automatisch ignoriert und fließen nicht in die Berechnung ein
                                     </div>
                                 )}
                             </div>
 
                             <div className="settings-card">
-                                <h3>💾 Daten & Sicherheit</h3>
+                                <h3>Daten & Sicherheit</h3>
                                 <ul className="settings-list">
                                     <li><strong>Lokale Speicherung:</strong> Alle Daten bleiben in deinem Browser</li>
                                     <li><strong>Keine Cloud für Klassendaten:</strong> Noten, Namen und Bemerkungen werden nicht ins Internet hochgeladen</li>
                                     <li><strong>Automatisches Speichern:</strong> Jede Änderung wird sofort gespeichert</li>
                                     <li><strong>Browser-abhängig:</strong> Daten nur in diesem Browser verfügbar</li>
-                                    <li><strong>Excel-Export:</strong> Für offizielle Dokumentation (schöne Formatierung)</li>
+                                    <li><strong>Excel-Export:</strong> Für Ausdruck und Dokumentation</li>
                                     <li><strong>JSON-Backup:</strong> Zum Sichern und Wiederherstellen aller Daten</li>
                                 </ul>
                                 <div className="info-note info-note--blue">
-                                    💡 <strong>Tipp:</strong> Regelmäßig JSON-Backup erstellen! Damit kannst du:
+                                    <strong>Tipp:</strong> Regelmäßig JSON-Backup erstellen! Damit kannst du:
                                     <ul>
                                         <li>Daten auf einem anderen Computer öffnen</li>
-                                        <li>Mehrere Klassen verwalten (exportieren, zurücksetzen, neue laden)</li>
+                                        <li>Eine Klasse auf ein anderes Gerät mitnehmen</li>
                                         <li>Versehentliches Löschen rückgängig machen</li>
                                     </ul>
                                 </div>
                                 <div className="info-note info-note--red">
-                                    ⚠️ <strong>Achtung:</strong> Browser-Daten löschen = Notendaten weg! Immer Backup haben!
+                                    <strong>Achtung:</strong> Browser-Daten löschen = Notendaten weg! Immer Backup haben!
                                 </div>
                             </div>
 
                             <div className="settings-card">
-                                <h3>❓ Häufige Fragen</h3>
+                                <h3>Häufige Fragen</h3>
                                 <div className="help-faq">
                                     <p className="help-faq-question">Kann ich mehrere Klassen verwalten?</p>
-                                    <p className="help-faq-answer">Ja! Exportiere die aktuelle Klasse als JSON-Backup, setze die Daten zurück, lege eine neue Klasse an. Zum Wechseln einfach das entsprechende Backup laden.</p>
+                                    <p className="help-faq-answer">Ja. Lege oben mit „Neue Klasse“ eine weitere an und wechsle über die Auswahl „Klasse“.</p>
 
                                     <p className="help-faq-question">Was ist der Unterschied zwischen Excel und JSON Export?</p>
-                                    <p className="help-faq-answer"><strong>Excel:</strong> Schön formatiert für Ausdrucke und offizielle Dokumentation.<br /><strong>JSON:</strong> Vollständiges Backup mit allen Einstellungen - kann wieder importiert werden.</p>
+                                    <p className="help-faq-answer"><strong>Excel:</strong> Tabelle zum Drucken und Weiterverarbeiten.<br /><strong>JSON:</strong> Backup der Klasse mit ihren Einstellungen, kann wieder geladen werden.</p>
 
                                     <p className="help-faq-question">Kann ich die Daten auf einem anderen Computer nutzen?</p>
-                                    <p className="help-faq-answer">Ja! JSON-Backup exportieren, auf den anderen Computer übertragen (USB, E-Mail, Cloud), dort die Seite öffnen und Backup laden.</p>
+                                    <p className="help-faq-answer">Ja. Speichere ein Backup mit Passwort, übertrage die Datei und lade sie dort. Beachte, welche Übertragungswege deine Schule erlaubt.</p>
 
                                     <p className="help-faq-question">Was passiert, wenn ich eine Kategorie lösche?</p>
-                                    <p className="help-faq-answer">Alle Noten in dieser Kategorie gehen verloren. Vorher Backup erstellen!</p>
+                                    <p className="help-faq-answer">Alle Noten in dieser Kategorie gehen verloren. Speichere vorher ein Backup.</p>
 
                                     <p className="help-faq-question">Wie viele Tests kann ich pro Kategorie haben?</p>
-                                    <p className="help-faq-answer">Unbegrenzt! Die Tabelle scrollt automatisch horizontal.</p>
+                                    <p className="help-faq-answer">So viele du brauchst. Die Tabelle scrollt seitlich.</p>
                                 </div>
                             </div>
                         </div>
@@ -2220,9 +1915,7 @@ function NotenManager() {
             </main>
 
             <footer className="app-footer">
-                <div className="app-footer-title">
-                    <strong className="app-footer-highlight">🔒 100% Privat & Sicher</strong> - Alle Daten bleiben lokal in deinem Browser
-                </div>
+                <div className="app-footer-title">Noten bleiben in diesem Browser</div>
                 <div className="app-footer-links">
                     <a href="datenschutz.html">Datenschutz</a>
                     <span>|</span>
@@ -2233,15 +1926,7 @@ function NotenManager() {
                     <a href="https://github.com/phismith91/notenschluss" target="_blank" rel="noopener noreferrer">GitHub</a>
                 </div>
                 <div>
-                    Made with ❤️ for teachers |
-                    <a
-                        href="https://buymeacoffee.com/philsmith91"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="app-footer-support"
-                    >
-                        Support this project ☕
-                    </a>
+                    <a href="https://buymeacoffee.com/philsmith91" target="_blank" rel="noopener noreferrer" className="app-footer-support">Projekt unterstützen</a>
                 </div>
             </footer>
 
@@ -2311,17 +1996,17 @@ function NotenManager() {
                         color: darkMode ? '#ecf0f1' : '#2c3e50',
                         padding: '30px',
                         borderRadius: '8px',
-                        minWidth: '400px',
+                        width: 'min(400px, 94vw)',
                         maxWidth: '500px',
                         boxShadow: '0 4px 20px rgba(0,0,0,0.3)'
                     }}>
                         <h3 style={{ marginTop: 0, marginBottom: '20px' }}>
-                            {passwordModal.mode === 'export' ? '🔐 Backup verschlüsseln' : '🔓 Backup entschlüsseln'}
+                            {passwordModal.mode === 'export' ? 'Backup verschlüsseln' : 'Backup entschlüsseln'}
                         </h3>
 
                         <div style={{ marginBottom: '15px' }}>
                             <label style={{ display: 'block', marginBottom: '5px', fontWeight: '600' }}>
-                                Passwort {passwordModal.mode === 'export' ? '(mind. 6 Zeichen)' : ''}:
+                                Passwort {passwordModal.mode === 'export' ? '(mind. 8 Zeichen)' : ''}:
                             </label>
                             <div style={{ position: 'relative' }}>
                                 <input
@@ -2331,7 +2016,7 @@ function NotenManager() {
                                     style={{
                                         width: '100%',
                                         padding: '10px',
-                                        paddingRight: '45px',
+                                        paddingRight: '70px',
                                         fontSize: '14px',
                                         border: darkMode ? '1px solid #34495e' : '1px solid #ddd',
                                         borderRadius: '4px',
@@ -2362,12 +2047,12 @@ function NotenManager() {
                                         background: 'none',
                                         border: 'none',
                                         cursor: 'pointer',
-                                        fontSize: '18px',
+                                        fontSize: '12px',
                                         padding: '5px'
                                     }}
                                     title={passwordModal.showPassword ? 'Passwort verbergen' : 'Passwort anzeigen'}
                                 >
-                                    {passwordModal.showPassword ? '🙈' : '👁️'}
+                                    {passwordModal.showPassword ? 'Aus' : 'Zeigen'}
                                 </button>
                             </div>
                         </div>
@@ -2410,9 +2095,9 @@ function NotenManager() {
                             <button
                                 className="btn btn-primary"
                                 onClick={passwordModal.mode === 'export' ? performEncryptedExport : performEncryptedImport}
-                                style={{ background: '#d95b00', borderColor: '#d95b00', color: '#fff' }}
+                                
                             >
-                                {passwordModal.mode === 'export' ? '🔐 Verschlüsseln & Speichern' : '🔓 Entschlüsseln & Laden'}
+                                {passwordModal.mode === 'export' ? 'Verschlüsseln & Speichern' : 'Entschlüsseln & Laden'}
                             </button>
                         </div>
                     </div>
@@ -2438,11 +2123,11 @@ function NotenManager() {
                         color: darkMode ? '#fff' : '#2c3e50',
                         padding: '20px',
                         borderRadius: '8px',
-                        minWidth: '320px',
+                        width: 'min(360px, 94vw)',
                         maxWidth: '520px',
                         boxShadow: '0 6px 30px rgba(0,0,0,0.4)'
                     }} role="dialog" aria-modal="true" aria-label="Test hinzufügen">
-                        <h3 style={{ marginTop: 0, marginBottom: '10px' }}>➕ Test/Arbeit hinzufügen</h3>
+                        <h3 style={{ marginTop: 0, marginBottom: '10px' }}>Test/Arbeit hinzufügen</h3>
 
                         <div style={{ marginBottom: '10px' }}>
                             <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600 }}>Kategorie</label>
@@ -2470,9 +2155,28 @@ function NotenManager() {
     );
 }
 
-if (typeof window !== 'undefined' && document.getElementById('root')) {
-    const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(React.createElement(NotenManager));
+function App() {
+    const [store, setStore] = useState(() => loadStore(localStorage, emptyClass));
+    useEffect(() => saveStore(localStorage, store), [store]);
+    const id = store.activeId;
+
+    return (
+        <NotenManager
+            key={id}
+            classId={id}
+            classes={store.classes}
+            initialData={store.classes[id]}
+            onSave={(data) => setStore(s => s.classes[id] === data ? s : { ...s, classes: { ...s.classes, [id]: data } })}
+            onSwitchClass={(next) => setStore(s => ({ ...s, activeId: next }))}
+            onAddClass={(data) => setStore(s => addClass(s, data))}
+            onRemoveClass={(gone) => setStore(s => removeClass(s, gone, emptyClass))}
+        />
+    );
 }
 
-export default NotenManager;
+if (typeof window !== 'undefined' && document.getElementById('root')) {
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(React.createElement(App));
+}
+
+export default App;

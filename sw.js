@@ -1,6 +1,6 @@
 // Bump CACHE_NAME whenever a cached asset's content changes so offline
 // clients pick up the update instead of serving a stale version forever.
-const CACHE_NAME = 'notenschluss-cache-v1';
+const CACHE_NAME = 'notenschluss-cache-v2';
 const CORE_ASSETS = [
   '/app.html',
   '/index.html',
@@ -11,6 +11,12 @@ const CORE_ASSETS = [
   '/vendor/crypto-js.min.js',
   '/manifest.json',
   '/icon.svg',
+  '/tokens.css',
+  '/site.css',
+  '/img/app-tabelle.png',
+  '/img/app-schmal.png',
+  '/support.html',
+  '/notenmanager-fuer-lehrer.html',
   '/datenschutz.html',
   '/impressum.html'
 ];
