@@ -195,7 +195,7 @@ input[type="checkbox"] { min-height: 0; width: 20px; height: 20px; accent-color:
   .privacy-line, .row-actions, .students-table th:last-child, .header-tools, .class-bar, .class-info, .tabs, .add-student-section, .action-buttons, .filter-bar, .app-footer, .btn { display: none !important; }
   .table-wrapper { overflow: visible; border: 0; }
   .students-table { min-width: 0; font-size: 9px; }
-  .students-table th, .students-table td, .students-table th small { padding: 4px; font-size: 9px; }
+  .students-table th, .students-table td, .students-table th small { padding: var(--space-1); font-size: 9px; }
   .notes-input::placeholder { color: transparent; }
   h1 { font-size: 16px; }
   .grade-input, .notes-input { border: 0; min-height: 0; padding: 0; font-size: 9px; width: 100%; min-width: 0; }
