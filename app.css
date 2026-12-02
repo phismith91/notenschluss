@@ -21,7 +21,7 @@ input[type="checkbox"] { min-height: 0; width: 20px; height: 20px; accent-color:
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; font: inherit; font-size: 0.9375rem; font-weight: 600; padding: var(--space-2) var(--space-3); border-radius: var(--radius); border: 1px solid var(--field-border); background: var(--surface); color: var(--ink); cursor: pointer; }
 .btn:hover { background: var(--surface-2); }
 .btn:active { transform: translateY(1px); }
-.btn:disabled { background: var(--surface-2); color: var(--ink-soft); border-color: var(--rule); opacity: 0.7; cursor: default; transform: none; }
+.btn:disabled { background: var(--surface-2); color: var(--ink-soft); border-color: var(--rule); cursor: not-allowed; transform: none; }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn-primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
 .btn-danger { color: var(--danger); border-color: var(--danger); }
@@ -34,7 +34,7 @@ input[type="checkbox"] { min-height: 0; width: 20px; height: 20px; accent-color:
 .class-bar { margin-bottom: var(--space-3); }
 .class-bar select { min-width: 200px; }
 .class-info { margin-bottom: var(--space-4); }
-.class-info > summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
+.class-info > summary { cursor: pointer; font-weight: 600; padding: 12px 0; }
 .header-section { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3); padding-top: var(--space-2); }
 .input-group { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .input-group label, .field-label { font-size: 0.875rem; font-weight: 600; color: var(--ink-soft); }
@@ -169,7 +169,7 @@ input[type="checkbox"] { min-height: 0; width: 20px; height: 20px; accent-color:
   .class-bar label { position: absolute; width: 1px; height: 1px; overflow: hidden; }
   .class-info { margin-bottom: var(--space-2); }
   .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-bottom: var(--space-3); }
-  .tab { padding: 10px var(--space-1); }
+  .tab { padding: 12px var(--space-1); }
   .add-student-section { flex-direction: column; align-items: stretch; }
   .print-stats { display: none; }
   .action-buttons { gap: var(--space-2); }
@@ -195,7 +195,7 @@ input[type="checkbox"] { min-height: 0; width: 20px; height: 20px; accent-color:
   .privacy-line, .row-actions, .students-table th:last-child, .header-tools, .class-bar, .class-info, .tabs, .add-student-section, .action-buttons, .filter-bar, .app-footer, .btn { display: none !important; }
   .table-wrapper { overflow: visible; border: 0; }
   .students-table { min-width: 0; font-size: 9px; }
-  .students-table th, .students-table td, .students-table th small { padding: 3px; font-size: 9px; }
+  .students-table th, .students-table td, .students-table th small { padding: 4px; font-size: 9px; }
   .notes-input::placeholder { color: transparent; }
   h1 { font-size: 16px; }
   .grade-input, .notes-input { border: 0; min-height: 0; padding: 0; font-size: 9px; width: 100%; min-width: 0; }
