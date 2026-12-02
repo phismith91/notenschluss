@@ -19,14 +19,29 @@ const emptyClass = () => ({
     colorGrading: { enabled: false, ranges: SCALES.de6.ranges.map(r => ({ ...r })) }
 });
 
+const ICONS = {
+    plus: 'M12 5v14M5 12h14',
+    close: 'M18 6 6 18M6 6l12 12',
+    up: 'M12 19V5M5 12l7-7 7 7',
+    down: 'M12 5v14M19 12l-7 7-7-7',
+    chevron: 'm6 9 6 6 6-6',
+    sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+    moon: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z'
+};
+const Icon = ({ name }) => (
+    <svg className="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={ICONS[name]} />
+    </svg>
+);
+
 const classLabel = (c) => [c.classInfo.name || 'Neue Klasse', c.classInfo.subject].filter(Boolean).join(', ');
 
 // Hauptkomponente
 function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, onAddClass, onRemoveClass }) {
     const [data, setData] = useState(initialData);
     const scale = getScale(data);
-    // Am Handy eingeklappt, damit die Tabelle früher kommt
-    const [classInfoOpen, setClassInfoOpen] = useState(() => window.innerWidth > 640 || !initialData.classInfo.name);
+    // Eingeklappt, damit die Tabelle früher kommt; offen, solange die Klasse keinen Namen hat
+    const [classInfoOpen, setClassInfoOpen] = useState(() => !initialData.classInfo.name);
     const [activeTab, setActiveTab] = useState('students');
     const [newStudentName, setNewStudentName] = useState('');
     const [showHelp, setShowHelp] = useState(false);
@@ -938,7 +953,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
             <header>
                 <div className="app-header">
                     <div>
-                        <h1>Notenschluss</h1>
+                        <h1><a className="home-link" href="/" title="Zur Startseite"><img src="icon.svg" alt="" width="28" height="28" />Notenschluss</a></h1>
                         {(data.classInfo.name || data.classInfo.subject || data.classInfo.year) && (
                             <div className="class-summary">
                                 <strong>{data.classInfo.name || 'Klasse'}</strong>
@@ -976,11 +991,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                             title={darkMode ? 'Hell-Modus' : 'Dunkel-Modus'}
                             aria-label={darkMode ? 'Zum Hell-Modus wechseln' : 'Zum Dunkel-Modus wechseln'}
                         >
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                {darkMode
-                                    ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>
-                                    : <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />}
-                            </svg>
+                            <Icon name={darkMode ? 'sun' : 'moon'} />
                         </button>
                     </div>
                 </div>
@@ -1114,7 +1125,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                         value={newStudentName}
                                         onChange={(e) => setNewStudentName(e.target.value)}
                                         onKeyDown={(e) => e.key === 'Enter' && addStudent()}
-                                        placeholder="Name eingeben..."
+                                        placeholder="Name"
                                         aria-label="Namen des neuen Schülers eingeben"
                                         data-testid="new-student-input"
                                     />
@@ -1125,7 +1136,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                     aria-label="Schüler zur Liste hinzufügen"
                                     data-testid="add-student-button"
                                 >
-                                    + Schüler hinzufügen
+                                    <Icon name="plus" />Schüler hinzufügen
                                 </button>
                             </div>
 
@@ -1142,7 +1153,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                     Excel exportieren
                                 </button>
                                 <details className="data-menu">
-                                    <summary className="btn btn-secondary">Backup</summary>
+                                    <summary className="btn btn-secondary">Backup<Icon name="chevron" /></summary>
                                     <div className="data-menu-list" onClick={(e) => { if (e.target.tagName === 'BUTTON') e.currentTarget.parentElement.open = false; }}>
                                         <button onClick={exportEncryptedBackup}>Speichern mit Passwort</button>
                                         <button onClick={exportToJSON} aria-label="Backup als JSON-Datei speichern">Speichern ohne Passwort</button>
@@ -1215,7 +1226,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                                 aria-label={`Sortierreihenfolge: ${sortOrder === 'asc' ? 'Aufsteigend' : 'Absteigend'}`}
                                                 title={sortOrder === 'asc' ? 'Aufsteigend' : 'Absteigend'}
                                             >
-                                                {sortOrder === 'asc' ? '↑' : '↓'}
+                                                <Icon name={sortOrder === 'asc' ? 'up' : 'down'} />
                                             </button>
                                             <button
                                                 onClick={() => window.print()}
@@ -1325,7 +1336,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                                                     value={student.notes || ''}
                                                                     aria-label={`Bemerkung zu ${student.name}`}
                                                                     onChange={(e) => updateNotes(student.id, e.target.value)}
-                                                                    placeholder="Bemerkungen..."
+                                                                    placeholder="Bemerkung"
                                                                 />
                                                             </td>
                                                             <td className="row-actions">
@@ -1468,7 +1479,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                             <div className="settings-card">
                                 <h2>Noten-Shortcuts</h2>
                                 <p className="settings-muted-text">
-                                    Definiere Kürzel für besondere Einträge (z.B. "k" für krank). Diese werden nicht in den Durchschnitt eingerechnet.
+                                    Definiere Kürzel für besondere Einträge (z. B. „k“ für krank). Diese werden nicht in den Durchschnitt eingerechnet.
                                 </p>
                                 <div className="settings-box-row">
                                     {customShortcuts.map((shortcut, index) => (
@@ -1505,7 +1516,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                                     setCustomShortcuts(newShortcuts);
                                                 }}
                                             >
-                                                ✕
+                                                <Icon name="close" />
                                             </button>
                                         </div>
                                     ))}
@@ -1516,7 +1527,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                         setCustomShortcuts([...customShortcuts, { shortcut: '', description: '' }]);
                                     }}
                                 >
-                                    + Neues Kürzel hinzufügen
+                                    <Icon name="plus" />Neues Kürzel hinzufügen
                                 </button>
                             </div>
 
@@ -1573,7 +1584,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                                     className="btn btn-danger settings-shortcut-btn"
                                                     onClick={() => deleteCategory(cat.id)}
                                                 >
-                                                    ✕
+                                                    <Icon name="close" />
                                                 </button>
                                             </div>
 
@@ -1597,7 +1608,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                                                     onClick={() => deleteAssignment(cat.id, assignment.id)}
                                                                     title="Test löschen" aria-label="Test löschen"
                                                                 >
-                                                                    ✕
+                                                                    <Icon name="close" />
                                                                 </button>
                                                             )}
                                                         </div>
@@ -1616,14 +1627,14 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                                     className="btn btn-secondary settings-add-assignment"
                                                     onClick={() => addAssignment(cat.id)}
                                                 >
-                                                    + Test/Arbeit hinzufügen
+                                                    <Icon name="plus" />Test/Arbeit hinzufügen
                                                 </button>
                                             </div>
                                         </div>
                                     ))}
                                 </div>
                                 <button className="btn btn-secondary settings-add-category" onClick={addCategory}>
-                                    + Kategorie hinzufügen
+                                    <Icon name="plus" />Kategorie hinzufügen
                                 </button>
                                 {(() => {
                                     const totalWeight = data.categories.reduce((sum, cat) => sum + cat.weight, 0);
@@ -1631,7 +1642,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                     return (
                                         <p className={`settings-weight-status ${isCorrect ? 'settings-weight-status--ok' : 'settings-weight-status--warn'}`}>
                                             Gesamtgewichtung: {totalWeight}%
-                                            {!isCorrect && ' (Sollte 100% sein!)'}
+                                            {!isCorrect && ' (sollte 100 % sein)'}
                                         </p>
                                     );
                                 })()}
@@ -1744,7 +1755,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                     Als Lehrkraft arbeitest du mit sensiblen Schülerdaten. Deshalb bleiben Klassen-, Noten- und Bemerkungsdaten vollständig lokal auf diesem Gerät.
                                 </p>
                                 <div className="help-privacy-box">
-                                    <h3 className="help-privacy-title">Was diese App NICHT tut:</h3>
+                                    <h3 className="help-privacy-title">Was diese App nicht tut:</h3>
                                     <ul className="settings-list">
                                         <li>Keine Cloud-Speicherung für Klassen-, Noten- oder Schülerdaten</li>
                                         <li>Kein Server und keine Datenbank für deine Klassendaten</li>
@@ -1759,7 +1770,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                         <li>Bei Export: Dateien werden lokal auf deinem Computer gespeichert</li>
                                     </ul>
                                 </div>
-                                <div className="info-note info-note--orange">
+                                <div className="info-note">
                                     <strong>Hinweis zur Website-Statistik:</strong> Die Info-Seiten von notenschluss.de zählen Seitenaufrufe anonym. Diese App-Seite lädt kein Analyse-Skript.
                                 </div>
                             </div>
@@ -1768,7 +1779,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                 <h2>Schnellstart</h2>
                                 <ol className="settings-list">
                                     <li><strong>Klasseninformationen</strong> oben eingeben (Name, Fach, Schuljahr)</li>
-                                    <li><strong>Kategorien anpassen</strong> im Tab "Einstellungen" → Tests/Arbeiten hinzufügen</li>
+                                    <li><strong>Kategorien anpassen</strong> im Tab „Einstellungen“, dort auch Tests und Arbeiten hinzufügen</li>
                                     <li><strong>Schüler hinzufügen</strong> über das Eingabefeld</li>
                                     <li><strong>Noten eintragen</strong> in der Tabelle</li>
                                     <li><strong>Backup speichern</strong> über das Menü „Backup“</li>
@@ -1781,26 +1792,26 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                 <ul className="settings-list">
                                     <li><strong>Zahlen:</strong> z. B. 1 oder 2,5 (Notensystem unter „Einstellungen“)</li>
                                     {customShortcuts.length > 0 && (
-                                        <li><strong>Kürzel:</strong> {customShortcuts.map(s => `"${s.shortcut}" für ${s.description || s.label || s.shortcut}`).join(', ')} (wird nicht in Durchschnitt eingerechnet)</li>
+                                        <li><strong>Kürzel:</strong> {customShortcuts.map(s => `„${s.shortcut}“ für ${s.description || s.label || s.shortcut}`).join(', ')} (wird nicht in Durchschnitt eingerechnet)</li>
                                     )}
                                     <li><strong>Leer lassen:</strong> Noch keine Leistung erbracht</li>
-                                    <li><strong>Pfeiltasten:</strong> Werte mit ↑ ↓ anpassen</li>
+                                    <li><strong>Pfeiltasten:</strong> Werte mit <kbd>Pfeil hoch</kbd> und <kbd>Pfeil runter</kbd> anpassen</li>
                                 </ul>
-                                <div className="info-note info-note--blue">
+                                <div className="info-note">
                                     <strong>Tipp:</strong> Mit Tab-Taste zwischen Feldern wechseln für schnellere Eingabe
                                 </div>
                             </div>
 
                             <div className="settings-card">
-                                <h3>Kategorien & Tests einrichten</h3>
-                                <p className="settings-paragraph">Im Tab <strong>"Einstellungen"</strong> kannst du:</p>
+                                <h2>Kategorien & Tests einrichten</h2>
+                                <p className="settings-paragraph">Im Tab <strong>„Einstellungen“</strong> kannst du:</p>
                                 <ul className="settings-list">
-                                    <li><strong>Kategorien erstellen:</strong> z.B. "Schriftlich", "Mündlich", "Praktisch"</li>
+                                    <li><strong>Kategorien erstellen:</strong> z. B. „Schriftlich“, „Mündlich“, „Praktisch“</li>
                                     <li><strong>Gewichtung festlegen:</strong> Wie viel Prozent jede Kategorie zählt</li>
                                     <li><strong>Tests hinzufügen:</strong> Innerhalb jeder Kategorie beliebig viele Tests/Arbeiten</li>
-                                    <li><strong>Umbenennen:</strong> Tests sinnvoll benennen (z.B. "Klassenarbeit 1", "Vokabeltest")</li>
+                                    <li><strong>Umbenennen:</strong> Tests sinnvoll benennen (z. B. „Klassenarbeit 1“, „Vokabeltest“)</li>
                                 </ul>
-                                <div className="info-note info-note--orange">
+                                <div className="info-note">
                                     <strong>Wichtig:</strong> Gesamtgewichtung sollte 100% ergeben
                                 </div>
                             </div>
@@ -1809,7 +1820,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                 <h2>Farbliche Markierung</h2>
                                 <p className="settings-paragraph">Der Gesamtdurchschnitt kann automatisch eingefärbt werden:</p>
                                 <ul className="settings-list">
-                                    <li>In <strong>Einstellungen</strong> → "Farbliche Markierung" aktivieren</li>
+                                    <li>Unter <strong>Einstellungen</strong> die „Farbliche Markierung“ aktivieren</li>
                                     <li>Notenbereiche definieren (z. B. bis 1,5 = Grün)</li>
                                     <li>Farben individuell anpassen</li>
                                 </ul>
@@ -1829,14 +1840,14 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                     &nbsp;&nbsp;&nbsp;= 1,5 + 0,6 = 2,1
                                 </div>
                                 {customShortcuts.length > 0 && (
-                                    <div className="info-note info-note--green">
-                                        <strong>Kürzel ({customShortcuts.map(s => `"${s.shortcut}"`).join(', ')})</strong> werden automatisch ignoriert und fließen nicht in die Berechnung ein
+                                    <div className="info-note">
+                                        <strong>Kürzel ({customShortcuts.map(s => `„${s.shortcut}“`).join(', ')})</strong> werden automatisch ignoriert und fließen nicht in die Berechnung ein
                                     </div>
                                 )}
                             </div>
 
                             <div className="settings-card">
-                                <h3>Daten & Sicherheit</h3>
+                                <h2>Daten & Sicherheit</h2>
                                 <ul className="settings-list">
                                     <li><strong>Lokale Speicherung:</strong> Alle Daten bleiben in deinem Browser</li>
                                     <li><strong>Keine Cloud für Klassendaten:</strong> Noten, Namen und Bemerkungen werden nicht ins Internet hochgeladen</li>
@@ -1845,8 +1856,8 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                     <li><strong>Excel-Export:</strong> Für Ausdruck und Dokumentation</li>
                                     <li><strong>JSON-Backup:</strong> Zum Sichern und Wiederherstellen aller Daten</li>
                                 </ul>
-                                <div className="info-note info-note--blue">
-                                    <strong>Tipp:</strong> Regelmäßig JSON-Backup erstellen! Damit kannst du:
+                                <div className="info-note">
+                                    <strong>Tipp:</strong> Erstelle regelmäßig ein JSON-Backup. Damit kannst du:
                                     <ul>
                                         <li>Daten auf einem anderen Computer öffnen</li>
                                         <li>Eine Klasse auf ein anderes Gerät mitnehmen</li>
@@ -1854,12 +1865,12 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                     </ul>
                                 </div>
                                 <div className="info-note info-note--red">
-                                    <strong>Achtung:</strong> Browser-Daten löschen = Notendaten weg! Immer Backup haben!
+                                    <strong>Achtung:</strong> Wenn du Browserdaten löschst, sind die Noten weg. Speichere vorher ein Backup.
                                 </div>
                             </div>
 
                             <div className="settings-card">
-                                <h3>Häufige Fragen</h3>
+                                <h2>Häufige Fragen</h2>
                                 <div className="help-faq">
                                     <p className="help-faq-question">Kann ich mehrere Klassen verwalten?</p>
                                     <p className="help-faq-answer">Ja. Lege oben mit „Neue Klasse“ eine weitere an und wechsle über die Auswahl „Klasse“.</p>
@@ -1885,6 +1896,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
             <footer className="app-footer">
                 <div className="app-footer-title">Noten bleiben in diesem Browser</div>
                 <div className="app-footer-links">
+                    <a href="/">Startseite</a>
                     <a href="datenschutz.html">Datenschutz</a>
                     <a href="impressum.html">Impressum</a>
                     <a href="support.html">Fehler melden</a>

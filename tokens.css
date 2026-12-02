@@ -1,6 +1,7 @@
 /* Notenschluss: Notenbuch. Papier, Tinte, Doppelstrich unter dem Gesamtschnitt. */
 :root {
   --font-sans: system-ui, -apple-system, 'Segoe UI', 'Noto Sans', Arial, sans-serif;
+  --font-head: 'Gelasio', Georgia, serif;
   --paper: #f7f8fb;
   --surface: #fdfdfe;
   --ink: #1b2536;
@@ -11,7 +12,7 @@
   --on-accent: #fdfdfe;
   --shadow: rgb(27 37 54 / 0.12);
   --space-1: 4px; --space-2: 8px; --space-3: 16px; --space-4: 24px; --space-5: 48px; --space-6: 80px;
-  --radius: 8px; --radius-lg: 12px;
+  --radius: 4px; --radius-lg: 8px;
   /* App */
   --surface-2: #eef2f8;
   --field-border: #737e92;

@@ -1,8 +1,10 @@
 /* Hallmark audit follow-up · shared stylesheet for the public pages */
 @import url('tokens.css');
+@font-face { font-family: 'Gelasio'; font-weight: 600; font-display: swap; src: url('fonts/gelasio-latin-600-normal.woff2') format('woff2'); }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { overflow-x: clip; }
 body { font-family: var(--font-sans); background: var(--paper); color: var(--ink); line-height: 1.6; font-size: 1rem; }
+strong, th { font-weight: 600; }
 a { color: var(--accent); text-underline-offset: 3px; }
 a:hover { color: var(--accent-strong); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -13,7 +15,7 @@ a:hover { color: var(--accent-strong); }
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding-top: var(--space-4); padding-bottom: var(--space-4); }
 .brand { display: flex; align-items: center; gap: var(--space-2); font-weight: 600; color: var(--ink); text-decoration: none; }
 .brand img { width: 28px; height: 28px; }
-h1, h2, h3 { font-weight: 600; line-height: 1.2; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 600; line-height: 1.2; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
 h1 { font-size: clamp(1.875rem, 1.4rem + 1.8vw, 2.625rem); margin-bottom: var(--space-3); }
 h2 { font-size: 1.5rem; margin-bottom: var(--space-3); }
 h3 { font-size: 1.0625rem; margin: var(--space-4) 0 var(--space-2); }
@@ -44,8 +46,6 @@ details p { margin-bottom: var(--space-3); }
 .prose .actions + p { margin-top: var(--space-4); }
 .back-link { display: inline-block; margin-top: var(--space-4); }
 .topbar a, .footer a { display: inline-flex; align-items: center; min-height: 44px; }
-.topbar .top-action { padding: 0 var(--space-3); border: 1px solid var(--field-border); border-radius: var(--radius); font-weight: 600; text-decoration: none; }
-.topbar .top-action:hover { background: var(--surface); }
 .note { border-left: 3px solid var(--accent); padding-left: var(--space-3); margin: var(--space-4) 0; }
 @media (max-width: 860px) {
   .hero, .block { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
