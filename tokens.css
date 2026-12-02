@@ -1,0 +1,46 @@
+/* Notenschluss: Notenbuch. Papier, Tinte, Doppelstrich unter dem Gesamtschnitt. */
+:root {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', 'Noto Sans', Arial, sans-serif;
+  --font-head: 'Gelasio', Georgia, serif;
+  --paper: #f7f8fb;
+  --surface: #fdfdfe;
+  --ink: #1b2536;
+  --ink-soft: #4a566b;
+  --rule: #d8dfeb;
+  --accent: #0b5ea5;
+  --accent-strong: #084a82;
+  --on-accent: #fdfdfe;
+  --shadow: rgb(27 37 54 / 0.12);
+  --space-1: 4px; --space-2: 8px; --space-3: 16px; --space-4: 24px; --space-5: 48px; --space-6: 80px;
+  --radius: 4px; --radius-lg: 8px;
+  /* App */
+  --surface-2: #eef2f8;
+  --field-border: #737e92;
+  --danger: #a8231b;
+  --good-bg: #e6f2e8; --good: #1f5c27;
+  --warn-bg: #fdf0dc; --warn: #7a3d00;
+  --bad-bg: #fbe9e9; --bad: #9d1f1f;
+  --info-bg: #e8f1fa;
+  --scrim: rgb(15 23 36 / 0.6);
+}
+@media screen {
+  body.dark-mode {
+    --paper: #0e141d;
+    --surface: #171f2c;
+    --surface-2: #212b3c;
+    --ink: #eef3fc;
+    --ink-soft: #bcc8dc;
+    --rule: #324058;
+    --field-border: #7283a1;
+    --accent: #8cc4f2;
+    --accent-strong: #b3d9f8;
+    --on-accent: #0d1726;
+    --shadow: rgb(0 0 0 / 0.4);
+    --danger: #ffaaa3;
+    --good-bg: #17341f; --good: #a6dfb0;
+    --warn-bg: #3b2a10; --warn: #ffd08a;
+    --bad-bg: #3d1c1e; --bad: #ffb4ae;
+    --info-bg: #182c44;
+    color-scheme: dark;
+  }
+}

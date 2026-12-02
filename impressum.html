@@ -8,100 +8,32 @@
     <title>Impressum - Notenschluss</title>
     <script defer src="https://analytics.withphil.de/script.js"
         data-website-id="db815df6-9d1a-47c1-bb1c-5ebd47e31f84"></script>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: #f5f5f5;
-            padding: 20px;
-            line-height: 1.6;
-            color: #333;
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            padding: 40px;
-        }
-
-        h1 {
-            color: #2c3e50;
-            margin-bottom: 30px;
-            font-size: 32px;
-        }
-
-        h2 {
-            color: #34495e;
-            margin-top: 30px;
-            margin-bottom: 15px;
-            font-size: 24px;
-        }
-
-        p {
-            margin-bottom: 15px;
-        }
-
-        .contact-info {
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 4px;
-            margin: 20px 0;
-        }
-
-        .contact-info p {
-            margin-bottom: 8px;
-        }
-
-        .back-link {
-            display: inline-block;
-            margin-top: 30px;
-            color: #3498db;
-            text-decoration: none;
-            font-weight: 500;
-        }
-
-        .back-link:hover {
-            text-decoration: underline;
-        }
-
-        strong {
-            color: #2c3e50;
-        }
-
-        .placeholder {
-            color: #e74c3c;
-            background: #ffebee;
-            padding: 2px 6px;
-            border-radius: 3px;
-        }
-    </style>
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="stylesheet" href="site.css">
 </head>
 
 <body>
-    <div class="container">
+  <a href="#main-content" class="skip-link">Zum Hauptinhalt springen</a>
+  <header class="wrap topbar">
+    <a class="brand" href="/"><img src="icon.svg" alt="" width="28" height="28">Notenschluss</a>
+  </header>
+
+    <main id="main-content" class="prose">
         <h1>Impressum</h1>
 
-        <h2>Angaben gemäß § 5 TMG</h2>
-        <div class="contact-info">
-            <p><strong>Name:</strong> <span class="placeholder">Philipp Schmidt</span></p>
+        <h2>Angaben gemäß § 5 DDG</h2>
+        <div>
+            <p><strong>Name:</strong> <span>Philipp Schmidt</span></p>
             <p><strong>Adresse:</strong><br>
-                <span class="placeholder">Dachteler Bergsraße 48</span><br>
-                <span class="placeholder">71134 Aidlingen</span><br>
-                <span class="placeholder">Deutschland</span>
+                <span>Dachteler Bergstraße 48</span><br>
+                <span>71134 Aidlingen</span><br>
+                <span>Deutschland</span>
             </p>
         </div>
 
         <h2>Kontakt</h2>
-        <div class="contact-info">
-            <p><strong>E-Mail:</strong> <span class="placeholder">notenschluss@withphil.de</span></p>
+        <div>
+            <p><strong>E-Mail:</strong> <span>notenschluss@withphil.de</span></p>
         </div>
 
         <h2>Haftungsausschluss</h2>
@@ -110,13 +42,13 @@
         <p>
             Die Inhalte dieser Anwendung wurden mit größter Sorgfalt erstellt. Für die Richtigkeit,
             Vollständigkeit und Aktualität der Inhalte können wir jedoch keine Gewähr übernehmen.
-            Als Diensteanbieter sind wir gemäß § 7 Abs.1 TMG für eigene Inhalte auf diesen Seiten
+            Als Diensteanbieter sind wir gemäß § 7 Abs. 1 DDG für eigene Inhalte auf diesen Seiten
             nach den allgemeinen Gesetzen verantwortlich.
         </p>
 
         <h3>Haftung für Links</h3>
         <p>
-            Unser Angebot enthält Links zu externen Websites Dritter (z.B. CDN-Dienste), auf deren
+            Unser Angebot enthält Links zu externen Websites Dritter, auf deren
             Inhalte wir keinen Einfluss haben. Deshalb können wir für diese fremden Inhalte auch
             keine Gewähr übernehmen. Für die Inhalte der verlinkten Seiten ist stets der jeweilige
             Anbieter oder Betreiber der Seiten verantwortlich.
@@ -133,21 +65,30 @@
         <h2>Open Source</h2>
         <p>
             Diese Anwendung ist Open Source und auf GitHub verfügbar:<br>
-            <a href="https://github.com/phismith91/notenschluss" target="_blank" style="color: #3498db;">
-                <a href="https://github.com/phismith91/notenschluss" target="_blank"
+            <a href="https://github.com/phismith91/notenschluss" target="_blank"
                     rel="noopener noreferrer">github.com/phismith91/notenschluss</a>
-            </a>
         </p>
 
         <h2>Verwendete Bibliotheken</h2>
         <p>Diese Anwendung nutzt folgende Open-Source-Bibliotheken:</p>
-        <ul style="padding-left: 25px; margin-bottom: 20px;">
+        <ul>
             <li>React (MIT License) - facebook.github.io/react</li>
             <li>SheetJS (Apache License 2.0) - sheetjs.com</li>
+            <li>CryptoJS (MIT License), zum Laden älterer Backups</li>
         </ul>
 
-        <a href="app.html" class="back-link">← Zurück zum Notenschluss</a>
-    </div>
+        <a href="app.html" class="back-link">Zurück zur App</a>
+    </main>
+  <footer class="wrap footer">
+    <ul>
+      <li><a href="/datenschutz.html">Datenschutz</a></li>
+      <li><a href="/impressum.html">Impressum</a></li>
+      <li><a href="/support.html">Fehler melden</a></li>
+      <li><a href="/notenmanager-fuer-lehrer.html">Mehr für Lehrkräfte</a></li>
+      <li><a href="https://github.com/phismith91/notenschluss" target="_blank" rel="noopener noreferrer">Quellcode auf GitHub</a></li>
+      <li><a href="https://buymeacoffee.com/philsmith91" target="_blank" rel="noopener noreferrer">Projekt unterstützen</a></li>
+    </ul>
+  </footer>
 </body>
 
 </html>

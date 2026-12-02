@@ -21,21 +21,20 @@
   <meta property="og:site_name" content="Notenschluss">
   <meta property="og:title" content="Notenschluss - Notenmanager für Lehrer">
   <meta property="og:description"
-    content="Kostenloser, datenschutzfreundlicher Notenmanager. Verwalte Schülernoten sicher und lokal ohne Cloud. DSGVO-konform.">
+    content="Kostenloser, datenschutzfreundlicher Notenmanager. Verwalte Schülernoten sicher und lokal ohne Cloud.">
   <meta property="og:image" content="https://notenschluss.de/og-image.svg">
 
   <meta property="twitter:card" content="summary_large_image">
   <meta property="twitter:url" content="https://notenschluss.de/">
   <meta property="twitter:title" content="Notenschluss - Notenmanager für Lehrer">
   <meta property="twitter:description"
-    content="Kostenloser, datenschutzfreundlicher Notenmanager. DSGVO-konform und 100% lokal.">
+    content="Kostenloser, datenschutzfreundlicher Notenmanager. Noten bleiben lokal im Browser.">
   <meta property="twitter:image" content="https://notenschluss.de/og-image.svg">
 
-  <link rel="icon" type="image/png" sizes="32x32"
-    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
 
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#4caf50">
+  <meta name="theme-color" content="#0b5ea5">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Notenschluss">
@@ -50,7 +49,7 @@
     "applicationCategory": "EducationalApplication",
     "operatingSystem": "Any (Browser-based)",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
-    "description": "Kostenloser, datenschutzfreundlicher Notenmanager für Lehrer. Verwalte Schülernoten sicher und lokal ohne Cloud. DSGVO-konform.",
+    "description": "Kostenloser, datenschutzfreundlicher Notenmanager für Lehrer. Verwalte Schülernoten sicher und lokal ohne Cloud.",
     "url": "https://notenschluss.de/",
     "author": { "@type": "Organization", "name": "Notenschluss" },
     "featureList": [
@@ -58,350 +57,127 @@
       "Automatische Durchschnittsberechnung",
       "Excel-Export",
       "100% lokale Datenspeicherung",
-      "DSGVO-konform",
+      "Mehrere Klassen",
       "Dark Mode",
       "Statistiken und Notenspiegel"
     ]
   }
   </script>
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Welchen Notenmanager können Lehrer kostenlos nutzen?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Notenschluss ist komplett kostenlos und erfordert keine Registrierung. Der Notenmanager läuft direkt im Browser." }
-      },
-      {
-        "@type": "Question",
-        "name": "Wie verwalte ich Schülernoten datenschutzkonform?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Notenschluss speichert alle Daten ausschließlich im Browser-LocalStorage auf deinem Gerät. Es findet keine Übertragung auf externe Server statt." }
-      },
-      {
-        "@type": "Question",
-        "name": "Kann ich Noten als Excel exportieren?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Ja – direkt aus dem Browser als XLSX-Datei, formatiert mit Kategorien, Durchschnitten, Fehlstunden und Bemerkungen." }
-      },
-      {
-        "@type": "Question",
-        "name": "Wie verwalte ich mehrere Klassen gleichzeitig?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Exportiere die aktuelle Klasse als JSON-Backup, setze die Daten zurück und starte eine neue Klasse. Zum Wechseln das gespeicherte Backup laden." }
-      },
-      {
-        "@type": "Question",
-        "name": "Funktioniert der Notenmanager auch offline?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Die Notenverwaltung selbst läuft lokal im Browser. Nach dem ersten Seitenaufruf ist keine aktive Verbindung für die Noteneingabe erforderlich." }
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Was kostet Notenschluss?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Nichts. Du brauchst weder Konto noch Installation."
       }
-    ]
-  }
+    },
+    {
+      "@type": "Question",
+      "name": "Kann ich mehrere Klassen verwalten?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ja. Du legst in der App weitere Klassen an und wechselst zwischen ihnen."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Funktioniert Notenschluss ohne Internet?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Nach dem ersten Laden kannst du in demselben Browser auch ohne Verbindung Noten eintragen."
+      }
+    }
+  ]
+}
   </script>
 
   <script defer src="https://analytics.withphil.de/script.js"
     data-website-id="db815df6-9d1a-47c1-bb1c-5ebd47e31f84"></script>
 
-  <style>
-    :root {
-      --font-sans: 'Plus Jakarta Sans', 'Segoe UI', 'Noto Sans', Arial, sans-serif;
-      --bg-page: #f5f7fb;
-      --bg-surface: #ffffff;
-      --text-primary: #1f2937;
-      --text-secondary: #4b5563;
-      --border-soft: #dbe3ef;
-      --accent: #0b5ea5;
-      --accent-strong: #084a82;
-      --green-bg: #e8f5e9;
-      --green-text: #2e7d32;
-      --amber-bg: #fff3e0;
-      --amber-text: #b25c00;
-      --red-bg: #ffebee;
-      --red-text: #c62828;
-      --space-xs: 4px;
-      --space-sm: 8px;
-      --space-md: 16px;
-      --space-lg: 24px;
-      --space-xl: 48px;
-      --space-2xl: 96px;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: var(--font-sans);
-      background: var(--bg-page);
-      color: var(--text-primary);
-      line-height: 1.6;
-    }
-
-    .skip-link {
-      position: absolute; left: -9999px; z-index: 999;
-      padding: 1em; background: #4caf50; color: white;
-      text-decoration: none; font-weight: bold;
-    }
-    .skip-link:focus { left: 0; top: 0; }
-
-    a { color: var(--accent); }
-
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--space-lg); }
-    .wrap-narrow { max-width: 780px; margin: 0 auto; padding: 0 var(--space-lg); }
-
-    /* Top bar */
-    .topbar {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: var(--space-lg) 0;
-    }
-    .brand { font-weight: 700; font-size: 1.1rem; color: var(--text-primary); text-decoration: none; }
-    .topbar a.ghost {
-      font-size: .9rem; font-weight: 600; color: var(--accent-strong);
-      text-decoration: none; padding: var(--space-sm) var(--space-md);
-      border: 1px solid var(--border-soft); border-radius: 8px;
-    }
-    .topbar a.ghost:hover { background: var(--bg-surface); }
-
-    /* Hero */
-    .hero {
-      display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--space-2xl);
-      align-items: center; padding: var(--space-xl) 0 var(--space-2xl);
-    }
-    .badge {
-      display: inline-flex; align-items: center; gap: var(--space-sm);
-      background: var(--green-bg); color: var(--green-text);
-      padding: var(--space-xs) var(--space-md); border-radius: 20px;
-      font-size: .8rem; font-weight: 700; margin-bottom: var(--space-md);
-    }
-    .hero h1 {
-      font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
-      line-height: 1.1; letter-spacing: -0.01em;
-      margin-bottom: var(--space-md); max-width: 16ch;
-    }
-    .hero .lead {
-      font-size: 1.15rem; color: var(--text-secondary); max-width: 46ch;
-      margin-bottom: var(--space-lg);
-    }
-    .hero-cta { display: flex; align-items: center; gap: var(--space-lg); flex-wrap: wrap; }
-    .btn-primary {
-      display: inline-block; background: var(--accent); color: #fff;
-      padding: 14px 28px; border-radius: 8px; text-decoration: none;
-      font-weight: 700; font-size: 1rem; transition: background .15s ease;
-    }
-    .btn-primary:hover { background: var(--accent-strong); }
-    .link-secondary {
-      font-size: .95rem; font-weight: 600; color: var(--text-secondary);
-      text-decoration: none; border-bottom: 1px solid var(--border-soft);
-    }
-    .link-secondary:hover { color: var(--accent-strong); border-color: var(--accent-strong); }
-
-    /* Hero mockup */
-    .mockup {
-      background: var(--bg-surface); border: 1px solid var(--border-soft);
-      border-radius: 12px; padding: var(--space-lg);
-      box-shadow: 0 12px 32px -16px rgba(15, 40, 80, 0.25);
-    }
-    .mockup-title { font-size: .75rem; font-weight: 700; color: var(--text-secondary); margin-bottom: var(--space-md); text-transform: uppercase; letter-spacing: .04em; }
-    .mockup table { width: 100%; border-collapse: collapse; font-size: .85rem; }
-    .mockup th { text-align: left; color: var(--text-secondary); font-weight: 600; padding: var(--space-sm); border-bottom: 2px solid var(--border-soft); }
-    .mockup td { padding: var(--space-sm); border-bottom: 1px solid var(--border-soft); }
-    .mockup .avg { font-weight: 700; border-radius: 6px; padding: 2px 8px; display: inline-block; }
-    .avg-good { background: var(--green-bg); color: var(--green-text); }
-    .avg-mid { background: var(--amber-bg); color: var(--amber-text); }
-    .avg-low { background: var(--red-bg); color: var(--red-text); }
-
-    /* Trust strip */
-    .trust-strip {
-      display: flex; justify-content: center; flex-wrap: wrap;
-      gap: var(--space-lg); padding: var(--space-lg) 0 var(--space-2xl);
-      border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft);
-      font-size: .95rem; color: var(--text-secondary); text-align: center;
-    }
-
-    /* Features - numbered rows, not identical cards */
-    .features { padding: var(--space-2xl) 0; }
-    .section-title {
-      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); margin-bottom: var(--space-xl);
-    }
-    .feature-row {
-      display: grid; grid-template-columns: 72px 1fr; gap: var(--space-lg);
-      padding: var(--space-lg) 0; border-bottom: 1px solid var(--border-soft);
-    }
-    .feature-row:last-child { border-bottom: none; }
-    .feature-num { font-size: 1.5rem; font-weight: 700; color: var(--border-soft); }
-    .feature-row h3 { font-size: 1.1rem; margin-bottom: var(--space-xs); }
-    .feature-row p { color: var(--text-secondary); max-width: 60ch; }
-
-    /* Comparison */
-    .comparison { padding: 0 0 var(--space-2xl); }
-    .comparison-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-    .comparison-table th { background: var(--bg-surface); padding: var(--space-md); text-align: left; border-bottom: 2px solid var(--border-soft); }
-    .comparison-table td { padding: var(--space-md); border-bottom: 1px solid var(--border-soft); }
-    .yes { color: var(--green-text); font-weight: 700; }
-    .no { color: var(--red-text); }
-
-    /* FAQ */
-    .faq { padding: 0 0 var(--space-2xl); }
-    .faq details { border-bottom: 1px solid var(--border-soft); padding: var(--space-md) 0; }
-    .faq summary { font-weight: 600; cursor: pointer; list-style: none; }
-    .faq summary::-webkit-details-marker { display: none; }
-    .faq summary::before { content: "+ "; color: var(--accent); }
-    .faq details[open] summary::before { content: "− "; }
-    .faq p { margin-top: var(--space-sm); color: var(--text-secondary); }
-
-    /* Final CTA */
-    .final-cta { text-align: center; padding: var(--space-2xl) 0; }
-    .final-cta p { color: var(--text-secondary); margin-bottom: var(--space-lg); font-size: 1.05rem; }
-
-    footer.site-footer {
-      border-top: 1px solid var(--border-soft); padding: var(--space-xl) 0;
-      font-size: .85rem; color: var(--text-secondary);
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-md);
-    }
-    footer.site-footer a { color: var(--text-secondary); text-decoration: underline; }
-
-    @media (max-width: 860px) {
-      .hero { grid-template-columns: 1fr; padding-top: var(--space-lg); }
-      .feature-row { grid-template-columns: 48px 1fr; }
-    }
-  </style>
+  <link rel="stylesheet" href="site.css">
 </head>
 
 <body>
   <a href="#main-content" class="skip-link">Zum Hauptinhalt springen</a>
-
-  <div class="wrap">
-    <div class="topbar">
-      <span class="brand">📊 Notenschluss</span>
-      <a href="/app.html" class="ghost">Zur App</a>
-    </div>
-  </div>
-
+  <header class="wrap topbar">
+    <a class="brand" href="/"><img src="icon.svg" alt="" width="28" height="28">Notenschluss</a>
+  </header>
   <main id="main-content">
-    <div class="wrap">
-      <section class="hero">
-        <div>
-          <span class="badge">🔒 Kostenlos · Kein Login · DSGVO-konform</span>
-          <h1>Notenverwaltung, die dir gehört.</h1>
-          <p class="lead">
-            Notenschluss läuft komplett in deinem Browser. Keine Cloud, kein Konto,
-            keine Kompromisse beim Datenschutz deiner Schüler:innen.
-          </p>
-          <div class="hero-cta">
-            <a href="/app.html" class="btn-primary">Jetzt kostenlos starten →</a>
-            <a href="#funktionen" class="link-secondary">So funktioniert's</a>
-          </div>
+    <section class="wrap hero">
+      <div>
+        <h1>Noten verwalten, ohne Schülerdaten abzugeben</h1>
+        <p class="lead">Namen und Noten bleiben in deinem Browser</p>
+        <div class="actions">
+          <a class="button" href="/app.html">Notentabelle öffnen</a>
+          <a href="#funktionen">Funktionen ansehen</a>
         </div>
-        <div class="mockup" aria-hidden="true">
-          <div class="mockup-title">Klasse 10a · Mathematik</div>
-          <table>
-            <thead>
-              <tr><th>Schüler</th><th>Kl.</th><th>Mü.</th><th>Ø</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Anna M.</td><td>2</td><td>1</td><td><span class="avg avg-good">1.7</span></td></tr>
-              <tr><td>Ben K.</td><td>3</td><td>3</td><td><span class="avg avg-mid">3.0</span></td></tr>
-              <tr><td>Clara S.</td><td>1</td><td>2</td><td><span class="avg avg-good">1.3</span></td></tr>
-              <tr><td>David R.</td><td>4</td><td>4</td><td><span class="avg avg-low">4.0</span></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <div class="trust-strip">
-        <span>🔒 100% lokal im Browser</span>
-        <span>🚫 Keine Registrierung</span>
-        <span>🇩🇪 DSGVO-konform von Anfang an</span>
       </div>
+      <figure>
+        <picture>
+          <source media="(max-width: 600px)" srcset="img/app-schmal.png" width="810" height="566">
+          <img class="shot" src="img/app-tabelle.png" width="1520" height="704" alt="Notentabelle in Notenschluss mit Beispielklasse 10a: Noten, Kategorienschnitte und Gesamtschnitt">
+        </picture>
+        <figcaption class="caption">Die App mit erfundenen Beispieldaten, schriftlich 60&nbsp;%, mündlich 40&nbsp;%</figcaption>
+      </figure>
+    </section>
 
-      <section class="features" id="funktionen">
-        <h2 class="section-title">Was Notenschluss kann</h2>
-        <div class="feature-row">
-          <div class="feature-num">01</div>
-          <div><h3>Notenverwaltung nach Kategorien</h3><p>Schriftliche, mündliche und sonstige Leistungen mit individuellen Gewichtungen.</p></div>
-        </div>
-        <div class="feature-row">
-          <div class="feature-num">02</div>
-          <div><h3>Automatische Durchschnittsberechnung</h3><p>Gewichteter Gesamtdurchschnitt je Schüler und Klassenschnitt auf einen Blick.</p></div>
-        </div>
-        <div class="feature-row">
-          <div class="feature-num">03</div>
-          <div><h3>Notenspiegel &amp; Statistiken</h3><p>Visuelle Verteilung der Klassennoten mit Balkendiagramm und Kennzahlen.</p></div>
-        </div>
-        <div class="feature-row">
-          <div class="feature-num">04</div>
-          <div><h3>Excel-Export</h3><p>Formatierte Notentabelle (XLSX) mit Durchschnitten, Fehlstunden und Bemerkungen.</p></div>
-        </div>
-        <div class="feature-row">
-          <div class="feature-num">05</div>
-          <div><h3>Lokal &amp; datenschutzfreundlich</h3><p>Keine Übertragung von Schülerdaten ins Internet. Speicherung nur im Browser-LocalStorage.</p></div>
-        </div>
-        <div class="feature-row">
-          <div class="feature-num">06</div>
-          <div><h3>Verschlüsselte Backups</h3><p>JSON-Backups mit Passwortschutz erstellen und auf anderen Geräten wieder laden.</p></div>
-        </div>
-      </section>
-    </div>
+    <section class="wrap block" id="funktionen">
+      <h2>Noten eintragen</h2>
+      <div>
+        <p>Du legst Kategorien mit eigener Gewichtung an und trägst die Noten in eine Tabelle ein. Kürzel wie „k“ für krank zählen nicht in den Schnitt.</p>
+        <p>Zur Wahl stehen Noten 1 bis 6, Notenpunkte 0 bis 15 und die Schweizer Skala. Jede Klasse hat ihr eigenes System.</p>
+      </div>
+    </section>
 
-    <div class="wrap-narrow">
-      <section class="comparison">
-        <h2 class="section-title">Notenschluss im Vergleich</h2>
-        <table class="comparison-table">
-          <thead>
-            <tr><th>Merkmal</th><th>Notenschluss</th><th>Typische Cloud-Tools</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Kostenlos</td><td class="yes">✓ Ja</td><td>Oft kostenpflichtig oder freemium</td></tr>
-            <tr><td>Keine Registrierung</td><td class="yes">✓ Kein Login nötig</td><td class="no">✗ Account erforderlich</td></tr>
-            <tr><td>Daten bleiben lokal</td><td class="yes">✓ Nur Browser-LocalStorage</td><td class="no">✗ Daten auf externem Server</td></tr>
-            <tr><td>DSGVO-konform</td><td class="yes">✓ Keine Datenübertragung</td><td>Abhängig vom Anbieter</td></tr>
-            <tr><td>Excel-Export</td><td class="yes">✓ Direkter XLSX-Export</td><td>Oft nur in bezahlter Version</td></tr>
-          </tbody>
-        </table>
-      </section>
+    <section class="wrap block">
+      <h2>Zeugnisse vorbereiten</h2>
+      <div>
+        <p>Gesamtschnitt je Person, Klassenschnitt und Notenspiegel rechnet die App mit. Die Liste lässt sich drucken oder als Excel-Datei speichern, mit Fehleinträgen und Bemerkungen.</p>
+      </div>
+    </section>
 
-      <section class="faq">
-        <h2 class="section-title">Häufige Fragen</h2>
-        <details>
-          <summary>Welchen Notenmanager können Lehrer kostenlos nutzen?</summary>
-          <p>Notenschluss ist komplett kostenlos und erfordert keine Registrierung. Der Notenmanager läuft direkt im Browser.</p>
-        </details>
-        <details>
-          <summary>Wie verwalte ich Schülernoten datenschutzkonform?</summary>
-          <p>Notenschluss speichert alle Daten ausschließlich im Browser-LocalStorage auf deinem Gerät. Es findet keine Übertragung auf externe Server statt.</p>
-        </details>
-        <details>
-          <summary>Kann ich Noten als Excel exportieren?</summary>
-          <p>Ja – direkt aus dem Browser als XLSX-Datei, formatiert mit Kategorien, Durchschnitten, Fehlstunden und Bemerkungen.</p>
-        </details>
-        <details>
-          <summary>Wie verwalte ich mehrere Klassen gleichzeitig?</summary>
-          <p>Exportiere die aktuelle Klasse als JSON-Backup, setze die Daten zurück und starte eine neue Klasse. Zum Wechseln das gespeicherte Backup laden.</p>
-        </details>
-        <details>
-          <summary>Funktioniert der Notenmanager auch offline?</summary>
-          <p>Die Notenverwaltung selbst läuft lokal im Browser. Nach dem ersten Seitenaufruf ist keine aktive Verbindung für die Noteneingabe erforderlich.</p>
-        </details>
-      </section>
+    <section class="wrap block" id="datenschutz">
+      <h2>Datenschutz und Backup</h2>
+      <div>
+        <ul>
+          <li><strong>Gespeichert</strong> wird im Browser deines Geräts, unverschlüsselt. Sperre deinen Bildschirm.</li>
+          <li><strong>Übertragen</strong> werden Namen und Noten nicht. Die App-Seite lädt kein Analyse-Skript. Diese Info-Seiten zählen Aufrufe anonym.</li>
+          <li><strong>Browserdaten löschen</strong> löscht auch deine Noten. Speichere regelmäßig ein Backup, am besten mit Passwort.</li>
+          <li><strong>Deine Schule:</strong> Ob du Schülerdaten auf einem privaten Gerät verarbeiten darfst, regeln dein Bundesland oder Kanton und deine Schule. Kläre das vor dem ersten Eintrag.</li>
+        </ul>
+      </div>
+    </section>
 
-      <section class="final-cta">
-        <p>In weniger als einer Minute startklar – kein Account, kein Download.</p>
-        <a href="/app.html" class="btn-primary">📊 Notenschluss öffnen</a>
-      </section>
-    </div>
+    <section class="wrap block">
+      <h2>Häufige Fragen</h2>
+      <div>
+          <details><summary>Was kostet Notenschluss?</summary><p>Nichts. Du brauchst weder Konto noch Installation.</p></details>
+          <details><summary>Kann ich mehrere Klassen verwalten?</summary><p>Ja. Du legst in der App weitere Klassen an und wechselst zwischen ihnen.</p></details>
+          <details><summary>Funktioniert Notenschluss ohne Internet?</summary><p>Nach dem ersten Laden kannst du in demselben Browser auch ohne Verbindung Noten eintragen.</p></details>
+      </div>
+    </section>
+
+    <section class="wrap end">
+      <h2>Ohne Konto und ohne Installation</h2>
+      <div class="actions"><a class="button" href="/app.html">Notentabelle öffnen</a></div>
+    </section>
   </main>
 
-  <div class="wrap">
-    <footer class="site-footer">
-      <span>© 2026 Notenschluss</span>
-      <span>
-        <a href="datenschutz.html">Datenschutz</a> ·
-        <a href="impressum.html">Impressum</a> ·
-        <a href="support.html">Fehler melden</a> ·
-        <a href="notenmanager-fuer-lehrer.html">Mehr für Lehrer</a> ·
-        <a href="https://github.com/phismith91/notenschluss" target="_blank" rel="noopener noreferrer">GitHub</a> ·
-        <a href="https://buymeacoffee.com/philsmith91" target="_blank" rel="noopener noreferrer">Support ☕</a>
-      </span>
-    </footer>
-  </div>
-
+  <footer class="wrap footer">
+    <ul>
+      <li><a href="/datenschutz.html">Datenschutz</a></li>
+      <li><a href="/impressum.html">Impressum</a></li>
+      <li><a href="/support.html">Fehler melden</a></li>
+      <li><a href="/notenmanager-fuer-lehrer.html">Mehr für Lehrkräfte</a></li>
+      <li><a href="https://github.com/phismith91/notenschluss" target="_blank" rel="noopener noreferrer">Quellcode auf GitHub</a></li>
+      <li><a href="https://buymeacoffee.com/philsmith91" target="_blank" rel="noopener noreferrer">Projekt unterstützen</a></li>
+    </ul>
+  </footer>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
