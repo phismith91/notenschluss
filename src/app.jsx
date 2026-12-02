@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom/client';
-import { computeCategoryAverage, formatGrade, isBackup, parseGradeInput } from './utils';
+import { computeCategoryAverage, formatGrade, isBackup, parseGradeInput, textOn } from './utils';
 import { SCALES, distribution, getScale, targetGrade as calcTarget } from './scales';
 import { addClass, loadStore, removeClass, saveStore } from './classes';
 import { decryptBackup, encryptBackup } from './crypto';
@@ -25,6 +25,8 @@ const classLabel = (c) => [c.classInfo.name || 'Neue Klasse', c.classInfo.subjec
 function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, onAddClass, onRemoveClass }) {
     const [data, setData] = useState(initialData);
     const scale = getScale(data);
+    // Am Handy eingeklappt, damit die Tabelle früher kommt
+    const [classInfoOpen, setClassInfoOpen] = useState(() => window.innerWidth > 640 || !initialData.classInfo.name);
     const [activeTab, setActiveTab] = useState('students');
     const [newStudentName, setNewStudentName] = useState('');
     const [showHelp, setShowHelp] = useState(false);
@@ -156,10 +158,8 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
         localStorage.setItem('notenmanager_darkmode', JSON.stringify(darkMode));
         if (darkMode) {
             document.body.classList.add('dark-mode');
-            document.body.style.background = '#1a1a1a';
         } else {
             document.body.classList.remove('dark-mode');
-            document.body.style.background = '#f5f5f5';
         }
     }, [darkMode]);
 
@@ -936,16 +936,16 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
     return (
         <div className="container">
             <header>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', flexWrap: 'wrap', gap: '20px' }}>
+                <div className="app-header">
                     <div>
                         <h1>Notenschluss</h1>
                         {(data.classInfo.name || data.classInfo.subject || data.classInfo.year) && (
-                            <div style={{ fontSize: '16px', color: '#4a4a4a', marginTop: '5px', marginBottom: '10px' }}>
+                            <div className="class-summary">
                                 <strong>{data.classInfo.name || 'Klasse'}</strong>
                                 {data.classInfo.subject && ` | ${data.classInfo.subject}`}
                                 {data.classInfo.year && ` | ${data.classInfo.year}`}
                                 {data.classInfo.teacher && (
-                                    <span style={{ marginLeft: '10px', fontSize: '14px', color: '#888' }}>
+                                    <span>{' '}
                                         ({data.classInfo.teacher})
                                     </span>
                                 )}
@@ -953,12 +953,11 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                         )}
                         <p className="privacy-line">Namen und Noten bleiben in diesem Browser. Sie sind dort nicht verschlüsselt, sperre also dein Gerät.</p>
                     </div>
-                    <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                    <div className="header-tools">
                         <button
                             onClick={undo}
                             disabled={historyIndex <= 0}
                             className="btn btn-secondary"
-                            style={{ padding: '8px 12px', opacity: historyIndex <= 0 ? 0.5 : 1 }}
                             title="Rückgängig (Ctrl+Z)"
                         >
                             Rückgängig
@@ -967,7 +966,6 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                             onClick={redo}
                             disabled={historyIndex >= history.length - 1}
                             className="btn btn-secondary"
-                            style={{ padding: '8px 12px', opacity: historyIndex >= history.length - 1 ? 0.5 : 1 }}
                             title="Wiederholen (Ctrl+Y)"
                         >
                             Wiederholen
@@ -977,7 +975,6 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                 setDarkMode(!darkMode);
                             }}
                             className="btn btn-secondary"
-                            style={{ padding: '8px 12px', fontSize: '16px' }}
                             title={darkMode ? 'Hell-Modus' : 'Dunkel-Modus'}
                         >
                             {darkMode ? 'Hell' : 'Dunkel'}
@@ -995,6 +992,8 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                     <button className="btn btn-secondary" onClick={() => onAddClass(emptyClass())}>Neue Klasse</button>
                 </div>
 
+                <details className="class-info" open={classInfoOpen} onToggle={(e) => setClassInfoOpen(e.currentTarget.open)}>
+                    <summary>Klassendaten</summary>
                 <div className="header-section">
                     <div className="input-group">
                         <label htmlFor="class-name">Klassenname</label>
@@ -1041,6 +1040,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                         />
                     </div>
                 </div>
+                </details>
             </header>
 
             <nav aria-label="Hauptnavigation">
@@ -1099,12 +1099,11 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                     role="tabpanel"
                     aria-labelledby="tab-students"
                     hidden={activeTab !== 'students'}
-                    style={{ display: activeTab === 'students' ? 'block' : 'none' }}
                 >
                     {activeTab === 'students' && (
                         <>
                             <div className="add-student-section">
-                                <div className="input-group" style={{ flex: 1 }}>
+                                <div className="input-group">
                                     <label htmlFor="new-student">Neuer Schüler</label>
                                     <input
                                         id="new-student"
@@ -1120,7 +1119,6 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                 <button
                                     className="btn btn-primary"
                                     onClick={addStudent}
-                                    style={{ marginTop: '20px' }}
                                     aria-label="Schüler zur Liste hinzufügen"
                                     data-testid="add-student-button"
                                 >
@@ -1128,7 +1126,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                 </button>
                             </div>
 
-                            <div className="action-buttons" style={{ marginBottom: '20px' }}>
+                            <div className="action-buttons">
                                 <button className="btn btn-secondary" onClick={() => openAddAssignmentModal()} disabled={data.categories.length === 0}>
                                     Test hinzufügen
                                 </button>
@@ -1167,70 +1165,50 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                 </div>
                             ) : (
                                 <>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px', flexWrap: 'wrap', gap: '15px' }}>
+                                    <div className="table-meta">
                                         <div className="student-count">
                                             {getSortedStudents().length} / {data.students.length} Schüler
                                             {filterText || filterMode !== 'none' ? ' (gefiltert)' : ''}
                                             {(() => {
                                                 const stats = getClassStatistics();
                                                 return stats && (
-                                                    <span style={{ marginLeft: '15px', color: '#4a4a4a', fontSize: '13px' }}>
-                                                        | Klassendurchschnitt: <strong>{formatGrade(stats.classAverage)}</strong>
-                                                        | Beste: <strong>{formatGrade(stats.best)}</strong>
-                                                        | Schlechteste: <strong>{formatGrade(stats.worst)}</strong>
-                                                    </span>
+                                                    <>
+                                                        <span>Klassendurchschnitt <strong>{formatGrade(stats.classAverage)}</strong></span>
+                                                        <span>Beste <strong>{formatGrade(stats.best)}</strong></span>
+                                                        <span>Schlechteste <strong>{formatGrade(stats.worst)}</strong></span>
+                                                    </>
                                                 );
                                             })()}
                                         </div>
-                                        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                                        <div className="filter-bar">
                                             <input
                                                 type="text"
                                                 placeholder="Schüler suchen" aria-label="Schüler suchen"
                                                 value={filterText}
                                                 onChange={(e) => setFilterText(e.target.value)}
-                                                style={{
-                                                    padding: '6px 12px',
-                                                    fontSize: '13px',
-                                                    borderRadius: '4px',
-                                                    border: '1px solid #ddd',
-                                                    minWidth: '150px'
-                                                }}
                                             />
                                             <select
+                                                aria-label="Filter"
                                                 value={filterMode}
                                                 onChange={(e) => setFilterMode(e.target.value)}
-                                                style={{
-                                                    padding: '6px 10px',
-                                                    fontSize: '13px',
-                                                    borderRadius: '4px',
-                                                    border: '1px solid #ddd'
-                                                }}
                                             >
                                                 <option value="none">Alle anzeigen</option>
                                                 <option value="failing">{scale.failingLabel}</option>
                                                 <option value="excellent">{scale.excellentLabel}</option>
                                                 <option value="absences">Ab 3 Fehlstunden</option>
                                             </select>
-                                            <label style={{ fontSize: '13px', color: '#4a4a4a' }}>Sortieren:</label>
+                                            <label>Sortieren:</label>
                                             <select
                                                 value={sortMode}
                                                 onChange={(e) => setSortMode(e.target.value)}
-                                                style={{ padding: '6px 10px', fontSize: '13px', borderRadius: '4px', border: '1px solid #ddd' }}
                                                 aria-label="Sortierung auswählen"
                                             >
                                                 <option value="name">Nach Name</option>
                                                 <option value="average">Nach Durchschnitt</option>
                                             </select>
                                             <button
+                                                className="btn"
                                                 onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-                                                style={{
-                                                    padding: '6px 12px',
-                                                    fontSize: '16px',
-                                                    borderRadius: '4px',
-                                                    border: '1px solid #ddd',
-                                                    background: 'white',
-                                                    cursor: 'pointer'
-                                                }}
                                                 aria-label={`Sortierreihenfolge: ${sortOrder === 'asc' ? 'Aufsteigend' : 'Absteigend'}`}
                                                 title={sortOrder === 'asc' ? 'Aufsteigend' : 'Absteigend'}
                                             >
@@ -1239,7 +1217,6 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                             <button
                                                 onClick={() => window.print()}
                                                 className="btn btn-secondary"
-                                                style={{ padding: '6px 12px', fontSize: '13px' }}
                                                 aria-label="Notenliste drucken"
                                             >
                                                 Drucken
@@ -1250,8 +1227,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                                     setActiveTab('statistics');
                                                     setTimeout(() => window.print(), 100);
                                                 }}
-                                                className="btn btn-secondary"
-                                                style={{ padding: '6px 12px', fontSize: '13px' }}
+                                                className="btn btn-secondary print-stats"
                                                 aria-label="Statistiken drucken"
                                             >
                                                 Statistiken drucken
@@ -1262,30 +1238,28 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                         <table className="students-table" role="table" aria-label="Schülernoten">
                                             <thead>
                                                 <tr role="row">
-                                                    <th style={{ position: 'sticky', left: 0, background: '#f8f9fa', zIndex: 10 }}>Name</th>
+                                                    <th>Name</th>
                                                     {data.categories.map(cat => (
                                                         <React.Fragment key={cat.id}>
                                                             {cat.assignments.map(assignment => (
                                                                 <th
                                                                     key={`${cat.id}-${assignment.id}`}
                                                                     title={assignment.notes || ''}
-                                                                    style={{ cursor: assignment.notes ? 'help' : 'default' }}
+                                                                    className={assignment.notes ? 'has-note' : undefined}
                                                                 >
                                                                     {assignment.name}
-                                                                    {assignment.notes && <span style={{ marginLeft: '4px', fontSize: '12px' }}>(Notiz)</span>}
-                                                                    <br />
-                                                                    <small style={{ color: '#7f8c8d' }}>({cat.name})</small>
+                                                                    {assignment.notes && <span> (Notiz)</span>}
+                                                                    <small>{cat.name}</small>
                                                                 </th>
                                                             ))}
-                                                            <th style={{ background: '#e8f5e9', fontWeight: 'bold' }}>
+                                                            <th className="col-category">
                                                                 {cat.name} Ø
-                                                                <br />
-                                                                <small>({cat.weight}%)</small>
+                                                                <small>{cat.weight} %</small>
                                                             </th>
                                                         </React.Fragment>
                                                     ))}
-                                                    <th style={{ background: '#fff3e0', fontWeight: 'bold' }}>Gesamt Ø</th>
-                                                    <th style={{ background: '#ffebee' }}>Fehlstunden</th>
+                                                    <th className="col-total">Gesamt Ø</th>
+                                                    <th className="col-absence">Fehlstunden</th>
                                                     <th>Bemerkungen</th>
                                                     <th>Aktionen</th>
                                                 </tr>
@@ -1297,7 +1271,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
 
                                                     return (
                                                         <tr key={student.id}>
-                                                            <td style={{ position: 'sticky', left: 0, background: 'white', fontWeight: '500', zIndex: 5 }}>
+                                                            <td>
                                                                 {student.name}
                                                             </td>
                                                             {data.categories.map(cat => {
@@ -1326,7 +1300,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                                                                 </td>
                                                                             );
                                                                         })}
-                                                                        <td style={{ background: '#f1f8f4', fontWeight: '600' }}>
+                                                                        <td className="col-category">
                                                                             {formatGrade(categoryAvg)}
                                                                         </td>
                                                                     </React.Fragment>
@@ -1334,15 +1308,11 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                                             })}
                                                             <td
                                                                 className="average-cell"
-                                                                style={{
-                                                                    background: gradeColor || '#fff8e1',
-                                                                    color: gradeColor ? 'white' : 'inherit',
-                                                                    fontWeight: 'bold'
-                                                                }}
+                                                                style={gradeColor ? { background: gradeColor, color: textOn(gradeColor) } : undefined}
                                                             >
                                                                 {formatGrade(overallAverage)}
                                                             </td>
-                                                            <td style={{ textAlign: 'center', background: '#ffebee', fontWeight: '600', color: '#c62828' }}>
+                                                            <td className="col-absence">
                                                                 {countAbsences(student.id) || '-'}
                                                             </td>
                                                             <td>
@@ -1355,19 +1325,17 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                                                     placeholder="Bemerkungen..."
                                                                 />
                                                             </td>
-                                                            <td style={{ whiteSpace: 'nowrap' }}>
+                                                            <td className="row-actions">
                                                                 <button
                                                                     className="btn btn-secondary"
                                                                     onClick={() => showTargetGrade(student)}
                                                                     disabled={data.categories.length === 0}
-                                                                    style={{ padding: '5px 10px', fontSize: '12px', marginRight: '5px' }}
                                                                 >
                                                                     Zielnote
                                                                 </button>
                                                                 <button
                                                                     className="btn btn-danger"
                                                                     onClick={() => deleteStudent(student.id)}
-                                                                    style={{ padding: '5px 10px', fontSize: '12px' }}
                                                                 >
                                                                     Löschen
                                                                 </button>
@@ -1389,7 +1357,6 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                     role="tabpanel"
                     aria-labelledby="tab-statistics"
                     hidden={activeTab !== 'statistics'}
-                    style={{ display: activeTab === 'statistics' ? 'block' : 'none' }}
                 >
                     {activeTab === 'statistics' && (
                         <div className="stats-page">
@@ -1461,10 +1428,8 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                                                 <span>{count} Schüler ({formatGrade(percentage, 1)} %)</span>
                                                             </div>
                                                             <div className="grade-distribution-track">
-                                                                <div style={{ width: `${percentage}%`, background: color, minWidth: count > 0 ? '34px' : '0' }}>
-                                                                    <div className="grade-distribution-fill" style={{ background: color, width: '100%' }}>
-                                                                        {count > 0 && count}
-                                                                    </div>
+                                                                <div className="grade-distribution-fill" style={{ width: `${percentage}%`, minWidth: count > 0 ? '34px' : 0, padding: count > 0 ? undefined : 0, background: color, color: textOn(color) }}>
+                                                                    {count > 0 && count}
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -1494,7 +1459,6 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                     role="tabpanel"
                     aria-labelledby="tab-settings"
                     hidden={activeTab !== 'settings'}
-                    style={{ display: activeTab === 'settings' ? 'block' : 'none' }}
                 >
                     {activeTab === 'settings' && (
                         <div className="settings-grid">
@@ -1505,7 +1469,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                 </p>
                                 <div className="settings-box-row">
                                     {customShortcuts.map((shortcut, index) => (
-                                        <div key={index} className="shortcut-row settings-box-row">
+                                        <div key={index} className="shortcut-row">
                                             <input
                                                 className="shortcut-input"
                                                 type="text"
@@ -1515,7 +1479,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                                     newShortcuts[index].shortcut = e.target.value;
                                                     setCustomShortcuts(newShortcuts);
                                                 }}
-                                                placeholder="Kürzel (z.B. k)"
+                                                placeholder="Kürzel" aria-label="Kürzel"
                                                 maxLength={3}
                                             />
                                             {/* Entfernt: separates Label-Feld. Beschreibung dient als Anzeige. */}
@@ -1528,9 +1492,10 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                                     newShortcuts[index].description = e.target.value;
                                                     setCustomShortcuts(newShortcuts);
                                                 }}
-                                                placeholder="Beschreibung/Anzeige"
+                                                placeholder="Beschreibung" aria-label="Bedeutung des Kürzels"
                                             />
                                             <button
+                                                aria-label="Kürzel entfernen"
                                                 className="btn btn-danger settings-shortcut-btn"
                                                 onClick={() => {
                                                     const newShortcuts = customShortcuts.filter((_, i) => i !== index);
@@ -1543,7 +1508,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                     ))}
                                 </div>
                                 <button
-                                    className="btn btn-primary settings-compact-btn"
+                                    className="btn btn-secondary settings-compact-btn"
                                     onClick={() => {
                                         setCustomShortcuts([...customShortcuts, { shortcut: '', description: '' }]);
                                     }}
@@ -1558,13 +1523,13 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                     Wähle eine Vorlage für dein Fach (ersetzt nur Kategorien, Schüler bleiben erhalten):
                                 </p>
                                 <div className="settings-flex-row">
-                                    <button className="btn btn-primary settings-compact-btn" onClick={() => applyTemplate('grundschule')}>
+                                    <button className="btn btn-secondary settings-compact-btn" onClick={() => applyTemplate('grundschule')}>
                                         Grundschule
                                     </button>
-                                    <button className="btn btn-primary settings-compact-btn" onClick={() => applyTemplate('gymnasium')}>
+                                    <button className="btn btn-secondary settings-compact-btn" onClick={() => applyTemplate('gymnasium')}>
                                         Gymnasium
                                     </button>
-                                    <button className="btn btn-primary settings-compact-btn" onClick={() => applyTemplate('sport')}>
+                                    <button className="btn btn-secondary settings-compact-btn" onClick={() => applyTemplate('sport')}>
                                         Sport
                                     </button>
                                 </div>
@@ -1585,22 +1550,23 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                 <div className="category-list">
                                     {data.categories.map(cat => (
                                         <div key={cat.id} className="settings-box">
-                                            <div className="category-item settings-box-row">
+                                            <div className="category-item">
                                                 <input
                                                     type="text"
                                                     value={cat.name}
                                                     onChange={(e) => updateCategory(cat.id, 'name', e.target.value)}
-                                                    placeholder="Kategorie-Name"
+                                                    placeholder="Kategorie-Name" aria-label="Name der Kategorie"
                                                     className="settings-category-name"
                                                 />
                                                 <input
                                                     type="number"
                                                     value={cat.weight}
                                                     onChange={(e) => updateCategory(cat.id, 'weight', parseFloat(e.target.value) || 0)}
-                                                    placeholder="Gewichtung %"
+                                                    placeholder="%" aria-label={`Gewichtung von ${cat.name} in Prozent`}
                                                     className="settings-weight-input"
                                                 />
-                                                <button
+                                                <span aria-hidden="true">%</span>
+                                                <button aria-label={`Kategorie ${cat.name} löschen`}
                                                     className="btn btn-danger settings-shortcut-btn"
                                                     onClick={() => deleteCategory(cat.id)}
                                                 >
@@ -1619,14 +1585,14 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                                                 type="text"
                                                                 value={assignment.name}
                                                                 onChange={(e) => renameAssignment(cat.id, assignment.id, e.target.value)}
-                                                                placeholder="Test/Arbeit Name"
+                                                                placeholder="Name des Tests" aria-label="Name des Tests"
                                                                 className="settings-assignment-name"
                                                             />
                                                             {cat.assignments.length > 1 && (
                                                                 <button
                                                                     className="btn btn-secondary settings-assignment-delete"
                                                                     onClick={() => deleteAssignment(cat.id, assignment.id)}
-                                                                    title="Test löschen"
+                                                                    title="Test löschen" aria-label="Test löschen"
                                                                 >
                                                                     ✕
                                                                 </button>
@@ -1637,14 +1603,14 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                                                 type="text"
                                                                 value={assignment.notes || ''}
                                                                 onChange={(e) => updateAssignmentNotes(cat.id, assignment.id, e.target.value)}
-                                                                placeholder="Notizen (z.B. Thema: Bruchrechnung, Schwierigkeit: mittel)"
+                                                                placeholder="Notiz zum Test" aria-label="Notiz zum Test"
                                                                 className="settings-assignment-notes"
                                                             />
                                                         </div>
                                                     </div>
                                                 ))}
                                                 <button
-                                                    className="btn btn-primary settings-add-assignment"
+                                                    className="btn btn-secondary settings-add-assignment"
                                                     onClick={() => addAssignment(cat.id)}
                                                 >
                                                     + Test/Arbeit hinzufügen
@@ -1653,7 +1619,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                         </div>
                                     ))}
                                 </div>
-                                <button className="btn btn-primary settings-add-category" onClick={addCategory}>
+                                <button className="btn btn-secondary settings-add-category" onClick={addCategory}>
                                     + Kategorie hinzufügen
                                 </button>
                                 {(() => {
@@ -1692,7 +1658,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
 
                             <div className="settings-card">
                                 <h2>Farbliche Markierung</h2>
-                                <div className="input-group settings-box-row">
+                                <div>
                                     <label className="settings-color-toggle">
                                         <input
                                             type="checkbox"
@@ -1720,7 +1686,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                                             colorGrading: { ...prev.colorGrading, ranges: newRanges }
                                                         }));
                                                     }}
-                                                    className="settings-color-picker"
+                                                    className="settings-color-picker" aria-label={`Farbe bis ${range.max}`}
                                                 />
                                                 <span className="settings-color-max">bis {range.max}</span>
                                                 <input
@@ -1735,7 +1701,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                                                         }));
                                                     }}
                                                     className="settings-color-label"
-                                                    placeholder="Beschreibung"
+                                                    placeholder="Beschreibung" aria-label={`Beschreibung bis ${range.max}`}
                                                 />
                                             </div>
                                         ))}
@@ -1766,7 +1732,6 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                     role="tabpanel"
                     aria-labelledby="tab-help"
                     hidden={activeTab !== 'help'}
-                    style={{ display: activeTab === 'help' ? 'block' : 'none' }}
                 >
                     {activeTab === 'help' && (
                         <div className="help-page">
@@ -1918,11 +1883,8 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                 <div className="app-footer-title">Noten bleiben in diesem Browser</div>
                 <div className="app-footer-links">
                     <a href="datenschutz.html">Datenschutz</a>
-                    <span>|</span>
                     <a href="impressum.html">Impressum</a>
-                    <span>|</span>
                     <a href="support.html">Fehler melden</a>
-                    <span>|</span>
                     <a href="https://github.com/phismith91/notenschluss" target="_blank" rel="noopener noreferrer">GitHub</a>
                 </div>
                 <div>
@@ -1932,7 +1894,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
 
             {appDialog.open && (
                 <div
-                    className="app-dialog-backdrop"
+                    className="app-dialog-backdrop is-top"
                     role="presentation"
                     onClick={() => closeDialog(appDialog.type === 'alert' ? true : appDialog.type === 'prompt' ? null : false)}
                 >
@@ -1944,7 +1906,7 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
                         onClick={(event) => event.stopPropagation()}
                     >
                         <h3 id="app-dialog-title">{appDialog.title}</h3>
-                        <p style={{ whiteSpace: 'pre-line' }}>{appDialog.message}</p>
+                        <p>{appDialog.message}</p>
                         {appDialog.type === 'prompt' && (
                             <input
                                 className="app-dialog-input"
@@ -1979,124 +1941,46 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
 
             {/* Passwort-Modal */}
             {passwordModal.show && (
-                <div style={{
-                    position: 'fixed',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    background: 'rgba(0,0,0,0.6)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    zIndex: 9999
-                }}>
-                    <div style={{
-                        background: darkMode ? '#2c3e50' : 'white',
-                        color: darkMode ? '#ecf0f1' : '#2c3e50',
-                        padding: '30px',
-                        borderRadius: '8px',
-                        width: 'min(400px, 94vw)',
-                        maxWidth: '500px',
-                        boxShadow: '0 4px 20px rgba(0,0,0,0.3)'
-                    }}>
-                        <h3 style={{ marginTop: 0, marginBottom: '20px' }}>
-                            {passwordModal.mode === 'export' ? 'Backup verschlüsseln' : 'Backup entschlüsseln'}
-                        </h3>
-
-                        <div style={{ marginBottom: '15px' }}>
-                            <label style={{ display: 'block', marginBottom: '5px', fontWeight: '600' }}>
-                                Passwort {passwordModal.mode === 'export' ? '(mind. 8 Zeichen)' : ''}:
-                            </label>
-                            <div style={{ position: 'relative' }}>
+                <div className="app-dialog-backdrop">
+                    <div className="app-dialog" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+                        <h2 id="pw-title">{passwordModal.mode === 'export' ? 'Backup verschlüsseln' : 'Backup entschlüsseln'}</h2>
+                        <div className="input-group">
+                            <label htmlFor="pw">Passwort{passwordModal.mode === 'export' ? ' (mindestens 8 Zeichen)' : ''}</label>
+                            <div className="password-row">
                                 <input
+                                    id="pw"
                                     type={passwordModal.showPassword ? 'text' : 'password'}
                                     value={passwordModal.password}
                                     onChange={(e) => setPasswordModal({ ...passwordModal, password: e.target.value })}
-                                    style={{
-                                        width: '100%',
-                                        padding: '10px',
-                                        paddingRight: '70px',
-                                        fontSize: '14px',
-                                        border: darkMode ? '1px solid #34495e' : '1px solid #ddd',
-                                        borderRadius: '4px',
-                                        background: darkMode ? '#34495e' : 'white',
-                                        color: darkMode ? '#ecf0f1' : '#2c3e50',
-                                        boxSizing: 'border-box'
-                                    }}
                                     autoFocus
                                     onKeyDown={(e) => {
-                                        if (e.key === 'Enter') {
-                                            if (passwordModal.mode === 'export') {
-                                                if (passwordModal.password === passwordModal.confirmPassword) {
-                                                    performEncryptedExport();
-                                                }
-                                            } else {
-                                                performEncryptedImport();
-                                            }
-                                        }
+                                        if (e.key !== 'Enter') return;
+                                        if (passwordModal.mode === 'import') performEncryptedImport();
+                                        else if (passwordModal.password === passwordModal.confirmPassword) performEncryptedExport();
                                     }}
                                 />
-                                <button
-                                    onClick={() => setPasswordModal({ ...passwordModal, showPassword: !passwordModal.showPassword })}
-                                    style={{
-                                        position: 'absolute',
-                                        right: '8px',
-                                        top: '50%',
-                                        transform: 'translateY(-50%)',
-                                        background: 'none',
-                                        border: 'none',
-                                        cursor: 'pointer',
-                                        fontSize: '12px',
-                                        padding: '5px'
-                                    }}
-                                    title={passwordModal.showPassword ? 'Passwort verbergen' : 'Passwort anzeigen'}
-                                >
-                                    {passwordModal.showPassword ? 'Aus' : 'Zeigen'}
+                                <button className="btn" onClick={() => setPasswordModal({ ...passwordModal, showPassword: !passwordModal.showPassword })}>
+                                    {passwordModal.showPassword ? 'Verbergen' : 'Zeigen'}
                                 </button>
                             </div>
                         </div>
-
                         {passwordModal.mode === 'export' && (
-                            <div style={{ marginBottom: '20px' }}>
-                                <label style={{ display: 'block', marginBottom: '5px', fontWeight: '600' }}>
-                                    Passwort bestätigen:
-                                </label>
+                            <div className="input-group">
+                                <label htmlFor="pw-again">Passwort bestätigen</label>
                                 <input
+                                    id="pw-again"
                                     type={passwordModal.showPassword ? 'text' : 'password'}
                                     value={passwordModal.confirmPassword}
                                     onChange={(e) => setPasswordModal({ ...passwordModal, confirmPassword: e.target.value })}
-                                    style={{
-                                        width: '100%',
-                                        padding: '10px',
-                                        fontSize: '14px',
-                                        border: darkMode ? '1px solid #34495e' : '1px solid #ddd',
-                                        borderRadius: '4px',
-                                        background: darkMode ? '#34495e' : 'white',
-                                        color: darkMode ? '#ecf0f1' : '#2c3e50',
-                                        boxSizing: 'border-box'
-                                    }}
                                     onKeyDown={(e) => {
-                                        if (e.key === 'Enter' && passwordModal.password === passwordModal.confirmPassword) {
-                                            performEncryptedExport();
-                                        }
+                                        if (e.key === 'Enter' && passwordModal.password === passwordModal.confirmPassword) performEncryptedExport();
                                     }}
                                 />
                             </div>
                         )}
-
-                        <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-                            <button
-                                className="btn btn-secondary"
-                                onClick={() => setPasswordModal({ ...passwordModal, show: false })}
-                            >
-                                Abbrechen
-                            </button>
-                            <button
-                                className="btn btn-primary"
-                                onClick={passwordModal.mode === 'export' ? performEncryptedExport : performEncryptedImport}
-                                
-                            >
+                        <div className="app-dialog-actions">
+                            <button className="btn btn-secondary" onClick={() => setPasswordModal({ ...passwordModal, show: false })}>Abbrechen</button>
+                            <button className="btn btn-primary" onClick={passwordModal.mode === 'export' ? performEncryptedExport : performEncryptedImport}>
                                 {passwordModal.mode === 'export' ? 'Verschlüsseln & Speichern' : 'Entschlüsseln & Laden'}
                             </button>
                         </div>
@@ -2106,45 +1990,21 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
 
             {/* Add-Assignment Modal */}
             {showAddAssignmentModal && (
-                <div style={{
-                    position: 'fixed',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    background: 'rgba(0,0,0,0.6)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    zIndex: 10000
-                }}>
-                    <div style={{
-                        background: darkMode ? '#222' : 'white',
-                        color: darkMode ? '#fff' : '#2c3e50',
-                        padding: '20px',
-                        borderRadius: '8px',
-                        width: 'min(360px, 94vw)',
-                        maxWidth: '520px',
-                        boxShadow: '0 6px 30px rgba(0,0,0,0.4)'
-                    }} role="dialog" aria-modal="true" aria-label="Test hinzufügen">
-                        <h3 style={{ marginTop: 0, marginBottom: '10px' }}>Test/Arbeit hinzufügen</h3>
-
-                        <div style={{ marginBottom: '10px' }}>
-                            <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600 }}>Kategorie</label>
-                            <select value={modalAssignmentCategoryId || ''} onChange={(e) => setModalAssignmentCategoryId(parseInt(e.target.value, 10))} style={{ width: '100%', padding: '8px', borderRadius: '4px', border: darkMode ? '1px solid #444' : '1px solid #ddd', background: darkMode ? '#2a2a2a' : 'white', color: darkMode ? '#fff' : '#2c3e50' }}>
-                                <option value="" disabled>-- Kategorie wählen --</option>
-                                {data.categories.map(c => (
-                                    <option key={c.id} value={c.id}>{c.name} ({c.weight}%)</option>
-                                ))}
+                <div className="app-dialog-backdrop">
+                    <div className="app-dialog" role="dialog" aria-modal="true" aria-labelledby="test-title">
+                        <h2 id="test-title">Test/Arbeit hinzufügen</h2>
+                        <div className="input-group">
+                            <label htmlFor="test-category">Kategorie</label>
+                            <select id="test-category" value={modalAssignmentCategoryId || ''} onChange={(e) => setModalAssignmentCategoryId(parseInt(e.target.value, 10))}>
+                                <option value="" disabled>Kategorie wählen</option>
+                                {data.categories.map(c => <option key={c.id} value={c.id}>{c.name} ({c.weight} %)</option>)}
                             </select>
                         </div>
-
-                        <div style={{ marginBottom: '15px' }}>
-                            <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600 }}>Name des Tests/der Arbeit</label>
-                            <input value={modalAssignmentName} onChange={(e) => setModalAssignmentName(e.target.value)} placeholder="z.B. Klausur 2" onKeyDown={(e) => { if (e.key === 'Enter') confirmAddAssignmentModal(); }} style={{ width: '100%', padding: '8px', borderRadius: '4px', border: darkMode ? '1px solid #444' : '1px solid #ddd', background: darkMode ? '#2a2a2a' : 'white', color: darkMode ? '#fff' : '#2c3e50' }} autoFocus />
+                        <div className="input-group">
+                            <label htmlFor="test-name">Name des Tests/der Arbeit</label>
+                            <input id="test-name" value={modalAssignmentName} onChange={(e) => setModalAssignmentName(e.target.value)} placeholder="z.B. Klausur 2" onKeyDown={(e) => { if (e.key === 'Enter') confirmAddAssignmentModal(); }} autoFocus />
                         </div>
-
-                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                        <div className="app-dialog-actions">
                             <button className="btn btn-secondary" onClick={closeAddAssignmentModal}>Abbrechen</button>
                             <button className="btn btn-primary" onClick={confirmAddAssignmentModal}>Hinzufügen</button>
                         </div>

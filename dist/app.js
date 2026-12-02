@@ -43,6 +43,11 @@
   function isBackup(data) {
     return Boolean(data && typeof data.classInfo === "object" && data.classInfo && Array.isArray(data.categories) && data.categories.every((c) => c && Array.isArray(c.assignments)) && Array.isArray(data.students) && data.students.every((s) => s && typeof s.name === "string" && Array.isArray(s.grades)));
   }
+  function textOn(hex) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return (light + 0.05) / 0.05 > 1.05 / (light + 0.05) ? "#000000" : "#ffffff";
+  }
 
   // src/scales.js
   var range = (max, color, label) => ({ max, color, label });
@@ -203,6 +208,7 @@
   function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, onAddClass, onRemoveClass }) {
     const [data, setData] = useState(initialData);
     const scale2 = getScale(data);
+    const [classInfoOpen, setClassInfoOpen] = useState(() => window.innerWidth > 640 || !initialData.classInfo.name);
     const [activeTab, setActiveTab] = useState("students");
     const [newStudentName, setNewStudentName] = useState("");
     const [showHelp, setShowHelp] = useState(false);
@@ -322,10 +328,8 @@
       localStorage.setItem("notenmanager_darkmode", JSON.stringify(darkMode));
       if (darkMode) {
         document.body.classList.add("dark-mode");
-        document.body.style.background = "#1a1a1a";
       } else {
         document.body.classList.remove("dark-mode");
-        document.body.style.background = "#f5f5f5";
       }
     }, [darkMode]);
     useEffect(() => {
@@ -976,13 +980,12 @@ Welchen Durchschnitt soll \u201E${category.name}\u201C erreichen?`,
 
 ${text}`, { confirmLabel: "Schlie\xDFen" });
     };
-    return /* @__PURE__ */ react_global_default.createElement("div", { className: "container" }, /* @__PURE__ */ react_global_default.createElement("header", null, /* @__PURE__ */ react_global_default.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "20px", flexWrap: "wrap", gap: "20px" } }, /* @__PURE__ */ react_global_default.createElement("div", null, /* @__PURE__ */ react_global_default.createElement("h1", null, "Notenschluss"), (data.classInfo.name || data.classInfo.subject || data.classInfo.year) && /* @__PURE__ */ react_global_default.createElement("div", { style: { fontSize: "16px", color: "#4a4a4a", marginTop: "5px", marginBottom: "10px" } }, /* @__PURE__ */ react_global_default.createElement("strong", null, data.classInfo.name || "Klasse"), data.classInfo.subject && ` | ${data.classInfo.subject}`, data.classInfo.year && ` | ${data.classInfo.year}`, data.classInfo.teacher && /* @__PURE__ */ react_global_default.createElement("span", { style: { marginLeft: "10px", fontSize: "14px", color: "#888" } }, "(", data.classInfo.teacher, ")")), /* @__PURE__ */ react_global_default.createElement("p", { className: "privacy-line" }, "Namen und Noten bleiben in diesem Browser. Sie sind dort nicht verschl\xFCsselt, sperre also dein Ger\xE4t.")), /* @__PURE__ */ react_global_default.createElement("div", { style: { display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" } }, /* @__PURE__ */ react_global_default.createElement(
+    return /* @__PURE__ */ react_global_default.createElement("div", { className: "container" }, /* @__PURE__ */ react_global_default.createElement("header", null, /* @__PURE__ */ react_global_default.createElement("div", { className: "app-header" }, /* @__PURE__ */ react_global_default.createElement("div", null, /* @__PURE__ */ react_global_default.createElement("h1", null, "Notenschluss"), (data.classInfo.name || data.classInfo.subject || data.classInfo.year) && /* @__PURE__ */ react_global_default.createElement("div", { className: "class-summary" }, /* @__PURE__ */ react_global_default.createElement("strong", null, data.classInfo.name || "Klasse"), data.classInfo.subject && ` | ${data.classInfo.subject}`, data.classInfo.year && ` | ${data.classInfo.year}`, data.classInfo.teacher && /* @__PURE__ */ react_global_default.createElement("span", null, " ", "(", data.classInfo.teacher, ")")), /* @__PURE__ */ react_global_default.createElement("p", { className: "privacy-line" }, "Namen und Noten bleiben in diesem Browser. Sie sind dort nicht verschl\xFCsselt, sperre also dein Ger\xE4t.")), /* @__PURE__ */ react_global_default.createElement("div", { className: "header-tools" }, /* @__PURE__ */ react_global_default.createElement(
       "button",
       {
         onClick: undo,
         disabled: historyIndex <= 0,
         className: "btn btn-secondary",
-        style: { padding: "8px 12px", opacity: historyIndex <= 0 ? 0.5 : 1 },
         title: "R\xFCckg\xE4ngig (Ctrl+Z)"
       },
       "R\xFCckg\xE4ngig"
@@ -992,7 +995,6 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
         onClick: redo,
         disabled: historyIndex >= history.length - 1,
         className: "btn btn-secondary",
-        style: { padding: "8px 12px", opacity: historyIndex >= history.length - 1 ? 0.5 : 1 },
         title: "Wiederholen (Ctrl+Y)"
       },
       "Wiederholen"
@@ -1003,11 +1005,10 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
           setDarkMode(!darkMode);
         },
         className: "btn btn-secondary",
-        style: { padding: "8px 12px", fontSize: "16px" },
         title: darkMode ? "Hell-Modus" : "Dunkel-Modus"
       },
       darkMode ? "Hell" : "Dunkel"
-    ))), /* @__PURE__ */ react_global_default.createElement("div", { className: "class-bar" }, /* @__PURE__ */ react_global_default.createElement("label", { htmlFor: "class-switch" }, "Klasse"), /* @__PURE__ */ react_global_default.createElement("select", { id: "class-switch", value: classId, onChange: (e) => onSwitchClass(e.target.value) }, Object.entries(classes).map(([id, c]) => /* @__PURE__ */ react_global_default.createElement("option", { key: id, value: id }, classLabel(id === classId ? data : c)))), /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-secondary", onClick: () => onAddClass(emptyClass()) }, "Neue Klasse")), /* @__PURE__ */ react_global_default.createElement("div", { className: "header-section" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "input-group" }, /* @__PURE__ */ react_global_default.createElement("label", { htmlFor: "class-name" }, "Klassenname"), /* @__PURE__ */ react_global_default.createElement(
+    ))), /* @__PURE__ */ react_global_default.createElement("div", { className: "class-bar" }, /* @__PURE__ */ react_global_default.createElement("label", { htmlFor: "class-switch" }, "Klasse"), /* @__PURE__ */ react_global_default.createElement("select", { id: "class-switch", value: classId, onChange: (e) => onSwitchClass(e.target.value) }, Object.entries(classes).map(([id, c]) => /* @__PURE__ */ react_global_default.createElement("option", { key: id, value: id }, classLabel(id === classId ? data : c)))), /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-secondary", onClick: () => onAddClass(emptyClass()) }, "Neue Klasse")), /* @__PURE__ */ react_global_default.createElement("details", { className: "class-info", open: classInfoOpen, onToggle: (e) => setClassInfoOpen(e.currentTarget.open) }, /* @__PURE__ */ react_global_default.createElement("summary", null, "Klassendaten"), /* @__PURE__ */ react_global_default.createElement("div", { className: "header-section" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "input-group" }, /* @__PURE__ */ react_global_default.createElement("label", { htmlFor: "class-name" }, "Klassenname"), /* @__PURE__ */ react_global_default.createElement(
       "input",
       {
         id: "class-name",
@@ -1047,7 +1048,7 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
         placeholder: "z.B. Frau M\xFCller",
         "aria-label": "Lehrername eingeben"
       }
-    )))), /* @__PURE__ */ react_global_default.createElement("nav", { "aria-label": "Hauptnavigation" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "tabs", role: "tablist" }, /* @__PURE__ */ react_global_default.createElement(
+    ))))), /* @__PURE__ */ react_global_default.createElement("nav", { "aria-label": "Hauptnavigation" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "tabs", role: "tablist" }, /* @__PURE__ */ react_global_default.createElement(
       "button",
       {
         id: "tab-students",
@@ -1101,10 +1102,9 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
         id: "students-panel",
         role: "tabpanel",
         "aria-labelledby": "tab-students",
-        hidden: activeTab !== "students",
-        style: { display: activeTab === "students" ? "block" : "none" }
+        hidden: activeTab !== "students"
       },
-      activeTab === "students" && /* @__PURE__ */ react_global_default.createElement(react_global_default.Fragment, null, /* @__PURE__ */ react_global_default.createElement("div", { className: "add-student-section" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "input-group", style: { flex: 1 } }, /* @__PURE__ */ react_global_default.createElement("label", { htmlFor: "new-student" }, "Neuer Sch\xFCler"), /* @__PURE__ */ react_global_default.createElement(
+      activeTab === "students" && /* @__PURE__ */ react_global_default.createElement(react_global_default.Fragment, null, /* @__PURE__ */ react_global_default.createElement("div", { className: "add-student-section" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "input-group" }, /* @__PURE__ */ react_global_default.createElement("label", { htmlFor: "new-student" }, "Neuer Sch\xFCler"), /* @__PURE__ */ react_global_default.createElement(
         "input",
         {
           id: "new-student",
@@ -1121,12 +1121,11 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
         {
           className: "btn btn-primary",
           onClick: addStudent,
-          style: { marginTop: "20px" },
           "aria-label": "Sch\xFCler zur Liste hinzuf\xFCgen",
           "data-testid": "add-student-button"
         },
         "+ Sch\xFCler hinzuf\xFCgen"
-      )), /* @__PURE__ */ react_global_default.createElement("div", { className: "action-buttons", style: { marginBottom: "20px" } }, /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-secondary", onClick: () => openAddAssignmentModal(), disabled: data.categories.length === 0 }, "Test hinzuf\xFCgen"), /* @__PURE__ */ react_global_default.createElement(
+      )), /* @__PURE__ */ react_global_default.createElement("div", { className: "action-buttons" }, /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-secondary", onClick: () => openAddAssignmentModal(), disabled: data.categories.length === 0 }, "Test hinzuf\xFCgen"), /* @__PURE__ */ react_global_default.createElement(
         "button",
         {
           className: "btn btn-secondary",
@@ -1153,47 +1152,34 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
             e.target.closest("details").open = false;
           }
         }
-      ))))), data.students.length === 0 ? /* @__PURE__ */ react_global_default.createElement("div", { className: "empty-state" }, /* @__PURE__ */ react_global_default.createElement("h2", null, "Noch keine Sch\xFCler"), /* @__PURE__ */ react_global_default.createElement("p", null, "F\xFCge den ersten Sch\xFCler hinzu, um zu starten.")) : /* @__PURE__ */ react_global_default.createElement(react_global_default.Fragment, null, /* @__PURE__ */ react_global_default.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "15px", flexWrap: "wrap", gap: "15px" } }, /* @__PURE__ */ react_global_default.createElement("div", { className: "student-count" }, getSortedStudents().length, " / ", data.students.length, " Sch\xFCler", filterText || filterMode !== "none" ? " (gefiltert)" : "", (() => {
+      ))))), data.students.length === 0 ? /* @__PURE__ */ react_global_default.createElement("div", { className: "empty-state" }, /* @__PURE__ */ react_global_default.createElement("h2", null, "Noch keine Sch\xFCler"), /* @__PURE__ */ react_global_default.createElement("p", null, "F\xFCge den ersten Sch\xFCler hinzu, um zu starten.")) : /* @__PURE__ */ react_global_default.createElement(react_global_default.Fragment, null, /* @__PURE__ */ react_global_default.createElement("div", { className: "table-meta" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "student-count" }, getSortedStudents().length, " / ", data.students.length, " Sch\xFCler", filterText || filterMode !== "none" ? " (gefiltert)" : "", (() => {
         const stats = getClassStatistics();
-        return stats && /* @__PURE__ */ react_global_default.createElement("span", { style: { marginLeft: "15px", color: "#4a4a4a", fontSize: "13px" } }, "| Klassendurchschnitt: ", /* @__PURE__ */ react_global_default.createElement("strong", null, formatGrade(stats.classAverage)), "| Beste: ", /* @__PURE__ */ react_global_default.createElement("strong", null, formatGrade(stats.best)), "| Schlechteste: ", /* @__PURE__ */ react_global_default.createElement("strong", null, formatGrade(stats.worst)));
-      })()), /* @__PURE__ */ react_global_default.createElement("div", { style: { display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" } }, /* @__PURE__ */ react_global_default.createElement(
+        return stats && /* @__PURE__ */ react_global_default.createElement(react_global_default.Fragment, null, /* @__PURE__ */ react_global_default.createElement("span", null, "Klassendurchschnitt ", /* @__PURE__ */ react_global_default.createElement("strong", null, formatGrade(stats.classAverage))), /* @__PURE__ */ react_global_default.createElement("span", null, "Beste ", /* @__PURE__ */ react_global_default.createElement("strong", null, formatGrade(stats.best))), /* @__PURE__ */ react_global_default.createElement("span", null, "Schlechteste ", /* @__PURE__ */ react_global_default.createElement("strong", null, formatGrade(stats.worst))));
+      })()), /* @__PURE__ */ react_global_default.createElement("div", { className: "filter-bar" }, /* @__PURE__ */ react_global_default.createElement(
         "input",
         {
           type: "text",
           placeholder: "Sch\xFCler suchen",
           "aria-label": "Sch\xFCler suchen",
           value: filterText,
-          onChange: (e) => setFilterText(e.target.value),
-          style: {
-            padding: "6px 12px",
-            fontSize: "13px",
-            borderRadius: "4px",
-            border: "1px solid #ddd",
-            minWidth: "150px"
-          }
+          onChange: (e) => setFilterText(e.target.value)
         }
       ), /* @__PURE__ */ react_global_default.createElement(
         "select",
         {
+          "aria-label": "Filter",
           value: filterMode,
-          onChange: (e) => setFilterMode(e.target.value),
-          style: {
-            padding: "6px 10px",
-            fontSize: "13px",
-            borderRadius: "4px",
-            border: "1px solid #ddd"
-          }
+          onChange: (e) => setFilterMode(e.target.value)
         },
         /* @__PURE__ */ react_global_default.createElement("option", { value: "none" }, "Alle anzeigen"),
         /* @__PURE__ */ react_global_default.createElement("option", { value: "failing" }, scale2.failingLabel),
         /* @__PURE__ */ react_global_default.createElement("option", { value: "excellent" }, scale2.excellentLabel),
         /* @__PURE__ */ react_global_default.createElement("option", { value: "absences" }, "Ab 3 Fehlstunden")
-      ), /* @__PURE__ */ react_global_default.createElement("label", { style: { fontSize: "13px", color: "#4a4a4a" } }, "Sortieren:"), /* @__PURE__ */ react_global_default.createElement(
+      ), /* @__PURE__ */ react_global_default.createElement("label", null, "Sortieren:"), /* @__PURE__ */ react_global_default.createElement(
         "select",
         {
           value: sortMode,
           onChange: (e) => setSortMode(e.target.value),
-          style: { padding: "6px 10px", fontSize: "13px", borderRadius: "4px", border: "1px solid #ddd" },
           "aria-label": "Sortierung ausw\xE4hlen"
         },
         /* @__PURE__ */ react_global_default.createElement("option", { value: "name" }, "Nach Name"),
@@ -1201,15 +1187,8 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
       ), /* @__PURE__ */ react_global_default.createElement(
         "button",
         {
+          className: "btn",
           onClick: () => setSortOrder(sortOrder === "asc" ? "desc" : "asc"),
-          style: {
-            padding: "6px 12px",
-            fontSize: "16px",
-            borderRadius: "4px",
-            border: "1px solid #ddd",
-            background: "white",
-            cursor: "pointer"
-          },
           "aria-label": `Sortierreihenfolge: ${sortOrder === "asc" ? "Aufsteigend" : "Absteigend"}`,
           title: sortOrder === "asc" ? "Aufsteigend" : "Absteigend"
         },
@@ -1219,7 +1198,6 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
         {
           onClick: () => window.print(),
           className: "btn btn-secondary",
-          style: { padding: "6px 12px", fontSize: "13px" },
           "aria-label": "Notenliste drucken"
         },
         "Drucken"
@@ -1230,26 +1208,24 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
             setActiveTab("statistics");
             setTimeout(() => window.print(), 100);
           },
-          className: "btn btn-secondary",
-          style: { padding: "6px 12px", fontSize: "13px" },
+          className: "btn btn-secondary print-stats",
           "aria-label": "Statistiken drucken"
         },
         "Statistiken drucken"
-      ))), /* @__PURE__ */ react_global_default.createElement("div", { className: "table-wrapper", role: "region", "aria-label": "Notentabelle" }, /* @__PURE__ */ react_global_default.createElement("table", { className: "students-table", role: "table", "aria-label": "Sch\xFClernoten" }, /* @__PURE__ */ react_global_default.createElement("thead", null, /* @__PURE__ */ react_global_default.createElement("tr", { role: "row" }, /* @__PURE__ */ react_global_default.createElement("th", { style: { position: "sticky", left: 0, background: "#f8f9fa", zIndex: 10 } }, "Name"), data.categories.map((cat) => /* @__PURE__ */ react_global_default.createElement(react_global_default.Fragment, { key: cat.id }, cat.assignments.map((assignment) => /* @__PURE__ */ react_global_default.createElement(
+      ))), /* @__PURE__ */ react_global_default.createElement("div", { className: "table-wrapper", role: "region", "aria-label": "Notentabelle" }, /* @__PURE__ */ react_global_default.createElement("table", { className: "students-table", role: "table", "aria-label": "Sch\xFClernoten" }, /* @__PURE__ */ react_global_default.createElement("thead", null, /* @__PURE__ */ react_global_default.createElement("tr", { role: "row" }, /* @__PURE__ */ react_global_default.createElement("th", null, "Name"), data.categories.map((cat) => /* @__PURE__ */ react_global_default.createElement(react_global_default.Fragment, { key: cat.id }, cat.assignments.map((assignment) => /* @__PURE__ */ react_global_default.createElement(
         "th",
         {
           key: `${cat.id}-${assignment.id}`,
           title: assignment.notes || "",
-          style: { cursor: assignment.notes ? "help" : "default" }
+          className: assignment.notes ? "has-note" : void 0
         },
         assignment.name,
-        assignment.notes && /* @__PURE__ */ react_global_default.createElement("span", { style: { marginLeft: "4px", fontSize: "12px" } }, "(Notiz)"),
-        /* @__PURE__ */ react_global_default.createElement("br", null),
-        /* @__PURE__ */ react_global_default.createElement("small", { style: { color: "#7f8c8d" } }, "(", cat.name, ")")
-      )), /* @__PURE__ */ react_global_default.createElement("th", { style: { background: "#e8f5e9", fontWeight: "bold" } }, cat.name, " \xD8", /* @__PURE__ */ react_global_default.createElement("br", null), /* @__PURE__ */ react_global_default.createElement("small", null, "(", cat.weight, "%)")))), /* @__PURE__ */ react_global_default.createElement("th", { style: { background: "#fff3e0", fontWeight: "bold" } }, "Gesamt \xD8"), /* @__PURE__ */ react_global_default.createElement("th", { style: { background: "#ffebee" } }, "Fehlstunden"), /* @__PURE__ */ react_global_default.createElement("th", null, "Bemerkungen"), /* @__PURE__ */ react_global_default.createElement("th", null, "Aktionen"))), /* @__PURE__ */ react_global_default.createElement("tbody", null, getSortedStudents().map((student) => {
+        assignment.notes && /* @__PURE__ */ react_global_default.createElement("span", null, " (Notiz)"),
+        /* @__PURE__ */ react_global_default.createElement("small", null, cat.name)
+      )), /* @__PURE__ */ react_global_default.createElement("th", { className: "col-category" }, cat.name, " \xD8", /* @__PURE__ */ react_global_default.createElement("small", null, cat.weight, " %")))), /* @__PURE__ */ react_global_default.createElement("th", { className: "col-total" }, "Gesamt \xD8"), /* @__PURE__ */ react_global_default.createElement("th", { className: "col-absence" }, "Fehlstunden"), /* @__PURE__ */ react_global_default.createElement("th", null, "Bemerkungen"), /* @__PURE__ */ react_global_default.createElement("th", null, "Aktionen"))), /* @__PURE__ */ react_global_default.createElement("tbody", null, getSortedStudents().map((student) => {
         const overallAverage = calculateAverage(student);
         const gradeColor = getGradeColor(overallAverage);
-        return /* @__PURE__ */ react_global_default.createElement("tr", { key: student.id }, /* @__PURE__ */ react_global_default.createElement("td", { style: { position: "sticky", left: 0, background: "white", fontWeight: "500", zIndex: 5 } }, student.name), data.categories.map((cat) => {
+        return /* @__PURE__ */ react_global_default.createElement("tr", { key: student.id }, /* @__PURE__ */ react_global_default.createElement("td", null, student.name), data.categories.map((cat) => {
           const categoryGrades = student.grades.filter((g) => g.categoryId === cat.id && !isShortcut(g.grade)).map((g) => g.grade);
           const categoryAvg = computeCategoryAverage(categoryGrades);
           return /* @__PURE__ */ react_global_default.createElement(react_global_default.Fragment, { key: cat.id }, cat.assignments.map((assignment) => {
@@ -1268,19 +1244,15 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
                 title: `Note (z.B. 2,5 oder 2.5)${customShortcuts.length > 0 ? " oder K\xFCrzel: " + customShortcuts.map((s) => `"${s.shortcut}"=${s.description || s.label || s.shortcut}`).join(", ") : ""}`
               }
             ));
-          }), /* @__PURE__ */ react_global_default.createElement("td", { style: { background: "#f1f8f4", fontWeight: "600" } }, formatGrade(categoryAvg)));
+          }), /* @__PURE__ */ react_global_default.createElement("td", { className: "col-category" }, formatGrade(categoryAvg)));
         }), /* @__PURE__ */ react_global_default.createElement(
           "td",
           {
             className: "average-cell",
-            style: {
-              background: gradeColor || "#fff8e1",
-              color: gradeColor ? "white" : "inherit",
-              fontWeight: "bold"
-            }
+            style: gradeColor ? { background: gradeColor, color: textOn(gradeColor) } : void 0
           },
           formatGrade(overallAverage)
-        ), /* @__PURE__ */ react_global_default.createElement("td", { style: { textAlign: "center", background: "#ffebee", fontWeight: "600", color: "#c62828" } }, countAbsences(student.id) || "-"), /* @__PURE__ */ react_global_default.createElement("td", null, /* @__PURE__ */ react_global_default.createElement(
+        ), /* @__PURE__ */ react_global_default.createElement("td", { className: "col-absence" }, countAbsences(student.id) || "-"), /* @__PURE__ */ react_global_default.createElement("td", null, /* @__PURE__ */ react_global_default.createElement(
           "input",
           {
             type: "text",
@@ -1290,21 +1262,19 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
             onChange: (e) => updateNotes(student.id, e.target.value),
             placeholder: "Bemerkungen..."
           }
-        )), /* @__PURE__ */ react_global_default.createElement("td", { style: { whiteSpace: "nowrap" } }, /* @__PURE__ */ react_global_default.createElement(
+        )), /* @__PURE__ */ react_global_default.createElement("td", { className: "row-actions" }, /* @__PURE__ */ react_global_default.createElement(
           "button",
           {
             className: "btn btn-secondary",
             onClick: () => showTargetGrade(student),
-            disabled: data.categories.length === 0,
-            style: { padding: "5px 10px", fontSize: "12px", marginRight: "5px" }
+            disabled: data.categories.length === 0
           },
           "Zielnote"
         ), /* @__PURE__ */ react_global_default.createElement(
           "button",
           {
             className: "btn btn-danger",
-            onClick: () => deleteStudent(student.id),
-            style: { padding: "5px 10px", fontSize: "12px" }
+            onClick: () => deleteStudent(student.id)
           },
           "L\xF6schen"
         )));
@@ -1315,8 +1285,7 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
         id: "statistics-panel",
         role: "tabpanel",
         "aria-labelledby": "tab-statistics",
-        hidden: activeTab !== "statistics",
-        style: { display: activeTab === "statistics" ? "block" : "none" }
+        hidden: activeTab !== "statistics"
       },
       activeTab === "statistics" && /* @__PURE__ */ react_global_default.createElement("div", { className: "stats-page" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "stats-header" }, /* @__PURE__ */ react_global_default.createElement("h2", null, data.classInfo.name || "Klasse", " - ", data.classInfo.subject || "Fach"), /* @__PURE__ */ react_global_default.createElement("p", { className: "stats-subline" }, "Schuljahr: ", data.classInfo.year || "Nicht angegeben", data.classInfo.teacher && ` | Lehrkraft: ${data.classInfo.teacher}`)), (() => {
         const stats = getClassStatistics();
@@ -1326,7 +1295,7 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
         return /* @__PURE__ */ react_global_default.createElement(react_global_default.Fragment, null, /* @__PURE__ */ react_global_default.createElement("h2", { className: "stats-title" }, "Klassen\xFCbersicht"), /* @__PURE__ */ react_global_default.createElement("div", { className: "stats-grid" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "stats-card stats-card--avg" }, /* @__PURE__ */ react_global_default.createElement("h3", null, "Klassendurchschnitt"), /* @__PURE__ */ react_global_default.createElement("div", { className: "stats-metric" }, formatGrade(stats.classAverage))), /* @__PURE__ */ react_global_default.createElement("div", { className: "stats-card stats-card--best" }, /* @__PURE__ */ react_global_default.createElement("h3", null, "Beste Note"), /* @__PURE__ */ react_global_default.createElement("div", { className: "stats-metric" }, formatGrade(stats.best))), /* @__PURE__ */ react_global_default.createElement("div", { className: "stats-card stats-card--worst" }, /* @__PURE__ */ react_global_default.createElement("h3", null, "Schlechteste Note"), /* @__PURE__ */ react_global_default.createElement("div", { className: "stats-metric" }, formatGrade(stats.worst))), /* @__PURE__ */ react_global_default.createElement("div", { className: "stats-card stats-card--count" }, /* @__PURE__ */ react_global_default.createElement("h3", null, "Sch\xFCler"), /* @__PURE__ */ react_global_default.createElement("div", { className: "stats-metric" }, stats.studentsWithGrades, "/", stats.totalStudents), /* @__PURE__ */ react_global_default.createElement("div", { className: "stats-caption" }, "mit Noten"))), /* @__PURE__ */ react_global_default.createElement("h2", { className: "stats-title" }, "Notenspiegel"), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-card" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "grade-distribution-list" }, stats.gradeDistribution.map(([label, count], i) => {
           const percentage = count / stats.studentsWithGrades * 100;
           const color = ["#23672b", "#46721f", "#7a6000", "#a34f00", "#b3261e", "#8c1d18"][i];
-          return /* @__PURE__ */ react_global_default.createElement("div", { key: label }, /* @__PURE__ */ react_global_default.createElement("div", { className: "grade-distribution-head" }, /* @__PURE__ */ react_global_default.createElement("span", null, /* @__PURE__ */ react_global_default.createElement("strong", null, data.scale === "punkte" ? `${label} Punkte` : `Note ${label}`)), /* @__PURE__ */ react_global_default.createElement("span", null, count, " Sch\xFCler (", formatGrade(percentage, 1), " %)")), /* @__PURE__ */ react_global_default.createElement("div", { className: "grade-distribution-track" }, /* @__PURE__ */ react_global_default.createElement("div", { style: { width: `${percentage}%`, background: color, minWidth: count > 0 ? "34px" : "0" } }, /* @__PURE__ */ react_global_default.createElement("div", { className: "grade-distribution-fill", style: { background: color, width: "100%" } }, count > 0 && count))));
+          return /* @__PURE__ */ react_global_default.createElement("div", { key: label }, /* @__PURE__ */ react_global_default.createElement("div", { className: "grade-distribution-head" }, /* @__PURE__ */ react_global_default.createElement("span", null, /* @__PURE__ */ react_global_default.createElement("strong", null, data.scale === "punkte" ? `${label} Punkte` : `Note ${label}`)), /* @__PURE__ */ react_global_default.createElement("span", null, count, " Sch\xFCler (", formatGrade(percentage, 1), " %)")), /* @__PURE__ */ react_global_default.createElement("div", { className: "grade-distribution-track" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "grade-distribution-fill", style: { width: `${percentage}%`, minWidth: count > 0 ? "34px" : 0, padding: count > 0 ? void 0 : 0, background: color, color: textOn(color) } }, count > 0 && count)));
         }))), /* @__PURE__ */ react_global_default.createElement("div", { className: "action-buttons" }, /* @__PURE__ */ react_global_default.createElement(
           "button",
           {
@@ -1343,10 +1312,9 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
         id: "settings-panel",
         role: "tabpanel",
         "aria-labelledby": "tab-settings",
-        hidden: activeTab !== "settings",
-        style: { display: activeTab === "settings" ? "block" : "none" }
+        hidden: activeTab !== "settings"
       },
-      activeTab === "settings" && /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-grid" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-card" }, /* @__PURE__ */ react_global_default.createElement("h2", null, "Noten-Shortcuts"), /* @__PURE__ */ react_global_default.createElement("p", { className: "settings-muted-text" }, 'Definiere K\xFCrzel f\xFCr besondere Eintr\xE4ge (z.B. "k" f\xFCr krank). Diese werden nicht in den Durchschnitt eingerechnet.'), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-box-row" }, customShortcuts.map((shortcut, index) => /* @__PURE__ */ react_global_default.createElement("div", { key: index, className: "shortcut-row settings-box-row" }, /* @__PURE__ */ react_global_default.createElement(
+      activeTab === "settings" && /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-grid" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-card" }, /* @__PURE__ */ react_global_default.createElement("h2", null, "Noten-Shortcuts"), /* @__PURE__ */ react_global_default.createElement("p", { className: "settings-muted-text" }, 'Definiere K\xFCrzel f\xFCr besondere Eintr\xE4ge (z.B. "k" f\xFCr krank). Diese werden nicht in den Durchschnitt eingerechnet.'), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-box-row" }, customShortcuts.map((shortcut, index) => /* @__PURE__ */ react_global_default.createElement("div", { key: index, className: "shortcut-row" }, /* @__PURE__ */ react_global_default.createElement(
         "input",
         {
           className: "shortcut-input",
@@ -1357,7 +1325,8 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
             newShortcuts[index].shortcut = e.target.value;
             setCustomShortcuts(newShortcuts);
           },
-          placeholder: "K\xFCrzel (z.B. k)",
+          placeholder: "K\xFCrzel",
+          "aria-label": "K\xFCrzel",
           maxLength: 3
         }
       ), /* @__PURE__ */ react_global_default.createElement(
@@ -1371,11 +1340,13 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
             newShortcuts[index].description = e.target.value;
             setCustomShortcuts(newShortcuts);
           },
-          placeholder: "Beschreibung/Anzeige"
+          placeholder: "Beschreibung",
+          "aria-label": "Bedeutung des K\xFCrzels"
         }
       ), /* @__PURE__ */ react_global_default.createElement(
         "button",
         {
+          "aria-label": "K\xFCrzel entfernen",
           className: "btn btn-danger settings-shortcut-btn",
           onClick: () => {
             const newShortcuts = customShortcuts.filter((_, i) => i !== index);
@@ -1386,19 +1357,20 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
       )))), /* @__PURE__ */ react_global_default.createElement(
         "button",
         {
-          className: "btn btn-primary settings-compact-btn",
+          className: "btn btn-secondary settings-compact-btn",
           onClick: () => {
             setCustomShortcuts([...customShortcuts, { shortcut: "", description: "" }]);
           }
         },
         "+ Neues K\xFCrzel hinzuf\xFCgen"
-      )), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-card" }, /* @__PURE__ */ react_global_default.createElement("h2", null, "Vorlagen"), /* @__PURE__ */ react_global_default.createElement("p", { className: "settings-muted-text" }, "W\xE4hle eine Vorlage f\xFCr dein Fach (ersetzt nur Kategorien, Sch\xFCler bleiben erhalten):"), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-flex-row" }, /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-primary settings-compact-btn", onClick: () => applyTemplate("grundschule") }, "Grundschule"), /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-primary settings-compact-btn", onClick: () => applyTemplate("gymnasium") }, "Gymnasium"), /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-primary settings-compact-btn", onClick: () => applyTemplate("sport") }, "Sport"))), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-card" }, /* @__PURE__ */ react_global_default.createElement("h2", null, "Notensystem"), /* @__PURE__ */ react_global_default.createElement("div", { className: "input-group" }, /* @__PURE__ */ react_global_default.createElement("label", { htmlFor: "scale" }, "System dieser Klasse"), /* @__PURE__ */ react_global_default.createElement("select", { id: "scale", value: data.scale || "de6", onChange: (e) => changeScale(e.target.value) }, Object.entries(SCALES).map(([id, s]) => /* @__PURE__ */ react_global_default.createElement("option", { key: id, value: id }, s.label))))), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-card" }, /* @__PURE__ */ react_global_default.createElement("h2", null, "Notenkategorien & Gewichtung"), /* @__PURE__ */ react_global_default.createElement("div", { className: "category-list" }, data.categories.map((cat) => /* @__PURE__ */ react_global_default.createElement("div", { key: cat.id, className: "settings-box" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "category-item settings-box-row" }, /* @__PURE__ */ react_global_default.createElement(
+      )), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-card" }, /* @__PURE__ */ react_global_default.createElement("h2", null, "Vorlagen"), /* @__PURE__ */ react_global_default.createElement("p", { className: "settings-muted-text" }, "W\xE4hle eine Vorlage f\xFCr dein Fach (ersetzt nur Kategorien, Sch\xFCler bleiben erhalten):"), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-flex-row" }, /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-secondary settings-compact-btn", onClick: () => applyTemplate("grundschule") }, "Grundschule"), /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-secondary settings-compact-btn", onClick: () => applyTemplate("gymnasium") }, "Gymnasium"), /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-secondary settings-compact-btn", onClick: () => applyTemplate("sport") }, "Sport"))), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-card" }, /* @__PURE__ */ react_global_default.createElement("h2", null, "Notensystem"), /* @__PURE__ */ react_global_default.createElement("div", { className: "input-group" }, /* @__PURE__ */ react_global_default.createElement("label", { htmlFor: "scale" }, "System dieser Klasse"), /* @__PURE__ */ react_global_default.createElement("select", { id: "scale", value: data.scale || "de6", onChange: (e) => changeScale(e.target.value) }, Object.entries(SCALES).map(([id, s]) => /* @__PURE__ */ react_global_default.createElement("option", { key: id, value: id }, s.label))))), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-card" }, /* @__PURE__ */ react_global_default.createElement("h2", null, "Notenkategorien & Gewichtung"), /* @__PURE__ */ react_global_default.createElement("div", { className: "category-list" }, data.categories.map((cat) => /* @__PURE__ */ react_global_default.createElement("div", { key: cat.id, className: "settings-box" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "category-item" }, /* @__PURE__ */ react_global_default.createElement(
         "input",
         {
           type: "text",
           value: cat.name,
           onChange: (e) => updateCategory(cat.id, "name", e.target.value),
           placeholder: "Kategorie-Name",
+          "aria-label": "Name der Kategorie",
           className: "settings-category-name"
         }
       ), /* @__PURE__ */ react_global_default.createElement(
@@ -1407,12 +1379,14 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
           type: "number",
           value: cat.weight,
           onChange: (e) => updateCategory(cat.id, "weight", parseFloat(e.target.value) || 0),
-          placeholder: "Gewichtung %",
+          placeholder: "%",
+          "aria-label": `Gewichtung von ${cat.name} in Prozent`,
           className: "settings-weight-input"
         }
-      ), /* @__PURE__ */ react_global_default.createElement(
+      ), /* @__PURE__ */ react_global_default.createElement("span", { "aria-hidden": "true" }, "%"), /* @__PURE__ */ react_global_default.createElement(
         "button",
         {
+          "aria-label": `Kategorie ${cat.name} l\xF6schen`,
           className: "btn btn-danger settings-shortcut-btn",
           onClick: () => deleteCategory(cat.id)
         },
@@ -1423,7 +1397,8 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
           type: "text",
           value: assignment.name,
           onChange: (e) => renameAssignment(cat.id, assignment.id, e.target.value),
-          placeholder: "Test/Arbeit Name",
+          placeholder: "Name des Tests",
+          "aria-label": "Name des Tests",
           className: "settings-assignment-name"
         }
       ), cat.assignments.length > 1 && /* @__PURE__ */ react_global_default.createElement(
@@ -1431,7 +1406,8 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
         {
           className: "btn btn-secondary settings-assignment-delete",
           onClick: () => deleteAssignment(cat.id, assignment.id),
-          title: "Test l\xF6schen"
+          title: "Test l\xF6schen",
+          "aria-label": "Test l\xF6schen"
         },
         "\u2715"
       )), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-assignment-notes-wrap" }, /* @__PURE__ */ react_global_default.createElement(
@@ -1440,17 +1416,18 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
           type: "text",
           value: assignment.notes || "",
           onChange: (e) => updateAssignmentNotes(cat.id, assignment.id, e.target.value),
-          placeholder: "Notizen (z.B. Thema: Bruchrechnung, Schwierigkeit: mittel)",
+          placeholder: "Notiz zum Test",
+          "aria-label": "Notiz zum Test",
           className: "settings-assignment-notes"
         }
       )))), /* @__PURE__ */ react_global_default.createElement(
         "button",
         {
-          className: "btn btn-primary settings-add-assignment",
+          className: "btn btn-secondary settings-add-assignment",
           onClick: () => addAssignment(cat.id)
         },
         "+ Test/Arbeit hinzuf\xFCgen"
-      ))))), /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-primary settings-add-category", onClick: addCategory }, "+ Kategorie hinzuf\xFCgen"), (() => {
+      ))))), /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-secondary settings-add-category", onClick: addCategory }, "+ Kategorie hinzuf\xFCgen"), (() => {
         const totalWeight = data.categories.reduce((sum, cat) => sum + cat.weight, 0);
         const isCorrect = totalWeight === 100;
         return /* @__PURE__ */ react_global_default.createElement("p", { className: `settings-weight-status ${isCorrect ? "settings-weight-status--ok" : "settings-weight-status--warn"}` }, "Gesamtgewichtung: ", totalWeight, "%", !isCorrect && " (Sollte 100% sein!)");
@@ -1464,7 +1441,7 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
         /* @__PURE__ */ react_global_default.createElement("option", { value: "up" }, "Immer aufrunden"),
         /* @__PURE__ */ react_global_default.createElement("option", { value: "down" }, "Immer abrunden"),
         /* @__PURE__ */ react_global_default.createElement("option", { value: "none" }, "Keine Rundung (3 Dezimalstellen)")
-      )), /* @__PURE__ */ react_global_default.createElement("p", { className: "settings-note" }, "Standard: 2,514 \u2192 2,51", /* @__PURE__ */ react_global_default.createElement("br", null), "Aufrunden: 2,511 \u2192 2,52", /* @__PURE__ */ react_global_default.createElement("br", null), "Abrunden: 2,519 \u2192 2,51", /* @__PURE__ */ react_global_default.createElement("br", null), "Keine: 2,5123 \u2192 2,512")), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-card" }, /* @__PURE__ */ react_global_default.createElement("h2", null, "Farbliche Markierung"), /* @__PURE__ */ react_global_default.createElement("div", { className: "input-group settings-box-row" }, /* @__PURE__ */ react_global_default.createElement("label", { className: "settings-color-toggle" }, /* @__PURE__ */ react_global_default.createElement(
+      )), /* @__PURE__ */ react_global_default.createElement("p", { className: "settings-note" }, "Standard: 2,514 \u2192 2,51", /* @__PURE__ */ react_global_default.createElement("br", null), "Aufrunden: 2,511 \u2192 2,52", /* @__PURE__ */ react_global_default.createElement("br", null), "Abrunden: 2,519 \u2192 2,51", /* @__PURE__ */ react_global_default.createElement("br", null), "Keine: 2,5123 \u2192 2,512")), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-card" }, /* @__PURE__ */ react_global_default.createElement("h2", null, "Farbliche Markierung"), /* @__PURE__ */ react_global_default.createElement("div", null, /* @__PURE__ */ react_global_default.createElement("label", { className: "settings-color-toggle" }, /* @__PURE__ */ react_global_default.createElement(
         "input",
         {
           type: "checkbox",
@@ -1487,7 +1464,8 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
               colorGrading: { ...prev.colorGrading, ranges: newRanges }
             }));
           },
-          className: "settings-color-picker"
+          className: "settings-color-picker",
+          "aria-label": `Farbe bis ${range2.max}`
         }
       ), /* @__PURE__ */ react_global_default.createElement("span", { className: "settings-color-max" }, "bis ", range2.max), /* @__PURE__ */ react_global_default.createElement(
         "input",
@@ -1503,7 +1481,8 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
             }));
           },
           className: "settings-color-label",
-          placeholder: "Beschreibung"
+          placeholder: "Beschreibung",
+          "aria-label": `Beschreibung bis ${range2.max}`
         }
       ))))), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-card" }, /* @__PURE__ */ react_global_default.createElement("h2", null, "Datenverwaltung"), /* @__PURE__ */ react_global_default.createElement("p", { className: "settings-muted-text" }, "Alle Klassen werden in diesem Browser gespeichert. Browserdaten l\xF6schen hei\xDFt Noten weg, speichere deshalb regelm\xE4\xDFig ein Backup."), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-flex-row" }, /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-danger", onClick: deleteClass }, "Diese Klasse l\xF6schen"), /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-secondary", onClick: () => clearCache(), title: "L\xF6scht alle Einstellungen und Daten aus dem LocalStorage (Backup vorher erstellen)" }, "Alle Klassen l\xF6schen"))))
     ), /* @__PURE__ */ react_global_default.createElement(
@@ -1512,14 +1491,13 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
         id: "help-panel",
         role: "tabpanel",
         "aria-labelledby": "tab-help",
-        hidden: activeTab !== "help",
-        style: { display: activeTab === "help" ? "block" : "none" }
+        hidden: activeTab !== "help"
       },
       activeTab === "help" && /* @__PURE__ */ react_global_default.createElement("div", { className: "help-page" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-card help-card--privacy" }, /* @__PURE__ */ react_global_default.createElement("h2", null, "Datenschutz & Privatsph\xE4re"), /* @__PURE__ */ react_global_default.createElement("p", { className: "help-privacy-intro" }, "Als Lehrkraft arbeitest du mit sensiblen Sch\xFClerdaten. Deshalb bleiben Klassen-, Noten- und Bemerkungsdaten vollst\xE4ndig lokal auf diesem Ger\xE4t."), /* @__PURE__ */ react_global_default.createElement("div", { className: "help-privacy-box" }, /* @__PURE__ */ react_global_default.createElement("h3", { className: "help-privacy-title" }, "Was diese App NICHT tut:"), /* @__PURE__ */ react_global_default.createElement("ul", { className: "settings-list" }, /* @__PURE__ */ react_global_default.createElement("li", null, "Keine Cloud-Speicherung f\xFCr Klassen-, Noten- oder Sch\xFClerdaten"), /* @__PURE__ */ react_global_default.createElement("li", null, "Kein Server und keine Datenbank f\xFCr deine Klassendaten"), /* @__PURE__ */ react_global_default.createElement("li", null, "Keine Analyse-Skripte in der Notentabelle"), /* @__PURE__ */ react_global_default.createElement("li", null, "Keine Registrierung oder Login erforderlich")), /* @__PURE__ */ react_global_default.createElement("h3", { className: "help-privacy-title" }, "Wo deine Daten gespeichert werden:"), /* @__PURE__ */ react_global_default.createElement("ul", { className: "settings-list" }, /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "LocalStorage deines Browsers:"), " unverschl\xFCsselt auf diesem Ger\xE4t. Sperre deinen Bildschirm"), /* @__PURE__ */ react_global_default.createElement("li", null, "Wer dein Ger\xE4t und Browserprofil nutzen kann, kann die Daten lesen"), /* @__PURE__ */ react_global_default.createElement("li", null, "Daten bleiben auch bei geschlossenem Browser erhalten"), /* @__PURE__ */ react_global_default.createElement("li", null, "Bei Export: Dateien werden lokal auf deinem Computer gespeichert"))), /* @__PURE__ */ react_global_default.createElement("div", { className: "info-note info-note--orange" }, /* @__PURE__ */ react_global_default.createElement("strong", null, "Hinweis zur Website-Statistik:"), " Die Info-Seiten von notenschluss.de z\xE4hlen Seitenaufrufe anonym. Diese App-Seite l\xE4dt kein Analyse-Skript.")), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-card" }, /* @__PURE__ */ react_global_default.createElement("h2", null, "Schnellstart"), /* @__PURE__ */ react_global_default.createElement("ol", { className: "settings-list" }, /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "Klasseninformationen"), " oben eingeben (Name, Fach, Schuljahr)"), /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "Kategorien anpassen"), ' im Tab "Einstellungen" \u2192 Tests/Arbeiten hinzuf\xFCgen'), /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "Sch\xFCler hinzuf\xFCgen"), " \xFCber das Eingabefeld"), /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "Noten eintragen"), " in der Tabelle"), /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "Backup speichern"), " \xFCber das Men\xFC \u201EBackup\u201C"), /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "Exportieren"), " als Excel-Datei f\xFCr Dokumentation"))), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-card" }, /* @__PURE__ */ react_global_default.createElement("h2", null, "Noten eintragen"), /* @__PURE__ */ react_global_default.createElement("ul", { className: "settings-list" }, /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "Zahlen:"), " z. B. 1 oder 2,5 (Notensystem unter \u201EEinstellungen\u201C)"), customShortcuts.length > 0 && /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "K\xFCrzel:"), " ", customShortcuts.map((s) => `"${s.shortcut}" f\xFCr ${s.description || s.label || s.shortcut}`).join(", "), " (wird nicht in Durchschnitt eingerechnet)"), /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "Leer lassen:"), " Noch keine Leistung erbracht"), /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "Pfeiltasten:"), " Werte mit \u2191 \u2193 anpassen")), /* @__PURE__ */ react_global_default.createElement("div", { className: "info-note info-note--blue" }, /* @__PURE__ */ react_global_default.createElement("strong", null, "Tipp:"), " Mit Tab-Taste zwischen Feldern wechseln f\xFCr schnellere Eingabe")), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-card" }, /* @__PURE__ */ react_global_default.createElement("h3", null, "Kategorien & Tests einrichten"), /* @__PURE__ */ react_global_default.createElement("p", { className: "settings-paragraph" }, "Im Tab ", /* @__PURE__ */ react_global_default.createElement("strong", null, '"Einstellungen"'), " kannst du:"), /* @__PURE__ */ react_global_default.createElement("ul", { className: "settings-list" }, /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "Kategorien erstellen:"), ' z.B. "Schriftlich", "M\xFCndlich", "Praktisch"'), /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "Gewichtung festlegen:"), " Wie viel Prozent jede Kategorie z\xE4hlt"), /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "Tests hinzuf\xFCgen:"), " Innerhalb jeder Kategorie beliebig viele Tests/Arbeiten"), /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "Umbenennen:"), ' Tests sinnvoll benennen (z.B. "Klassenarbeit 1", "Vokabeltest")')), /* @__PURE__ */ react_global_default.createElement("div", { className: "info-note info-note--orange" }, /* @__PURE__ */ react_global_default.createElement("strong", null, "Wichtig:"), " Gesamtgewichtung sollte 100% ergeben")), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-card" }, /* @__PURE__ */ react_global_default.createElement("h2", null, "Farbliche Markierung"), /* @__PURE__ */ react_global_default.createElement("p", { className: "settings-paragraph" }, "Der Gesamtdurchschnitt kann automatisch eingef\xE4rbt werden:"), /* @__PURE__ */ react_global_default.createElement("ul", { className: "settings-list" }, /* @__PURE__ */ react_global_default.createElement("li", null, "In ", /* @__PURE__ */ react_global_default.createElement("strong", null, "Einstellungen"), ' \u2192 "Farbliche Markierung" aktivieren'), /* @__PURE__ */ react_global_default.createElement("li", null, "Notenbereiche definieren (z. B. bis 1,5 = Gr\xFCn)"), /* @__PURE__ */ react_global_default.createElement("li", null, "Farben individuell anpassen"))), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-card" }, /* @__PURE__ */ react_global_default.createElement("h2", null, "Berechnung verstehen"), /* @__PURE__ */ react_global_default.createElement("p", { className: "help-faq-question" }, "So wird der Durchschnitt berechnet:"), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-formula" }, "1. ", /* @__PURE__ */ react_global_default.createElement("strong", null, "Pro Kategorie:"), /* @__PURE__ */ react_global_default.createElement("br", null), "\xA0\xA0\xA0Durchschnitt aller Tests in dieser Kategorie", /* @__PURE__ */ react_global_default.createElement("br", null), "\xA0\xA0\xA0Beispiel: (Test 1: 2,0 + Test 2: 3,0) / 2 = 2,5", /* @__PURE__ */ react_global_default.createElement("br", null), /* @__PURE__ */ react_global_default.createElement("br", null), "2. ", /* @__PURE__ */ react_global_default.createElement("strong", null, "Gesamtdurchschnitt:"), /* @__PURE__ */ react_global_default.createElement("br", null), "\xA0\xA0\xA0Gewichteter Durchschnitt aller Kategorien", /* @__PURE__ */ react_global_default.createElement("br", null), "\xA0\xA0\xA0Beispiel: (Schriftlich: 2,5 \xD7 60 %) + (M\xFCndlich: 1,5 \xD7 40 %)", /* @__PURE__ */ react_global_default.createElement("br", null), "\xA0\xA0\xA0= 1,5 + 0,6 = 2,1"), customShortcuts.length > 0 && /* @__PURE__ */ react_global_default.createElement("div", { className: "info-note info-note--green" }, /* @__PURE__ */ react_global_default.createElement("strong", null, "K\xFCrzel (", customShortcuts.map((s) => `"${s.shortcut}"`).join(", "), ")"), " werden automatisch ignoriert und flie\xDFen nicht in die Berechnung ein")), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-card" }, /* @__PURE__ */ react_global_default.createElement("h3", null, "Daten & Sicherheit"), /* @__PURE__ */ react_global_default.createElement("ul", { className: "settings-list" }, /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "Lokale Speicherung:"), " Alle Daten bleiben in deinem Browser"), /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "Keine Cloud f\xFCr Klassendaten:"), " Noten, Namen und Bemerkungen werden nicht ins Internet hochgeladen"), /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "Automatisches Speichern:"), " Jede \xC4nderung wird sofort gespeichert"), /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "Browser-abh\xE4ngig:"), " Daten nur in diesem Browser verf\xFCgbar"), /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "Excel-Export:"), " F\xFCr Ausdruck und Dokumentation"), /* @__PURE__ */ react_global_default.createElement("li", null, /* @__PURE__ */ react_global_default.createElement("strong", null, "JSON-Backup:"), " Zum Sichern und Wiederherstellen aller Daten")), /* @__PURE__ */ react_global_default.createElement("div", { className: "info-note info-note--blue" }, /* @__PURE__ */ react_global_default.createElement("strong", null, "Tipp:"), " Regelm\xE4\xDFig JSON-Backup erstellen! Damit kannst du:", /* @__PURE__ */ react_global_default.createElement("ul", null, /* @__PURE__ */ react_global_default.createElement("li", null, "Daten auf einem anderen Computer \xF6ffnen"), /* @__PURE__ */ react_global_default.createElement("li", null, "Eine Klasse auf ein anderes Ger\xE4t mitnehmen"), /* @__PURE__ */ react_global_default.createElement("li", null, "Versehentliches L\xF6schen r\xFCckg\xE4ngig machen"))), /* @__PURE__ */ react_global_default.createElement("div", { className: "info-note info-note--red" }, /* @__PURE__ */ react_global_default.createElement("strong", null, "Achtung:"), " Browser-Daten l\xF6schen = Notendaten weg! Immer Backup haben!")), /* @__PURE__ */ react_global_default.createElement("div", { className: "settings-card" }, /* @__PURE__ */ react_global_default.createElement("h3", null, "H\xE4ufige Fragen"), /* @__PURE__ */ react_global_default.createElement("div", { className: "help-faq" }, /* @__PURE__ */ react_global_default.createElement("p", { className: "help-faq-question" }, "Kann ich mehrere Klassen verwalten?"), /* @__PURE__ */ react_global_default.createElement("p", { className: "help-faq-answer" }, "Ja. Lege oben mit \u201ENeue Klasse\u201C eine weitere an und wechsle \xFCber die Auswahl \u201EKlasse\u201C."), /* @__PURE__ */ react_global_default.createElement("p", { className: "help-faq-question" }, "Was ist der Unterschied zwischen Excel und JSON Export?"), /* @__PURE__ */ react_global_default.createElement("p", { className: "help-faq-answer" }, /* @__PURE__ */ react_global_default.createElement("strong", null, "Excel:"), " Tabelle zum Drucken und Weiterverarbeiten.", /* @__PURE__ */ react_global_default.createElement("br", null), /* @__PURE__ */ react_global_default.createElement("strong", null, "JSON:"), " Backup der Klasse mit ihren Einstellungen, kann wieder geladen werden."), /* @__PURE__ */ react_global_default.createElement("p", { className: "help-faq-question" }, "Kann ich die Daten auf einem anderen Computer nutzen?"), /* @__PURE__ */ react_global_default.createElement("p", { className: "help-faq-answer" }, "Ja. Speichere ein Backup mit Passwort, \xFCbertrage die Datei und lade sie dort. Beachte, welche \xDCbertragungswege deine Schule erlaubt."), /* @__PURE__ */ react_global_default.createElement("p", { className: "help-faq-question" }, "Was passiert, wenn ich eine Kategorie l\xF6sche?"), /* @__PURE__ */ react_global_default.createElement("p", { className: "help-faq-answer" }, "Alle Noten in dieser Kategorie gehen verloren. Speichere vorher ein Backup."), /* @__PURE__ */ react_global_default.createElement("p", { className: "help-faq-question" }, "Wie viele Tests kann ich pro Kategorie haben?"), /* @__PURE__ */ react_global_default.createElement("p", { className: "help-faq-answer" }, "So viele du brauchst. Die Tabelle scrollt seitlich."))))
-    )), /* @__PURE__ */ react_global_default.createElement("footer", { className: "app-footer" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "app-footer-title" }, "Noten bleiben in diesem Browser"), /* @__PURE__ */ react_global_default.createElement("div", { className: "app-footer-links" }, /* @__PURE__ */ react_global_default.createElement("a", { href: "datenschutz.html" }, "Datenschutz"), /* @__PURE__ */ react_global_default.createElement("span", null, "|"), /* @__PURE__ */ react_global_default.createElement("a", { href: "impressum.html" }, "Impressum"), /* @__PURE__ */ react_global_default.createElement("span", null, "|"), /* @__PURE__ */ react_global_default.createElement("a", { href: "support.html" }, "Fehler melden"), /* @__PURE__ */ react_global_default.createElement("span", null, "|"), /* @__PURE__ */ react_global_default.createElement("a", { href: "https://github.com/phismith91/notenschluss", target: "_blank", rel: "noopener noreferrer" }, "GitHub")), /* @__PURE__ */ react_global_default.createElement("div", null, /* @__PURE__ */ react_global_default.createElement("a", { href: "https://buymeacoffee.com/philsmith91", target: "_blank", rel: "noopener noreferrer", className: "app-footer-support" }, "Projekt unterst\xFCtzen"))), appDialog.open && /* @__PURE__ */ react_global_default.createElement(
+    )), /* @__PURE__ */ react_global_default.createElement("footer", { className: "app-footer" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "app-footer-title" }, "Noten bleiben in diesem Browser"), /* @__PURE__ */ react_global_default.createElement("div", { className: "app-footer-links" }, /* @__PURE__ */ react_global_default.createElement("a", { href: "datenschutz.html" }, "Datenschutz"), /* @__PURE__ */ react_global_default.createElement("a", { href: "impressum.html" }, "Impressum"), /* @__PURE__ */ react_global_default.createElement("a", { href: "support.html" }, "Fehler melden"), /* @__PURE__ */ react_global_default.createElement("a", { href: "https://github.com/phismith91/notenschluss", target: "_blank", rel: "noopener noreferrer" }, "GitHub")), /* @__PURE__ */ react_global_default.createElement("div", null, /* @__PURE__ */ react_global_default.createElement("a", { href: "https://buymeacoffee.com/philsmith91", target: "_blank", rel: "noopener noreferrer", className: "app-footer-support" }, "Projekt unterst\xFCtzen"))), appDialog.open && /* @__PURE__ */ react_global_default.createElement(
       "div",
       {
-        className: "app-dialog-backdrop",
+        className: "app-dialog-backdrop is-top",
         role: "presentation",
         onClick: () => closeDialog(appDialog.type === "alert" ? true : appDialog.type === "prompt" ? null : false)
       },
@@ -1533,7 +1511,7 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
           onClick: (event) => event.stopPropagation()
         },
         /* @__PURE__ */ react_global_default.createElement("h3", { id: "app-dialog-title" }, appDialog.title),
-        /* @__PURE__ */ react_global_default.createElement("p", { style: { whiteSpace: "pre-line" } }, appDialog.message),
+        /* @__PURE__ */ react_global_default.createElement("p", null, appDialog.message),
         appDialog.type === "prompt" && /* @__PURE__ */ react_global_default.createElement(
           "input",
           {
@@ -1559,132 +1537,39 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
           appDialog.confirmLabel
         ))
       )
-    ), passwordModal.show && /* @__PURE__ */ react_global_default.createElement("div", { style: {
-      position: "fixed",
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      background: "rgba(0,0,0,0.6)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      zIndex: 9999
-    } }, /* @__PURE__ */ react_global_default.createElement("div", { style: {
-      background: darkMode ? "#2c3e50" : "white",
-      color: darkMode ? "#ecf0f1" : "#2c3e50",
-      padding: "30px",
-      borderRadius: "8px",
-      width: "min(400px, 94vw)",
-      maxWidth: "500px",
-      boxShadow: "0 4px 20px rgba(0,0,0,0.3)"
-    } }, /* @__PURE__ */ react_global_default.createElement("h3", { style: { marginTop: 0, marginBottom: "20px" } }, passwordModal.mode === "export" ? "Backup verschl\xFCsseln" : "Backup entschl\xFCsseln"), /* @__PURE__ */ react_global_default.createElement("div", { style: { marginBottom: "15px" } }, /* @__PURE__ */ react_global_default.createElement("label", { style: { display: "block", marginBottom: "5px", fontWeight: "600" } }, "Passwort ", passwordModal.mode === "export" ? "(mind. 8 Zeichen)" : "", ":"), /* @__PURE__ */ react_global_default.createElement("div", { style: { position: "relative" } }, /* @__PURE__ */ react_global_default.createElement(
+    ), passwordModal.show && /* @__PURE__ */ react_global_default.createElement("div", { className: "app-dialog-backdrop" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "app-dialog", role: "dialog", "aria-modal": "true", "aria-labelledby": "pw-title" }, /* @__PURE__ */ react_global_default.createElement("h2", { id: "pw-title" }, passwordModal.mode === "export" ? "Backup verschl\xFCsseln" : "Backup entschl\xFCsseln"), /* @__PURE__ */ react_global_default.createElement("div", { className: "input-group" }, /* @__PURE__ */ react_global_default.createElement("label", { htmlFor: "pw" }, "Passwort", passwordModal.mode === "export" ? " (mindestens 8 Zeichen)" : ""), /* @__PURE__ */ react_global_default.createElement("div", { className: "password-row" }, /* @__PURE__ */ react_global_default.createElement(
       "input",
       {
+        id: "pw",
         type: passwordModal.showPassword ? "text" : "password",
         value: passwordModal.password,
         onChange: (e) => setPasswordModal({ ...passwordModal, password: e.target.value }),
-        style: {
-          width: "100%",
-          padding: "10px",
-          paddingRight: "70px",
-          fontSize: "14px",
-          border: darkMode ? "1px solid #34495e" : "1px solid #ddd",
-          borderRadius: "4px",
-          background: darkMode ? "#34495e" : "white",
-          color: darkMode ? "#ecf0f1" : "#2c3e50",
-          boxSizing: "border-box"
-        },
         autoFocus: true,
         onKeyDown: (e) => {
-          if (e.key === "Enter") {
-            if (passwordModal.mode === "export") {
-              if (passwordModal.password === passwordModal.confirmPassword) {
-                performEncryptedExport();
-              }
-            } else {
-              performEncryptedImport();
-            }
-          }
+          if (e.key !== "Enter")
+            return;
+          if (passwordModal.mode === "import")
+            performEncryptedImport();
+          else if (passwordModal.password === passwordModal.confirmPassword)
+            performEncryptedExport();
         }
       }
-    ), /* @__PURE__ */ react_global_default.createElement(
-      "button",
-      {
-        onClick: () => setPasswordModal({ ...passwordModal, showPassword: !passwordModal.showPassword }),
-        style: {
-          position: "absolute",
-          right: "8px",
-          top: "50%",
-          transform: "translateY(-50%)",
-          background: "none",
-          border: "none",
-          cursor: "pointer",
-          fontSize: "12px",
-          padding: "5px"
-        },
-        title: passwordModal.showPassword ? "Passwort verbergen" : "Passwort anzeigen"
-      },
-      passwordModal.showPassword ? "Aus" : "Zeigen"
-    ))), passwordModal.mode === "export" && /* @__PURE__ */ react_global_default.createElement("div", { style: { marginBottom: "20px" } }, /* @__PURE__ */ react_global_default.createElement("label", { style: { display: "block", marginBottom: "5px", fontWeight: "600" } }, "Passwort best\xE4tigen:"), /* @__PURE__ */ react_global_default.createElement(
+    ), /* @__PURE__ */ react_global_default.createElement("button", { className: "btn", onClick: () => setPasswordModal({ ...passwordModal, showPassword: !passwordModal.showPassword }) }, passwordModal.showPassword ? "Verbergen" : "Zeigen"))), passwordModal.mode === "export" && /* @__PURE__ */ react_global_default.createElement("div", { className: "input-group" }, /* @__PURE__ */ react_global_default.createElement("label", { htmlFor: "pw-again" }, "Passwort best\xE4tigen"), /* @__PURE__ */ react_global_default.createElement(
       "input",
       {
+        id: "pw-again",
         type: passwordModal.showPassword ? "text" : "password",
         value: passwordModal.confirmPassword,
         onChange: (e) => setPasswordModal({ ...passwordModal, confirmPassword: e.target.value }),
-        style: {
-          width: "100%",
-          padding: "10px",
-          fontSize: "14px",
-          border: darkMode ? "1px solid #34495e" : "1px solid #ddd",
-          borderRadius: "4px",
-          background: darkMode ? "#34495e" : "white",
-          color: darkMode ? "#ecf0f1" : "#2c3e50",
-          boxSizing: "border-box"
-        },
         onKeyDown: (e) => {
-          if (e.key === "Enter" && passwordModal.password === passwordModal.confirmPassword) {
+          if (e.key === "Enter" && passwordModal.password === passwordModal.confirmPassword)
             performEncryptedExport();
-          }
         }
       }
-    )), /* @__PURE__ */ react_global_default.createElement("div", { style: { display: "flex", gap: "10px", justifyContent: "flex-end" } }, /* @__PURE__ */ react_global_default.createElement(
-      "button",
-      {
-        className: "btn btn-secondary",
-        onClick: () => setPasswordModal({ ...passwordModal, show: false })
-      },
-      "Abbrechen"
-    ), /* @__PURE__ */ react_global_default.createElement(
-      "button",
-      {
-        className: "btn btn-primary",
-        onClick: passwordModal.mode === "export" ? performEncryptedExport : performEncryptedImport
-      },
-      passwordModal.mode === "export" ? "Verschl\xFCsseln & Speichern" : "Entschl\xFCsseln & Laden"
-    )))), showAddAssignmentModal && /* @__PURE__ */ react_global_default.createElement("div", { style: {
-      position: "fixed",
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      background: "rgba(0,0,0,0.6)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      zIndex: 1e4
-    } }, /* @__PURE__ */ react_global_default.createElement("div", { style: {
-      background: darkMode ? "#222" : "white",
-      color: darkMode ? "#fff" : "#2c3e50",
-      padding: "20px",
-      borderRadius: "8px",
-      width: "min(360px, 94vw)",
-      maxWidth: "520px",
-      boxShadow: "0 6px 30px rgba(0,0,0,0.4)"
-    }, role: "dialog", "aria-modal": "true", "aria-label": "Test hinzuf\xFCgen" }, /* @__PURE__ */ react_global_default.createElement("h3", { style: { marginTop: 0, marginBottom: "10px" } }, "Test/Arbeit hinzuf\xFCgen"), /* @__PURE__ */ react_global_default.createElement("div", { style: { marginBottom: "10px" } }, /* @__PURE__ */ react_global_default.createElement("label", { style: { display: "block", marginBottom: "6px", fontWeight: 600 } }, "Kategorie"), /* @__PURE__ */ react_global_default.createElement("select", { value: modalAssignmentCategoryId || "", onChange: (e) => setModalAssignmentCategoryId(parseInt(e.target.value, 10)), style: { width: "100%", padding: "8px", borderRadius: "4px", border: darkMode ? "1px solid #444" : "1px solid #ddd", background: darkMode ? "#2a2a2a" : "white", color: darkMode ? "#fff" : "#2c3e50" } }, /* @__PURE__ */ react_global_default.createElement("option", { value: "", disabled: true }, "-- Kategorie w\xE4hlen --"), data.categories.map((c) => /* @__PURE__ */ react_global_default.createElement("option", { key: c.id, value: c.id }, c.name, " (", c.weight, "%)")))), /* @__PURE__ */ react_global_default.createElement("div", { style: { marginBottom: "15px" } }, /* @__PURE__ */ react_global_default.createElement("label", { style: { display: "block", marginBottom: "6px", fontWeight: 600 } }, "Name des Tests/der Arbeit"), /* @__PURE__ */ react_global_default.createElement("input", { value: modalAssignmentName, onChange: (e) => setModalAssignmentName(e.target.value), placeholder: "z.B. Klausur 2", onKeyDown: (e) => {
+    )), /* @__PURE__ */ react_global_default.createElement("div", { className: "app-dialog-actions" }, /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-secondary", onClick: () => setPasswordModal({ ...passwordModal, show: false }) }, "Abbrechen"), /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-primary", onClick: passwordModal.mode === "export" ? performEncryptedExport : performEncryptedImport }, passwordModal.mode === "export" ? "Verschl\xFCsseln & Speichern" : "Entschl\xFCsseln & Laden")))), showAddAssignmentModal && /* @__PURE__ */ react_global_default.createElement("div", { className: "app-dialog-backdrop" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "app-dialog", role: "dialog", "aria-modal": "true", "aria-labelledby": "test-title" }, /* @__PURE__ */ react_global_default.createElement("h2", { id: "test-title" }, "Test/Arbeit hinzuf\xFCgen"), /* @__PURE__ */ react_global_default.createElement("div", { className: "input-group" }, /* @__PURE__ */ react_global_default.createElement("label", { htmlFor: "test-category" }, "Kategorie"), /* @__PURE__ */ react_global_default.createElement("select", { id: "test-category", value: modalAssignmentCategoryId || "", onChange: (e) => setModalAssignmentCategoryId(parseInt(e.target.value, 10)) }, /* @__PURE__ */ react_global_default.createElement("option", { value: "", disabled: true }, "Kategorie w\xE4hlen"), data.categories.map((c) => /* @__PURE__ */ react_global_default.createElement("option", { key: c.id, value: c.id }, c.name, " (", c.weight, " %)")))), /* @__PURE__ */ react_global_default.createElement("div", { className: "input-group" }, /* @__PURE__ */ react_global_default.createElement("label", { htmlFor: "test-name" }, "Name des Tests/der Arbeit"), /* @__PURE__ */ react_global_default.createElement("input", { id: "test-name", value: modalAssignmentName, onChange: (e) => setModalAssignmentName(e.target.value), placeholder: "z.B. Klausur 2", onKeyDown: (e) => {
       if (e.key === "Enter")
         confirmAddAssignmentModal();
-    }, style: { width: "100%", padding: "8px", borderRadius: "4px", border: darkMode ? "1px solid #444" : "1px solid #ddd", background: darkMode ? "#2a2a2a" : "white", color: darkMode ? "#fff" : "#2c3e50" }, autoFocus: true })), /* @__PURE__ */ react_global_default.createElement("div", { style: { display: "flex", justifyContent: "flex-end", gap: "10px" } }, /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-secondary", onClick: closeAddAssignmentModal }, "Abbrechen"), /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-primary", onClick: confirmAddAssignmentModal }, "Hinzuf\xFCgen")))));
+    }, autoFocus: true })), /* @__PURE__ */ react_global_default.createElement("div", { className: "app-dialog-actions" }, /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-secondary", onClick: closeAddAssignmentModal }, "Abbrechen"), /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-primary", onClick: confirmAddAssignmentModal }, "Hinzuf\xFCgen")))));
   }
   function App() {
     const [store, setStore] = useState(() => loadStore(localStorage, emptyClass));

@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import CryptoJS from 'crypto-js';
 import { encryptBackup, decryptBackup } from '../src/crypto';
-import { parseGradeInput, computeCategoryAverage, formatGrade, isBackup } from '../src/utils';
+import { parseGradeInput, computeCategoryAverage, formatGrade, isBackup, textOn } from '../src/utils';
 import { SCALES, getScale, distribution, targetGrade } from '../src/scales';
 import { loadStore, addClass, removeClass, STORE_KEY } from '../src/classes';
 
@@ -94,5 +94,14 @@ describe('R5 target grade', () => {
     expect(targetGrade([2], 2.5, SCALES.de6)).toEqual({ required: 3, status: 'possible' });
     expect(targetGrade([14], 5, SCALES.punkte).status).toBe('any');
     expect(targetGrade([3, 3], 12, SCALES.punkte).status).toBe('unreachable');
+  });
+});
+
+describe('R9 readable text on custom grade colours', () => {
+  it('picks dark text on light colours and light text on dark ones', () => {
+    expect(textOn('#ffc107')).toBe('#000000');
+    expect(textOn('#4caf50')).toBe('#000000');
+    expect(textOn('#23672b')).toBe('#ffffff');
+    expect(textOn('#b3261e')).toBe('#ffffff');
   });
 });
