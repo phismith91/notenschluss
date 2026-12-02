@@ -1,6 +1,6 @@
 // Bump CACHE_NAME whenever a cached asset's content changes so offline
 // clients pick up the update instead of serving a stale version forever.
-const CACHE_NAME = 'notenschluss-cache-v3';
+const CACHE_NAME = 'notenschluss-cache-v4';
 const CORE_ASSETS = [
   '/app.html',
   '/index.html',

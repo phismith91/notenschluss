@@ -1001,13 +1001,12 @@ ${text}`, { confirmLabel: "Schlie\xDFen" });
     ), /* @__PURE__ */ react_global_default.createElement(
       "button",
       {
-        onClick: () => {
-          setDarkMode(!darkMode);
-        },
-        className: "btn btn-secondary",
-        title: darkMode ? "Hell-Modus" : "Dunkel-Modus"
+        onClick: () => setDarkMode(!darkMode),
+        className: "btn btn-secondary icon-btn",
+        title: darkMode ? "Hell-Modus" : "Dunkel-Modus",
+        "aria-label": darkMode ? "Zum Hell-Modus wechseln" : "Zum Dunkel-Modus wechseln"
       },
-      darkMode ? "Hell" : "Dunkel"
+      /* @__PURE__ */ react_global_default.createElement("svg", { width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, darkMode ? /* @__PURE__ */ react_global_default.createElement(react_global_default.Fragment, null, /* @__PURE__ */ react_global_default.createElement("circle", { cx: "12", cy: "12", r: "4" }), /* @__PURE__ */ react_global_default.createElement("path", { d: "M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" })) : /* @__PURE__ */ react_global_default.createElement("path", { d: "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" }))
     ))), /* @__PURE__ */ react_global_default.createElement("div", { className: "class-bar" }, /* @__PURE__ */ react_global_default.createElement("label", { htmlFor: "class-switch" }, "Klasse"), /* @__PURE__ */ react_global_default.createElement("select", { id: "class-switch", value: classId, onChange: (e) => onSwitchClass(e.target.value) }, Object.entries(classes).map(([id, c]) => /* @__PURE__ */ react_global_default.createElement("option", { key: id, value: id }, classLabel(id === classId ? data : c)))), /* @__PURE__ */ react_global_default.createElement("button", { className: "btn btn-secondary", onClick: () => onAddClass(emptyClass()) }, "Neue Klasse")), /* @__PURE__ */ react_global_default.createElement("details", { className: "class-info", open: classInfoOpen, onToggle: (e) => setClassInfoOpen(e.currentTarget.open) }, /* @__PURE__ */ react_global_default.createElement("summary", null, "Klassendaten"), /* @__PURE__ */ react_global_default.createElement("div", { className: "header-section" }, /* @__PURE__ */ react_global_default.createElement("div", { className: "input-group" }, /* @__PURE__ */ react_global_default.createElement("label", { htmlFor: "class-name" }, "Klassenname"), /* @__PURE__ */ react_global_default.createElement(
       "input",
       {

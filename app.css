@@ -24,6 +24,7 @@ input[type="checkbox"] { min-height: 0; width: 20px; height: 20px; accent-color:
 .btn:disabled { background: var(--surface-2); color: var(--ink-soft); border-color: var(--rule); cursor: not-allowed; transform: none; }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn-primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+.icon-btn { min-width: 44px; padding-inline: var(--space-2); }
 .btn-danger { color: var(--danger); border-color: var(--danger); }
 
 .app-header { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
