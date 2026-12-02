@@ -1,6 +1,6 @@
 // Bump CACHE_NAME whenever a cached asset's content changes so offline
 // clients pick up the update instead of serving a stale version forever.
-const CACHE_NAME = 'notenschluss-cache-v7';
+const CACHE_NAME = 'notenschluss-cache-v8';
 const CORE_ASSETS = [
   '/app.html',
   '/index.html',
@@ -25,7 +25,7 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS.map((url) => new Request(url, { cache: 'reload' }))))
   );
   self.skipWaiting();
 });

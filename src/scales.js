@@ -22,7 +22,7 @@ export const SCALES = {
     failing: v => v < 5, excellent: v => v >= 13,
     failingLabel: 'Gefährdet (unter 5)', excellentLabel: 'Sehr gut (ab 13)',
     buckets: [['15–13', 12.5, Infinity], ['12–10', 9.5, 12.5], ['9–7', 6.5, 9.5], ['6–4', 3.5, 6.5], ['3–1', 0.5, 3.5], ['0', -Infinity, 0.5]],
-    ranges: [range(4.49, RED, 'Nicht ausreichend'), range(6.99, ORANGE, 'Ausreichend'), range(9.99, OCHRE, 'Befriedigend'), range(12.99, LEAF, 'Gut'), range(15, GREEN, 'Sehr gut')]
+    ranges: [range(4.99, RED, 'Nicht ausreichend'), range(6.99, ORANGE, 'Ausreichend'), range(9.99, OCHRE, 'Befriedigend'), range(12.99, LEAF, 'Gut'), range(15, GREEN, 'Sehr gut')]
   }),
   ch6: scale({
     label: 'Schweiz 1–6 (6 ist am besten)', min: 1, max: 6, higherIsBetter: true, defaultTarget: '5,0',

@@ -36,10 +36,16 @@ export function formatGrade(value, digits = 2) {
   return value === null || value === undefined ? '-' : value.toFixed(digits).replace('.', ',');
 }
 
+const isObject = v => Boolean(v) && typeof v === 'object';
+const objects = list => Array.isArray(list) && list.every(isObject);
+
 export function isBackup(data) {
-  return Boolean(data && typeof data.classInfo === 'object' && data.classInfo
-    && Array.isArray(data.categories) && data.categories.every(c => c && Array.isArray(c.assignments))
-    && Array.isArray(data.students) && data.students.every(s => s && typeof s.name === 'string' && Array.isArray(s.grades)));
+  return Boolean(data && isObject(data.classInfo)
+    && objects(data.categories) && data.categories.every(c => objects(c.assignments))
+    && objects(data.students) && data.students.every(s => typeof s.name === 'string' && objects(s.grades))
+    && (data.colorGrading === undefined || (isObject(data.colorGrading)
+      && objects(data.colorGrading.ranges) && data.colorGrading.ranges.every(r => typeof r.color === 'string')))
+    && (data.customShortcuts === undefined || objects(data.customShortcuts)));
 }
 
 // Black or white, whichever contrasts better with a #rrggbb background (WCAG luminance).

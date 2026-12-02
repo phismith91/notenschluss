@@ -25,6 +25,9 @@ export function removeClass(store, id, createEmpty) {
   const classes = { ...store.classes };
   delete classes[id];
   const left = Object.keys(classes);
-  if (!left.length) return { activeId: '1', classes: { 1: createEmpty() } };
+  if (!left.length) {
+    const fresh = nextId(store.classes); // new id so the app remounts instead of keeping the deleted class
+    return { activeId: fresh, classes: { [fresh]: createEmpty() } };
+  }
   return { activeId: id === store.activeId ? left[0] : store.activeId, classes };
 }

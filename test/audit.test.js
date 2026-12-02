@@ -45,6 +45,14 @@ describe('R4 grades', () => {
     expect(isBackup({ classInfo: {}, categories: [], students: [{ name: 'a', grades: [] }] })).toBe(true);
     expect(isBackup(null)).toBe(false);
   });
+  it('rejects damaged backups that would crash the app', () => {
+    const ok = { classInfo: {}, categories: [], students: [{ name: 'a', grades: [] }] };
+    expect(isBackup({ ...ok, students: [{ name: 'a', grades: [null] }] })).toBe(false);
+    expect(isBackup({ ...ok, categories: [{ assignments: [null] }] })).toBe(false);
+    expect(isBackup({ ...ok, colorGrading: { enabled: true } })).toBe(false);
+    expect(isBackup({ ...ok, colorGrading: { enabled: true, ranges: [null] } })).toBe(false);
+    expect(isBackup({ ...ok, colorGrading: { enabled: true, ranges: [{ max: 2, color: '#23672b', label: 'Gut' }] } })).toBe(true);
+  });
 });
 
 describe('R5 grading scales', () => {
@@ -56,6 +64,11 @@ describe('R5 grading scales', () => {
     expect(SCALES.punkte.excellent(13)).toBe(true);
     expect(SCALES.ch6.failing(3.5)).toBe(true);
     expect(SCALES.ch6.excellent(5.8)).toBe(true);
+  });
+  it('colours every failing points average red', () => {
+    const colour = v => SCALES.punkte.ranges.find(r => v <= r.max).label;
+    expect(colour(4.99)).toBe('Nicht ausreichend');
+    expect(colour(5)).toBe('Ausreichend');
   });
   it('picks best and worst by direction', () => {
     expect(SCALES.de6.best([3, 1])).toBe(1);
@@ -85,6 +98,8 @@ describe('R6 several classes', () => {
     expect(store.activeId).toBe(first);
     store = removeClass(store, first, fresh);
     expect(Object.keys(store.classes)).toHaveLength(1);
+    // a new id, otherwise the app keeps showing (and re-saves) the deleted class
+    expect(store.activeId).not.toBe(first);
   });
 });
 

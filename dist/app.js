@@ -40,8 +40,10 @@
   function formatGrade(value, digits = 2) {
     return value === null || value === void 0 ? "-" : value.toFixed(digits).replace(".", ",");
   }
+  var isObject = (v) => Boolean(v) && typeof v === "object";
+  var objects = (list) => Array.isArray(list) && list.every(isObject);
   function isBackup(data) {
-    return Boolean(data && typeof data.classInfo === "object" && data.classInfo && Array.isArray(data.categories) && data.categories.every((c) => c && Array.isArray(c.assignments)) && Array.isArray(data.students) && data.students.every((s) => s && typeof s.name === "string" && Array.isArray(s.grades)));
+    return Boolean(data && isObject(data.classInfo) && objects(data.categories) && data.categories.every((c) => objects(c.assignments)) && objects(data.students) && data.students.every((s) => typeof s.name === "string" && objects(s.grades)) && (data.colorGrading === void 0 || isObject(data.colorGrading) && objects(data.colorGrading.ranges) && data.colorGrading.ranges.every((r) => typeof r.color === "string")) && (data.customShortcuts === void 0 || objects(data.customShortcuts)));
   }
   function textOn(hex) {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -87,7 +89,7 @@
       failingLabel: "Gef\xE4hrdet (unter 5)",
       excellentLabel: "Sehr gut (ab 13)",
       buckets: [["15\u201313", 12.5, Infinity], ["12\u201310", 9.5, 12.5], ["9\u20137", 6.5, 9.5], ["6\u20134", 3.5, 6.5], ["3\u20131", 0.5, 3.5], ["0", -Infinity, 0.5]],
-      ranges: [range(4.49, RED, "Nicht ausreichend"), range(6.99, ORANGE, "Ausreichend"), range(9.99, OCHRE, "Befriedigend"), range(12.99, LEAF, "Gut"), range(15, GREEN, "Sehr gut")]
+      ranges: [range(4.99, RED, "Nicht ausreichend"), range(6.99, ORANGE, "Ausreichend"), range(9.99, OCHRE, "Befriedigend"), range(12.99, LEAF, "Gut"), range(15, GREEN, "Sehr gut")]
     }),
     ch6: scale({
       label: "Schweiz 1\u20136 (6 ist am besten)",
@@ -135,8 +137,10 @@
     const classes = { ...store.classes };
     delete classes[id];
     const left = Object.keys(classes);
-    if (!left.length)
-      return { activeId: "1", classes: { 1: createEmpty() } };
+    if (!left.length) {
+      const fresh = nextId(store.classes);
+      return { activeId: fresh, classes: { [fresh]: createEmpty() } };
+    }
     return { activeId: id === store.activeId ? left[0] : store.activeId, classes };
   }
 
@@ -841,22 +845,31 @@
     const importEncryptedBackup = (file) => {
       setPasswordModal({ show: true, mode: "import", password: "", confirmPassword: "", showPassword: false, file });
     };
+    const importBusy = useRef(false);
     const performEncryptedImport = async () => {
+      if (importBusy.current)
+        return;
       const { password, file } = passwordModal;
       if (!file) {
         await showAlertDialog("Keine Datei ausgew\xE4hlt", "Bitte w\xE4hle zuerst eine verschl\xFCsselte Backup-Datei aus.");
         return;
       }
+      importBusy.current = true;
       const reader = new FileReader();
+      reader.onerror = () => {
+        importBusy.current = false;
+      };
       reader.onload = async (e) => {
         let imported;
         try {
           imported = await decryptBackup(e.target.result, password, window.CryptoJS);
         } catch (error) {
+          importBusy.current = false;
           await showAlertDialog("Fehler beim Entschl\xFCsseln", "Das Passwort ist falsch oder die Datei ist besch\xE4digt.");
           return;
         }
         setPasswordModal((prev) => ({ ...prev, show: false, password: "" }));
+        importBusy.current = false;
         await takeBackup(imported);
       };
       reader.readAsText(file);

@@ -788,7 +788,9 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
         setPasswordModal({ show: true, mode: 'import', password: '', confirmPassword: '', showPassword: false, file });
     };
 
+    const importBusy = useRef(false); // PBKDF2 dauert, ein Doppelklick darf nicht zweimal importieren
     const performEncryptedImport = async () => {
+        if (importBusy.current) return;
         const { password, file } = passwordModal;
 
         if (!file) {
@@ -796,16 +798,20 @@ function NotenManager({ initialData, classId, classes, onSave, onSwitchClass, on
             return;
         }
 
+        importBusy.current = true;
         const reader = new FileReader();
+        reader.onerror = () => { importBusy.current = false; };
         reader.onload = async (e) => {
             let imported;
             try {
                 imported = await decryptBackup(e.target.result, password, window.CryptoJS);
             } catch (error) {
+                importBusy.current = false;
                 await showAlertDialog('Fehler beim Entschlüsseln', 'Das Passwort ist falsch oder die Datei ist beschädigt.');
                 return;
             }
             setPasswordModal(prev => ({ ...prev, show: false, password: '' }));
+            importBusy.current = false;
             await takeBackup(imported);
         };
         reader.readAsText(file);
